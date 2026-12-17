@@ -69,13 +69,15 @@ export default function IpMapper() {
         <div className="flex items-center gap-2">
           <span className="text-xs text-cyan-300 font-semibold">No. Absen:</span>
           <input
-            type="number"
-            min={1}
-            max={250}
+            type="text"
+            inputMode="numeric"
             value={absen}
             readOnly={Boolean(namaSiswa)}
-            onChange={(e) => setAbsen(Math.max(1, Math.min(250, Number(e.target.value) || 1)))}
-            className="w-16 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-center text-sm font-mono-code font-bold text-white read-only:opacity-80"
+            onChange={(e) => {
+              const v = e.target.value.replace(/[^0-9]/g, '');
+              setAbsen(v ? Math.max(1, Math.min(250, Number(v))) : 1);
+            }}
+            className="w-14 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-center text-sm font-mono-code font-bold text-white read-only:opacity-90 focus:outline-none focus:border-cyan-400"
           />
         </div>
       </div>
