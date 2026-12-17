@@ -1,159 +1,332 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Terminal } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Terminal, CheckCircle2, Circle, Send, RotateCcw } from 'lucide-react';
 
-interface LogEntry {
-  cmd: string;
-  out: string;
+const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
+const STORAGE_KEY = 'asj_active_student';
+
+interface Mission {
+  id: string;
+  label: string;
+  hint: string;
+  match: (cmd: string) => boolean;
 }
 
-const QUICK_CMDS = ['help', 'ls', 'mkdir asj', 'cd asj', 'pwd', 'ip a', 'ping 192.168.10.254', 'clear'];
+interface ModuleLabConfig {
+  title: string;
+  welcome: string;
+  chips: string[];
+  missions: Mission[];
+  respond: (cmd: string, ip: string) => string;
+}
 
-export default function TerminalSim() {
-  const [input, setInput] = useState('');
-  const [cwd, setCwd] = useState('~');
-  const [folders, setFolders] = useState<string[]>(['tugas', 'dokumentasi']);
-  const [history, setHistory] = useState<LogEntry[]>([
-    {
-      cmd: 'welcome',
-      out: 'Selamat datang di Simulator Terminal Pra-ASJ! Ketik perintah atau ketuk tombol cepat di bawah (ramah layar HP).',
+function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
+  const mod = kodeModul.toUpperCase();
+
+  if (mod === 'ATP-02') {
+    return {
+      title: 'Lab Fundamental Linux I & II (Debian 12)',
+      welcome: 'Selamat datang di Lab ATP-02! Selesaikan 4 misi FHS, Pipe & Systemctl di atas.',
+      chips: [
+        'help',
+        'ls -la',
+        'cat /var/log/syslog | grep error',
+        'tail /var/log/syslog',
+        'systemctl status ssh',
+        'clear',
+      ],
+      missions: [
+        {
+          id: 'ls-la',
+          label: 'Lihat semua file termasuk yang tersembunyi (ls -la)',
+          hint: 'ls -la',
+          match: (c) => c.trim() === 'ls -la' || c.trim() === 'ls -al',
+        },
+        {
+          id: 'grep-pipe',
+          label: 'Saring kata "error" dari syslog memakai pipe',
+          hint: 'cat /var/log/syslog | grep error',
+          match: (c) => c.includes('syslog') && c.includes('|') && c.includes('grep') && c.includes('error'),
+        },
+        {
+          id: 'tail-log',
+          label: 'Tampilkan baris terakhir log sistem',
+          hint: 'tail /var/log/syslog',
+          match: (c) => c.startsWith('tail') && c.includes('syslog'),
+        },
+        {
+          id: 'systemctl',
+          label: 'Cek status layanan SSH dengan systemctl',
+          hint: 'systemctl status ssh',
+          match: (c) => c.startsWith('systemctl status') && c.includes('ssh'),
+        },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') {
+          return 'Perintah tersedia: ls -la, cat /var/log/syslog | grep error, tail /var/log/syslog, systemctl status ssh, pwd, clear';
+        }
+        if (cmd === 'ls -la' || cmd === 'ls -al') {
+          return `total 24\ndrwxr-xr-x 4 siswa siswa 4096 Dec 18 01:00 .\n-rw------- 1 siswa siswa  220 Dec 18 01:00 .bashrc\ndrwxr-xr-x 2 siswa siswa 4096 Dec 18 01:00 konfigurasi`;
+        }
+        if (cmd.includes('syslog') && cmd.includes('|') && cmd.includes('grep') && cmd.includes('error')) {
+          return `[ERROR] Dec 18 00:55:12 sshd[412]: Failed password for invalid user admin\n[ERROR] Dec 18 00:58:03 nginx[501]: bind() to 0.0.0.0:80 failed`;
+        }
+        if (cmd.startsWith('tail') && cmd.includes('syslog')) {
+          return `Dec 18 01:00:01 server systemd[1]: Started OpenSSH server daemon.\nDec 18 01:00:05 server kernel: eth0 link up (${ip})`;
+        }
+        if (cmd.startsWith('systemctl status') && cmd.includes('ssh')) {
+          return `● ssh.service - OpenBSD Secure Shell server\n   Active: active (running) since Fri 2026-12-18 01:00:01 WIB\n   Main PID: 412 (sshd)`;
+        }
+        if (cmd === 'pwd') return '/home/siswa';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-02. Ketik "help".`;
+      },
+    };
+  }
+
+  // Default: ATP-01 (Pra-ASJ)
+  return {
+    title: 'Lab Dasar Pra-ASJ',
+    welcome: 'Selamat datang di Lab ATP-01! Selesaikan 3 misi perintah dasar jaringan & folder.',
+    chips: ['help', 'ls', 'mkdir asj', 'cd asj', 'pwd', 'ip a', `ping 192.168.10.254`, 'clear'],
+    missions: [
+      {
+        id: 'ip-a',
+        label: 'Periksa alamat IP server (ip a)',
+        hint: 'ip a',
+        match: (c) => c === 'ip a' || c === 'ip addr',
+      },
+      {
+        id: 'mkdir-asj',
+        label: 'Buat folder kerja bernama "asj"',
+        hint: 'mkdir asj',
+        match: (c) => c === 'mkdir asj',
+      },
+      {
+        id: 'ping-gw',
+        label: 'Uji koneksi ke gateway (ping 192.168.10.254)',
+        hint: 'ping 192.168.10.254',
+        match: (c) => c.startsWith('ping ') && c.includes('192.168.10.'),
+      },
+    ],
+    respond: (cmd) => {
+      if (cmd === 'help') return 'Perintah tersedia: help, ls, mkdir asj, cd asj, pwd, ip a, ping 192.168.10.254, clear';
+      if (cmd === 'ls') return 'tugas   dokumentasi   asj';
+      if (cmd === 'mkdir asj') return 'Folder "asj" berhasil dibuat.';
+      if (cmd === 'cd asj') return 'Masuk ke direktori ~/asj';
+      if (cmd === 'pwd') return '/home/siswa';
+      if (cmd === 'ip a' || cmd === 'ip addr') {
+        return `2: eth0: <BROADCAST,MULTICAST,UP>\n    inet ${ip}/24 brd 192.168.10.255 scope global eth0`;
+      }
+      if (cmd.startsWith('ping ')) {
+        const target = cmd.replace('ping ', '').trim();
+        return `PING ${target}: 64 bytes icmp_seq=1 ttl=64 time=0.41 ms\nPING ${target}: 64 bytes icmp_seq=2 ttl=64 time=0.39 ms\n--- koneksi berhasil! ---`;
+      }
+      return `bash: ${cmd}: perintah tidak ditemukan. Ketik "help".`;
     },
-  ]);
+  };
+}
+
+export default function TerminalSim({ kodeModul = 'ATP-01' }: { kodeModul?: string }) {
+  const [student, setStudent] = useState<{ nisn: string; nama: string; kelas: string; no_absen: number } | null>(null);
+  const [input, setInput] = useState('');
+  const [doneIds, setDoneIds] = useState<string[]>([]);
+  const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const absen = student?.no_absen || 1;
+  const ip = `192.168.10.${absen}`;
+  const config = getLabConfig(kodeModul, ip);
+
+  const [lines, setLines] = useState<string[]>([config.welcome]);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const syncStudent = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        setStudent(raw ? JSON.parse(raw) : null);
+      } catch {
+        setStudent(null);
+      }
+    };
+    syncStudent();
+    window.addEventListener('asj-student-changed', syncStudent);
+    return () => window.removeEventListener('asj-student-changed', syncStudent);
+  }, []);
+
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [history]);
+  }, [lines]);
 
-  const runCommand = (raw: string) => {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    const [cmd, ...args] = trimmed.split(/\s+/);
-    let out = '';
+  const skorLab = Math.round((doneIds.length / config.missions.length) * 100);
 
-    switch (cmd.toLowerCase()) {
-      case 'help':
-        out = [
-          'Perintah yang tersedia:',
-          '  pwd           - tampilkan lokasi folder saat ini',
-          '  ls            - lihat daftar folder',
-          '  mkdir <nama>  - buat folder baru (contoh: mkdir asj)',
-          '  cd <nama>     - pindah folder (atau cd .. untuk kembali)',
-          '  ip a          - lihat contoh alamat IP lokal',
-          '  ping <ip>     - uji koneksi simulasi',
-          '  clear         - bersihkan layar terminal',
-        ].join('\n');
-        break;
-      case 'pwd':
-        out = cwd === '~' ? '/home/siswa' : `/home/siswa/${cwd.replace('~/', '')}`;
-        break;
-      case 'ls':
-        out = folders.join('   ');
-        break;
-      case 'mkdir':
-        if (!args[0]) {
-          out = 'mkdir: mohon tuliskan nama folder (contoh: mkdir server)';
-        } else if (folders.includes(args[0])) {
-          out = `mkdir: folder "${args[0]}" sudah ada.`;
-        } else {
-          setFolders([...folders, args[0]]);
-          out = `Folder "${args[0]}" berhasil dibuat! Ketik "ls" untuk mengecek.`;
-        }
-        break;
-      case 'cd':
-        if (!args[0] || args[0] === '~' || args[0] === '..') {
-          setCwd('~');
-          out = 'Pindah ke direktori home (~)';
-        } else if (folders.includes(args[0])) {
-          setCwd(`~/${args[0]}`);
-          out = `Berhasil masuk ke folder ${args[0]}`;
-        } else {
-          out = `cd: ${args[0]}: folder tidak ditemukan.`;
-        }
-        break;
-      case 'ip':
-        out =
-          '2: enp0s3: <BROADCAST,MULTICAST,UP>\n    inet 192.168.10.1/24 brd 192.168.10.255 scope global enp0s3';
-        break;
-      case 'ping':
-        out = args[0]
-          ? `PING ${args[0]}: 64 bytes icmp_seq=1 ttl=64 time=0.42 ms\nPING ${args[0]}: 64 bytes icmp_seq=2 ttl=64 time=0.38 ms\n--- koneksi berhasil! ---`
-          : 'ping: tuliskan alamat tujuan (contoh: ping 192.168.10.254)';
-        break;
-      case 'clear':
-        setHistory([]);
-        return;
-      default:
-        out = `bash: ${cmd}: perintah belum dikenal. Ketik "help" untuk bantuan.`;
+  const runCommand = (rawCmd: string) => {
+    const cmd = rawCmd.trim();
+    if (!cmd) return;
+    if (cmd === 'clear') {
+      setLines([config.welcome]);
+      setInput('');
+      return;
     }
 
-    setHistory((prev) => [...prev, { cmd: trimmed, out }]);
-  };
+    const output = config.respond(cmd, ip);
+    setLines((prev) => [...prev, `siswa@lab-asj:~$ ${cmd}`, output]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    runCommand(input);
+    const newDone = [...doneIds];
+    config.missions.forEach((m) => {
+      if (m.match(cmd) && !newDone.includes(m.id)) {
+        newDone.push(m.id);
+      }
+    });
+    if (newDone.length !== doneIds.length) {
+      setDoneIds(newDone);
+    }
     setInput('');
   };
 
+  const handleSaveLab = async () => {
+    if (!student?.nisn) {
+      setSaveMsg('Pilih identitas siswa (Kelas & Nama) terlebih dahulu di bar atas!');
+      return;
+    }
+    setSaving(true);
+    setSaveMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/lab-submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nisn: student.nisn,
+          kode_modul: kodeModul.toUpperCase(),
+          misi_selesai: doneIds.length,
+          total_misi: config.missions.length,
+          skor_lab: skorLab,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan skor lab.');
+      setSaveMsg(`Tersimpan! Skor Lab ${kodeModul}: ${skorLab}/100`);
+    } catch (err: any) {
+      setSaveMsg(`Catatan: ${err.message} (Backend /api/lab-submit akan aktif setelah worker di-update).`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <div className="clay-card overflow-hidden border border-fuchsia-500/30">
-      <div className="px-4 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span className="ml-1.5 text-xs font-mono-code text-slate-300 flex items-center gap-1.5 truncate">
-            <Terminal size={13} className="text-fuchsia-400 shrink-0" />
-            siswa@lab-asj:{cwd}$
+    <div className="clay-card border border-cyan-500/30 overflow-hidden">
+      {/* Header Misi Lab */}
+      <div className="p-4 sm:p-5 bg-slate-950/90 border-b border-slate-800 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-white">
+            <Terminal size={16} className="text-cyan-300" />
+            <span>{config.title}</span>
+          </div>
+          <span className="font-mono-code text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
+            Skor Lab: {skorLab} / 100 ({doneIds.length}/{config.missions.length} Misi)
           </span>
         </div>
-        <span className="text-[10px] font-mono-code px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 shrink-0">
-          Simulasi Aman
-        </span>
+
+        <div className="grid sm:grid-cols-2 gap-2">
+          {config.missions.map((m) => {
+            const ok = doneIds.includes(m.id);
+            return (
+              <div
+                key={m.id}
+                className={`text-xs px-3 py-2 rounded-xl border flex items-center gap-2 transition ${
+                  ok
+                    ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-300'
+                }`}
+              >
+                {ok ? (
+                  <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                ) : (
+                  <Circle size={14} className="text-slate-500 shrink-0" />
+                )}
+                <span>{m.label}</span>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Tombol Perintah Cepat (Mobile Friendly) */}
-      <div className="px-3 py-2.5 bg-slate-900/70 border-b border-slate-800 flex items-center gap-2 overflow-x-auto">
-        <span className="text-[10px] text-slate-400 font-semibold shrink-0">Ketuk Cepat:</span>
-        {QUICK_CMDS.map((q) => (
+      {/* Tombol Ketuk Cepat */}
+      <div className="px-4 py-2.5 bg-slate-900/80 border-b border-slate-800 flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-bold text-slate-400 mr-1">Ketuk Cepat:</span>
+        {config.chips.map((chip) => (
           <button
-            key={q}
-            type="button"
-            onClick={() => runCommand(q)}
-            className="text-[11px] font-mono-code px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 active:scale-95 transition shrink-0"
+            key={chip}
+            onClick={() => runCommand(chip)}
+            className="font-mono-code text-[11px] px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 hover:border-cyan-400 active:scale-95 transition"
           >
-            {q}
+            {chip}
           </button>
         ))}
       </div>
 
-      <div className="p-4 bg-[#070614] font-mono-code text-xs sm:text-sm h-60 sm:h-64 overflow-y-auto space-y-3">
-        {history.map((entry, idx) => (
-          <div key={idx}>
-            {entry.cmd !== 'welcome' && (
-              <div className="text-cyan-300 break-all">
-                <span className="text-emerald-400">siswa@lab-asj:{cwd}$</span> {entry.cmd}
-              </div>
-            )}
-            <pre className="text-slate-300 whitespace-pre-wrap mt-1 leading-relaxed break-words">{entry.out}</pre>
+      {/* Layar Terminal */}
+      <div className="p-4 bg-[#070b14] font-mono-code text-xs sm:text-sm text-slate-200 h-60 overflow-y-auto space-y-2 whitespace-pre-wrap">
+        {lines.map((line, i) => (
+          <div key={i} className={line.startsWith('siswa@lab-asj') ? 'text-emerald-300 font-bold' : 'text-slate-300'}>
+            {line}
           </div>
         ))}
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={handleSubmit} className="p-3 bg-slate-950/90 border-t border-slate-800 flex items-center gap-2">
-        <span className="text-emerald-400 font-mono-code text-xs sm:text-sm pl-1">&gt;</span>
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ketik perintah (help, ls, mkdir asj)..."
-          className="flex-1 min-w-0 bg-transparent text-white font-mono-code text-xs sm:text-sm focus:outline-none placeholder:text-slate-600"
-        />
-        <button type="submit" className="clay-btn-cyber px-3.5 py-2 text-xs font-bold shrink-0">
-          Jalankan
-        </button>
-      </form>
+      {/* Input & Simpan Skor Lab */}
+      <div className="p-3 bg-slate-950/90 border-t border-slate-800 flex flex-col sm:flex-row gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            runCommand(input);
+          }}
+          className="flex-1 flex gap-2"
+        >
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ketik perintah lalu Enter..."
+            className="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-code text-xs sm:text-sm focus:outline-none focus:border-cyan-400"
+          />
+          <button
+            type="submit"
+            className="clay-btn-cyber px-4 py-2 text-xs font-extrabold"
+          >
+            Jalankan
+          </button>
+        </form>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSaveLab}
+            disabled={saving || doneIds.length === 0}
+            className="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-500/30 disabled:opacity-40 transition"
+          >
+            <Send size={13} /> {saving ? 'Menyimpan...' : 'Simpan Skor Lab'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDoneIds([]);
+              setLines([config.welcome]);
+              setSaveMsg(null);
+            }}
+            className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white"
+            title="Reset lab"
+          >
+            <RotateCcw size={14} />
+          </button>
+        </div>
+      </div>
+
+      {saveMsg && (
+        <div className="px-4 py-2 text-xs bg-slate-900 border-t border-slate-800 text-cyan-200">
+          {saveMsg}
+        </div>
+      )}
     </div>
   );
 }

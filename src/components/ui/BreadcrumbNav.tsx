@@ -25,8 +25,7 @@ export default function BreadcrumbNav({
   };
 
   return (
-    <div className="clay-card px-4 py-3 border border-slate-700/70 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      {/* Jalur Path / Breadcrumb */}
+    <div className="sticky top-[68px] z-40 clay-card px-4 py-2.5 border border-cyan-500/30 bg-slate-950/90 backdrop-blur-md mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-lg">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-mono-code">
         <a
           href="/mapel-asj/"
@@ -58,7 +57,6 @@ export default function BreadcrumbNav({
         })}
       </nav>
 
-      {/* Tombol Aksi Kembali */}
       <div className="flex items-center gap-2 shrink-0">
         <a
           href={backHref}
