@@ -14,10 +14,15 @@ import {
   ShieldCheck,
   Trophy,
   CheckCircle2,
+  GraduationCap,
 } from 'lucide-react';
 
 const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
-const KELAS_LIST = ['XI TJKT 1', 'XI TJKT 2', 'XII TJKT 1', 'XII TJKT 2'];
+const KELAS_BY_TINGKAT: Record<'XI' | 'XII', string[]> = {
+  XI: ['XI TJKT 1', 'XI TJKT 2'],
+  XII: ['XII TJKT 1', 'XII TJKT 2'],
+};
+const ALL_KELAS = [...KELAS_BY_TINGKAT.XI, ...KELAS_BY_TINGKAT.XII];
 const STORAGE_KEY = 'asj_active_student';
 const READY_MODULES = new Set(['ATP-01']);
 
@@ -36,7 +41,7 @@ interface ApiModule {
 const TIERS = [
   {
     key: 'XI-1',
-    tingkat: 'XI',
+    tingkat: 'XI' as const,
     semester: 1,
     level: 'LEVEL 1 • ROOKIE',
     badge: 'Kelas XI Sem 1',
@@ -52,7 +57,7 @@ const TIERS = [
   },
   {
     key: 'XI-2',
-    tingkat: 'XI',
+    tingkat: 'XI' as const,
     semester: 2,
     level: 'LEVEL 2 • BUILDER',
     badge: 'Kelas XI Sem 2',
@@ -68,7 +73,7 @@ const TIERS = [
   },
   {
     key: 'XII-1',
-    tingkat: 'XII',
+    tingkat: 'XII' as const,
     semester: 1,
     level: 'LEVEL 3 • ARCHITECT',
     badge: 'Kelas XII Sem 1',
@@ -84,7 +89,7 @@ const TIERS = [
   },
   {
     key: 'XII-2',
-    tingkat: 'XII',
+    tingkat: 'XII' as const,
     semester: 2,
     level: 'LEVEL 4 • SYSADMIN PRO',
     badge: 'Kelas XII Sem 2',
@@ -98,10 +103,11 @@ const TIERS = [
     pillBg: 'bg-amber-500/15 border-amber-400/40 text-amber-200',
     icon: Trophy,
   },
-] as const;
+];
 
 export default function RoadmapBoard() {
-  const [kelas, setKelas] = useState<string>(KELAS_LIST[0]);
+  const [tingkat, setTingkat] = useState<'XI' | 'XII'>('XI');
+  const [kelas, setKelas] = useState<string>('XI TJKT 1');
   const [modules, setModules] = useState<ApiModule[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -124,13 +130,32 @@ export default function RoadmapBoard() {
     }
   }, []);
 
-  // Sinkronkan kelas dengan StudentIdentityBar (key: asj_active_student)
+  // Deteksi URL Query Parameter (?tingkat=XII / ?kelas=XII TJKT 1) atau localStorage
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paramKelas = params.get('kelas');
+    const paramTingkat = params.get('tingkat')?.toUpperCase();
+
+    if (paramKelas && ALL_KELAS.includes(paramKelas)) {
+      const t = paramKelas.startsWith('XII') ? 'XII' : 'XI';
+      setTingkat(t);
+      setKelas(paramKelas);
+      return;
+    }
+
+    if (paramTingkat === 'XI' || paramTingkat === 'XII') {
+      setTingkat(paramTingkat);
+      setKelas(KELAS_BY_TINGKAT[paramTingkat][0]);
+      return;
+    }
+
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed?.kelas && KELAS_LIST.includes(parsed.kelas)) {
+        if (parsed?.kelas && ALL_KELAS.includes(parsed.kelas)) {
+          const t = parsed.kelas.startsWith('XII') ? 'XII' : 'XI';
+          setTingkat(t);
           setKelas(parsed.kelas);
         }
       }
@@ -140,7 +165,9 @@ export default function RoadmapBoard() {
 
     const onStudentChanged = (e: Event) => {
       const detail = (e as CustomEvent).detail;
-      if (detail?.kelas && KELAS_LIST.includes(detail.kelas)) {
+      if (detail?.kelas && ALL_KELAS.includes(detail.kelas)) {
+        const t = detail.kelas.startsWith('XII') ? 'XII' : 'XI';
+        setTingkat(t);
         setKelas(detail.kelas);
       }
     };
@@ -152,19 +179,107 @@ export default function RoadmapBoard() {
     loadModules(kelas);
   }, [kelas, loadModules]);
 
-  const totalCount = modules.length || 14;
-  const unlockedCount = modules.filter((m) => m.is_unlocked).length;
+  const switchTingkat = (nextTingkat: 'XI' | 'XII') => {
+    setTingkat(nextTingkat);
+    const defaultKelas = KELAS_BY_TINGKAT[nextTingkat][0];
+    setKelas(defaultKelas);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tingkat', nextTingkat);
+    url.searchParams.set('kelas', defaultKelas);
+    window.history.replaceState({}, '', url.toString());
+  };
+
+  const switchKelas = (nextKelas: string) => {
+    const nextTingkat = nextKelas.startsWith('XII') ? 'XII' : 'XI';
+    setTingkat(nextTingkat);
+    setKelas(nextKelas);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tingkat', nextTingkat);
+    url.searchParams.set('kelas', nextKelas);
+    window.history.replaceState({}, '', url.toString());
+  };
+
+  // Filter hanya modul & tier sesuai jenjang yang sedang dipilih
+  const visibleTiers = TIERS.filter((t) => t.tingkat === tingkat);
+  const visibleModules = modules.filter((m) => m.tingkat === tingkat);
+  const totalCount = visibleModules.length || (tingkat === 'XI' ? 10 : 4);
+  const unlockedCount = visibleModules.filter((m) => m.is_unlocked).length;
   const progressPct = Math.round((unlockedCount / totalCount) * 100);
 
   return (
-    <div className="space-y-10">
-      {/* Panel Kontrol Kelas & Progress Bar Animasi */}
+    <div className="space-y-8">
+      {/* Sekat Tab Besar Pemisah Jenjang Kelas XI vs Kelas XII */}
+      <div className="grid sm:grid-cols-2 gap-3.5">
+        <button
+          onClick={() => switchTingkat('XI')}
+          className={`text-left p-5 rounded-2xl border transition-all active:scale-[0.99] flex items-center gap-4 ${
+            tingkat === 'XI'
+              ? 'clay-card-active border-cyan-400/70'
+              : 'clay-card opacity-75 hover:opacity-100 border-slate-800'
+          }`}
+        >
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+              tingkat === 'XI'
+                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                : 'bg-slate-900 border-slate-700 text-slate-400'
+            }`}
+          >
+            <Terminal size={24} />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[10px] font-mono-code uppercase tracking-wider text-cyan-300 font-bold">
+              Jalur Jenjang • 10 Modul
+            </div>
+            <div className="text-base sm:text-lg font-extrabold text-white">
+              Kelas XI TJKT
+            </div>
+            <div className="text-xs text-slate-400 truncate">
+              Fondasi Linux, Layanan Dasar, Web &amp; Mail
+            </div>
+          </div>
+        </button>
+
+        <button
+          onClick={() => switchTingkat('XII')}
+          className={`text-left p-5 rounded-2xl border transition-all active:scale-[0.99] flex items-center gap-4 ${
+            tingkat === 'XII'
+              ? 'clay-card-active border-emerald-400/70'
+              : 'clay-card opacity-75 hover:opacity-100 border-slate-800'
+          }`}
+        >
+          <div
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+              tingkat === 'XII'
+                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                : 'bg-slate-900 border-slate-700 text-slate-400'
+            }`}
+          >
+            <GraduationCap size={24} />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[10px] font-mono-code uppercase tracking-wider text-emerald-300 font-bold">
+              Jalur Jenjang • 4 Modul
+            </div>
+            <div className="text-base sm:text-lg font-extrabold text-white">
+              Kelas XII TJKT
+            </div>
+            <div className="text-xs text-slate-400 truncate">
+              Hosting, Proxmox, Docker, VPN &amp; UKK
+            </div>
+          </div>
+        </button>
+      </div>
+
+      {/* Panel Kontrol Kelas Spesifik & Progress Bar Jenjang */}
       <div className="clay-card p-5 sm:p-6 border border-cyan-500/30 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-mono-code text-cyan-300">
               <Layers size={14} />
-              <span>Peta Jalur Belajar Real-Time • {kelas}</span>
+              <span>
+                Peta Jalur Kelas {tingkat} • {kelas}
+              </span>
               {loading && (
                 <span className="text-[11px] text-amber-300 animate-pulse">
                   (Memuat...)
@@ -172,21 +287,21 @@ export default function RoadmapBoard() {
               )}
             </div>
             <p className="text-sm text-slate-300">
-              Akses terbuka untuk <strong className="text-white">{kelas}</strong>:{' '}
+              Progres akses <strong className="text-white">{kelas}</strong>:{' '}
               <strong className="text-emerald-300">
-                {unlockedCount} / {totalCount} Modul ({progressPct}%)
+                {unlockedCount} / {totalCount} Modul Terbuka ({progressPct}%)
               </strong>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {KELAS_LIST.map((k) => {
+            {KELAS_BY_TINGKAT[tingkat].map((k) => {
               const isActive = kelas === k;
               return (
                 <button
                   key={k}
-                  onClick={() => setKelas(k)}
-                  className={`relative px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all active:scale-95 ${
+                  onClick={() => switchKelas(k)}
+                  className={`px-4 py-2 rounded-xl text-xs font-extrabold border transition-all active:scale-95 ${
                     isActive
                       ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.28)]'
                       : 'bg-slate-950/75 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
@@ -210,18 +325,17 @@ export default function RoadmapBoard() {
         </div>
 
         {/* Progress Bar Animasi */}
-        <div className="space-y-1.5">
-          <div className="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
-            <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-emerald-400"
-              initial={{ width: 0 }}
-              animate={{ width: `${progressPct}%` }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
-            />
-          </div>
-          <p className="text-[11px] text-slate-400">
-            Status buka/kunci diatur guru per kelas melalui Dashboard Guru. Klik tombol kelas di atas untuk melihat progres kelas lain.
-          </p>
+        <div className="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+          <motion.div
+            className={`h-full rounded-full bg-gradient-to-r ${
+              tingkat === 'XI'
+                ? 'from-cyan-400 via-sky-400 to-fuchsia-400'
+                : 'from-emerald-400 via-teal-400 to-amber-400'
+            }`}
+            initial={{ width: 0 }}
+            animate={{ width: `${progressPct}%` }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
+          />
         </div>
       </div>
 
@@ -231,13 +345,11 @@ export default function RoadmapBoard() {
         </div>
       )}
 
-      {/* Peta Jalur Berkelok 4 Level */}
-      <div className="space-y-16">
-        {TIERS.map((tier, tierIdx) => {
+      {/* Peta Jalur Berkelok Sesuai Jenjang */}
+      <div className="space-y-14">
+        {visibleTiers.map((tier, tierIdx) => {
           const TierIcon = tier.icon;
-          const items = modules.filter(
-            (m) => m.tingkat === tier.tingkat && m.semester === tier.semester
-          );
+          const items = visibleModules.filter((m) => m.semester === tier.semester);
           const activeInTier = items.filter((i) => i.is_unlocked).length;
 
           return (
@@ -245,18 +357,24 @@ export default function RoadmapBoard() {
               key={`${tier.key}-${kelas}`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: tierIdx * 0.08 }}
+              transition={{ duration: 0.35, delay: tierIdx * 0.08 }}
               className="relative"
             >
               {/* Header Level */}
-              <div className={`clay-card p-5 border ${tier.ring} mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+              <div
+                className={`clay-card p-5 border ${tier.ring} mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+              >
                 <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${tier.pillBg} ${tier.glow}`}>
+                  <div
+                    className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${tier.pillBg} ${tier.glow}`}
+                  >
                     <TierIcon size={24} />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className={`text-[10px] font-mono-code font-extrabold tracking-wider px-2.5 py-0.5 rounded-full border ${tier.pillBg}`}>
+                      <span
+                        className={`text-[10px] font-mono-code font-extrabold tracking-wider px-2.5 py-0.5 rounded-full border ${tier.pillBg}`}
+                      >
                         {tier.level}
                       </span>
                       <span className="text-[11px] font-mono-code text-slate-400">
@@ -272,19 +390,18 @@ export default function RoadmapBoard() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-center">
-                  <span className="text-xs font-mono-code px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-slate-200">
-                    <strong className={activeInTier > 0 ? 'text-emerald-300' : 'text-slate-400'}>
-                      {activeInTier}
-                    </strong>{' '}
-                    / {items.length} terbuka
-                  </span>
-                </div>
+                <span className="text-xs font-mono-code px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-slate-200 self-start sm:self-center">
+                  <strong
+                    className={activeInTier > 0 ? 'text-emerald-300' : 'text-slate-400'}
+                  >
+                    {activeInTier}
+                  </strong>{' '}
+                  / {items.length} terbuka
+                </span>
               </div>
 
               {/* Jalur Spine Zig-Zag ala roadmap.sh */}
               <div className="relative">
-                {/* Garis tengah (desktop) / kiri (mobile) */}
                 <div
                   className={`absolute top-0 bottom-0 left-4 md:left-1/2 md:-translate-x-1/2 w-1 bg-gradient-to-b ${tier.line} rounded-full opacity-70`}
                 />
@@ -292,7 +409,10 @@ export default function RoadmapBoard() {
                 {loading && items.length === 0 ? (
                   <div className="space-y-4 pl-10 md:pl-0">
                     {[1, 2].map((n) => (
-                      <div key={n} className="clay-card p-5 h-28 animate-pulse opacity-60 md:w-[46%]" />
+                      <div
+                        key={n}
+                        className="clay-card p-5 h-28 animate-pulse opacity-60 md:w-[46%]"
+                      />
                     ))}
                   </div>
                 ) : (
@@ -311,10 +431,12 @@ export default function RoadmapBoard() {
                             isLeft ? 'md:justify-start' : 'md:justify-end'
                           }`}
                         >
-                          {/* Titik Node di Garis Tengah */}
+                          {/* Titik Node */}
                           <div className="absolute left-[9px] md:left-1/2 md:-translate-x-1/2 z-10 flex items-center justify-center">
                             {mod.is_unlocked && (
-                              <span className={`absolute w-7 h-7 rounded-full ${tier.dot} opacity-35 animate-ping`} />
+                              <span
+                                className={`absolute w-7 h-7 rounded-full ${tier.dot} opacity-35 animate-ping`}
+                              />
                             )}
                             <span
                               className={`relative w-4 h-4 rounded-full border-2 transition ${
@@ -325,7 +447,7 @@ export default function RoadmapBoard() {
                             />
                           </div>
 
-                          {/* Garis Cabang Kecil (Desktop) */}
+                          {/* Garis Cabang */}
                           <div
                             className={`hidden md:block absolute top-1/2 -translate-y-1/2 w-[4%] h-0.5 ${
                               mod.is_unlocked ? 'bg-cyan-400/70' : 'bg-slate-700/70'
@@ -345,12 +467,18 @@ export default function RoadmapBoard() {
                           >
                             <div>
                               <div className="flex items-center justify-between gap-2 mb-2.5">
-                                <span className={`font-mono-code text-[11px] px-2.5 py-0.5 rounded-full border font-bold ${tier.pillBg}`}>
+                                <span
+                                  className={`font-mono-code text-[11px] px-2.5 py-0.5 rounded-full border font-bold ${tier.pillBg}`}
+                                >
                                   {mod.kode_modul} • {mod.tp_kode}
                                 </span>
                                 {mod.is_unlocked ? (
                                   <span className="text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1">
-                                    {isReady ? <CheckCircle2 size={13} /> : <Unlock size={12} />}
+                                    {isReady ? (
+                                      <CheckCircle2 size={13} />
+                                    ) : (
+                                      <Unlock size={12} />
+                                    )}
                                     Terbuka
                                   </span>
                                 ) : (
