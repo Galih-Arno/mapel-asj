@@ -1,0 +1,48 @@
+============================================================
+SILABUS PROJECT-BASED LEARNING (PjBL) — ASJ FASE F (XI & XII)
+Acuan: Kurikulum Merdeka (Pembelajaran Mendalam: Memahami -
+       Mengaplikasi - Merefleksi) & Peta ala roadmap.sh
+============================================================
+
+RITME PERTEMUAN TATAP MUKA (90 MENIT = 3 x 30 MENIT)
+- Blok 1 (45 menit): Materi Mendalam (konsep, arsitektur, animasi proyektor,
+                     diskusi kelas).
+- Blok 2 (45 menit): Interaktif, Lab Simulasi, Analisa Konfigurasi, & Kuis
+                     Cek Pemahaman (1x kesempatan, server-side grading).
+
+------------------------------------------------------------
+KELAS XI — PROYEK: "MEMBANGUN SERVER KANTOR STARTUP DARI NOL"
+------------------------------------------------------------
+Semester 1 (Ganjil) — Mini-Project 1: Fondasi Linux & Layanan Dasar
+  1.1 Pra-ASJ & Arsitektur NOS (OS Desktop vs Server, CLI, Virtualisasi)
+  1.2 Fundamental Linux I (FHS: /, /etc, /var, /home; ls, cd, cp, mv, rm, mkdir)
+  1.3 Fundamental Linux II (nano, cat, less, head, tail, grep, pipe, systemctl, ps)
+  1.4 Instalasi Debian 12 & Skema Partisi LVM
+  1.5 IP Statis (/etc/network/interfaces), Repositori apt & Diagnostik Jaringan
+  1.6 User, Grup & Hak Akses (Least Privilege, chmod/chown, sudo)
+  1.7 Remote Server (OpenSSH Hardening) & Backup Dasar (snapshot, tar, rsync)
+  2.1-2.2 DHCP Server (Siklus DORA, pool, lease time, static binding)
+  2.3-2.4 DNS Server BIND9 (Forward/Reverse Zone, Record SOA/NS/A/PTR/CNAME/MX)
+
+Semester 2 (Genap) — Mini-Project 2: Layanan Aplikasi & Komunikasi
+  3.1-3.2 File Server (FTP/SFTP & Samba lintas Windows/Linux, RO/RW)
+  3.3-3.4 Web Server (HTTP/HTTPS, Kode Status, Apache/Nginx, Virtual Host, SSL)
+  3.5 Database Server (MariaDB, hak akses aplikasi, integrasi web dinamis)
+  4.1-4.2 Mail Server & Webmail (SMTP, POP3, IMAP, MX Record, Postfix/Dovecot/Roundcube)
+
+------------------------------------------------------------
+KELAS XII — PROYEK: "LAYANAN HOSTING, CLOUD & KESIAPAN UKK"
+------------------------------------------------------------
+Semester 1 (Ganjil) — Mini-Project 3: Hosting, Virtualisasi & Keamanan
+  5.1 Control Panel Hosting (cPanel, Plesk, Webmin, ISPConfig, aaPanel, EHCP, Ajenti)
+  5.2 Shared Hosting Server & Resource Quota (disk, bandwidth, multi-tenant)
+  5.3 Virtual Private Server (VPS) & Proxmox VE (Hypervisor Tipe 1 vs 2, VM lifecycle)
+  5.4 Dedicated Hosting & Pengantar Docker Container (VM vs Container)
+  6.1-6.2 VPN Server Modern (WireGuard / OpenVPN, tunneling, NAT masquerading)
+  6.3-6.4 Firewall & Server Hardening (CIA Triad, iptables/UFW, Fail2Ban)
+
+Semester 2 (Genap) — Capstone Project / Simulasi UKK
+  7.1 Network Monitoring (SNMP, Zabbix/Cacti/Netdata, threshold alerting)
+  7.2 Auto-Backup & DRP (Full/Incremental/Differential, 3-2-1, cron, SOP restore)
+  7.3 Audit Log Terpadu (/var/log/, journalctl, pelacakan lintas layanan)
+  7.4 Proyek Akhir Terpadu / Simulasi UKK (RFP, topologi, Red vs Blue Team, sidang)

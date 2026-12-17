@@ -1,0 +1,46 @@
+============================================================
+LOG PROGRESS PENGEMBANGAN — ASJ LAB STUDIO
+============================================================
+
+[SELESAI] Sprint 1 — Migrasi Database Neon Otomatis
+- File dibuat : worker/migrations/001_sprint1_schema.sql, worker/migrate.mjs
+- CI/CD       : .github/workflows/deploy.yml (job 'migrate' sebelum 'build')
+- Secret GH   : DATABASE_URL sudah terpasang di GitHub Repository Secrets
+- Status DB   : students (128), modules (14), class_module_access (56),
+                quiz_logs (0), teacher_grades (0)
+
+[SELESAI] Sprint 2 — Upgrade API Cloudflare Worker v2
+- File diubah : worker/index.js
+- Fitur baru  : Server-side grading (kunci jawaban di server), GET /api/modules,
+                GET /api/quiz/:kode_modul (tanpa answer), dan seluruh endpoint
+                guru (/api/guru/login, /module-access, /dashboard,
+                /manual-grade, /reset-attempt, /export-csv).
+- Status      : Sudah di-deploy ke Cloudflare Workers & di-push ke main.
+
+[SELESAI] Sprint 3 — Upgrade Portal Siswa & Integrasi Identitas
+- File diubah : src/components/interactive/StudentIdentityBar.tsx (baru),
+                src/components/interactive/IpMapper.tsx (auto-sync absen),
+                src/components/interactive/QuizEngine.tsx (tanpa Ulangi/CSV),
+                src/pages/modul/atp-01.astro.
+- Perbaikan   : Panah atas-bawah (spinner) pada kolom No. Absen sudah dihapus.
+- Status      : Sudah live di GitHub Pages.
+
+[SELESAI] Sprint 4 — Dashboard Guru (/mapel-asj/guru/)
+- File dibuat : src/components/guru/GuruDashboard.tsx, src/pages/guru.astro
+- Fitur       : Login GURU_KEY, switcher 4 kelas, matriks nilai (ATP-01, STS,
+                SAS, Akhir, Predikat KKTP 75), reset remedial, toggle akses
+                buka/kunci 14 ATP per kelas, tab TP & LM, ekspor CSV.
+- Status      : Sudah live & terverifikasi bisa login.
+
+------------------------------------------------------------
+[BERIKUTNYA / BACKLOG]
+------------------------------------------------------------
+1. Sinkronkan daftar modul/TP/LM di Neon (tabel modules) dengan silabus PjBL
+   final (Fundamental Linux di Kelas XI & Control Panel Hosting di Kelas XII).
+2. Buat halaman beranda (index.astro) bergaya peta roadmap.sh yang terhubung
+   real-time ke status is_unlocked dari GET /api/modules?kelas=...
+3. Kembangkan Mode Presentasi Guru (untuk tampilan proyektor kelas).
+4. Rancang & bangun animasi interaktif paten untuk tiap node silabus.
+5. Tambah konten modul & bank soal ATP-02 dst. secara bertahap.
+6. Uji coba end-to-end (kirim 1 nilai siswa -> cek di Dashboard Guru -> tes
+   input STS/SAS -> tes reset remedial -> tes ekspor CSV).
