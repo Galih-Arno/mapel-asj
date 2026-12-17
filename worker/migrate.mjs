@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { neon } from '@neondatabase/serverless';
 
 const dbUrl = process.env.DATABASE_URL;
@@ -8,16 +9,23 @@ if (!dbUrl) {
 }
 
 const sql = neon(dbUrl);
-const rawSql = readFileSync(new URL('./migrations/001_sprint1_schema.sql', import.meta.url), 'utf-8');
+const migrationsDir = new URL('./migrations/', import.meta.url);
+const files = readdirSync(migrationsDir)
+  .filter((f) => f.endsWith('.sql'))
+  .sort();
 
-const statements = rawSql
-  .split(';')
-  .map((s) => s.trim())
-  .filter((s) => s.length > 0 && !s.split('\n').every((line) => line.trim().startsWith('--') || line.trim() === ''));
+for (const file of files) {
+  console.log(`\n=== Menjalankan migrasi: ${file} ===`);
+  const rawSql = readFileSync(new URL(file, migrationsDir), 'utf-8');
+  const statements = rawSql
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && !s.split('\n').every((line) => line.trim().startsWith('--') || line.trim() === ''));
 
-console.log(`Menjalankan ${statements.length} perintah migrasi ke Neon...`);
-for (const stmt of statements) {
-  await sql(stmt);
+  for (const stmt of statements) {
+    await sql(stmt);
+  }
+  console.log(`Selesai: ${file} (${statements.length} query)`);
 }
 
 const counts = await sql`
@@ -29,4 +37,4 @@ const counts = await sql`
 `;
 
 console.table(counts);
-console.log('Migrasi Sprint 1 selesai!');
+console.log('Semua migrasi selesai!');
