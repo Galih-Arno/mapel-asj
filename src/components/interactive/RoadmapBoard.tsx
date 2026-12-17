@@ -9,10 +9,16 @@ import {
   Layers,
   Sparkles,
   BookOpen,
+  Terminal,
+  Cpu,
+  ShieldCheck,
+  Trophy,
+  CheckCircle2,
 } from 'lucide-react';
 
 const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
 const KELAS_LIST = ['XI TJKT 1', 'XI TJKT 2', 'XII TJKT 1', 'XII TJKT 2'];
+const STORAGE_KEY = 'asj_active_student';
 const READY_MODULES = new Set(['ATP-01']);
 
 interface ApiModule {
@@ -32,41 +38,65 @@ const TIERS = [
     key: 'XI-1',
     tingkat: 'XI',
     semester: 1,
-    badge: 'Tier 1 • Kelas XI Sem 1',
+    level: 'LEVEL 1 • ROOKIE',
+    badge: 'Kelas XI Sem 1',
     title: 'Fondasi Linux & Layanan Dasar',
     project: 'Mini-Project 1: Membangun Server Kantor Startup dari Nol',
     accent: 'text-cyan-300',
-    line: 'from-cyan-400/70 to-sky-400/30',
+    glow: 'shadow-[0_0_24px_rgba(34,211,238,0.28)]',
+    ring: 'border-cyan-400/50',
+    dot: 'bg-cyan-400',
+    line: 'from-cyan-400 via-sky-400/60 to-fuchsia-400/50',
+    pillBg: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200',
+    icon: Terminal,
   },
   {
     key: 'XI-2',
     tingkat: 'XI',
     semester: 2,
-    badge: 'Tier 2 • Kelas XI Sem 2',
+    level: 'LEVEL 2 • BUILDER',
+    badge: 'Kelas XI Sem 2',
     title: 'Layanan Aplikasi & Komunikasi',
     project: 'Mini-Project 2: File, Web, Database & Mail Server',
     accent: 'text-fuchsia-300',
-    line: 'from-fuchsia-400/70 to-purple-400/30',
+    glow: 'shadow-[0_0_24px_rgba(217,70,239,0.28)]',
+    ring: 'border-fuchsia-400/50',
+    dot: 'bg-fuchsia-400',
+    line: 'from-fuchsia-400 via-purple-400/60 to-emerald-400/50',
+    pillBg: 'bg-fuchsia-500/15 border-fuchsia-400/40 text-fuchsia-200',
+    icon: Cpu,
   },
   {
     key: 'XII-1',
     tingkat: 'XII',
     semester: 1,
-    badge: 'Tier 3 • Kelas XII Sem 1',
+    level: 'LEVEL 3 • ARCHITECT',
+    badge: 'Kelas XII Sem 1',
     title: 'Hosting, Virtualisasi & Keamanan',
     project: 'Mini-Project 3: Control Panel, Proxmox, Docker & VPN',
     accent: 'text-emerald-300',
-    line: 'from-emerald-400/70 to-teal-400/30',
+    glow: 'shadow-[0_0_24px_rgba(52,211,153,0.28)]',
+    ring: 'border-emerald-400/50',
+    dot: 'bg-emerald-400',
+    line: 'from-emerald-400 via-teal-400/60 to-amber-400/50',
+    pillBg: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200',
+    icon: ShieldCheck,
   },
   {
     key: 'XII-2',
     tingkat: 'XII',
     semester: 2,
-    badge: 'Tier 4 • Kelas XII Sem 2',
+    level: 'LEVEL 4 • SYSADMIN PRO',
+    badge: 'Kelas XII Sem 2',
     title: 'Observabilitas, DRP & Simulasi UKK',
     project: 'Capstone Project: Monitoring, Auto-Backup & Sidang UKK',
     accent: 'text-amber-300',
-    line: 'from-amber-400/70 to-orange-400/30',
+    glow: 'shadow-[0_0_24px_rgba(251,191,36,0.28)]',
+    ring: 'border-amber-400/50',
+    dot: 'bg-amber-400',
+    line: 'from-amber-400 via-orange-400/60 to-cyan-400/40',
+    pillBg: 'bg-amber-500/15 border-amber-400/40 text-amber-200',
+    icon: Trophy,
   },
 ] as const;
 
@@ -94,66 +124,104 @@ export default function RoadmapBoard() {
     }
   }, []);
 
-  // Sinkronkan kelas awal jika siswa sudah memilih di StudentIdentityBar
+  // Sinkronkan kelas dengan StudentIdentityBar (key: asj_active_student)
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('asj_student_identity');
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed?.kelas && KELAS_LIST.includes(parsed.kelas)) {
           setKelas(parsed.kelas);
-          return;
         }
       }
     } catch {
-      // Abaikan jika localStorage kosong / rusak
+      // Abaikan jika kosong
     }
+
+    const onStudentChanged = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.kelas && KELAS_LIST.includes(detail.kelas)) {
+        setKelas(detail.kelas);
+      }
+    };
+    window.addEventListener('asj-student-changed', onStudentChanged);
+    return () => window.removeEventListener('asj-student-changed', onStudentChanged);
   }, []);
 
   useEffect(() => {
     loadModules(kelas);
   }, [kelas, loadModules]);
 
+  const totalCount = modules.length || 14;
   const unlockedCount = modules.filter((m) => m.is_unlocked).length;
+  const progressPct = Math.round((unlockedCount / totalCount) * 100);
 
   return (
-    <div className="space-y-8">
-      {/* Bar Kontrol Kelas & Status Real-Time */}
-      <div className="clay-card p-5 border border-cyan-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono-code text-cyan-300 mb-1">
-            <Layers size={14} />
-            <span>Peta Jalur Belajar Real-Time</span>
+    <div className="space-y-10">
+      {/* Panel Kontrol Kelas & Progress Bar Animasi */}
+      <div className="clay-card p-5 sm:p-6 border border-cyan-500/30 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-mono-code text-cyan-300">
+              <Layers size={14} />
+              <span>Peta Jalur Belajar Real-Time • {kelas}</span>
+              {loading && (
+                <span className="text-[11px] text-amber-300 animate-pulse">
+                  (Memuat...)
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-slate-300">
+              Akses terbuka untuk <strong className="text-white">{kelas}</strong>:{' '}
+              <strong className="text-emerald-300">
+                {unlockedCount} / {totalCount} Modul ({progressPct}%)
+              </strong>
+            </p>
           </div>
-          <p className="text-sm text-slate-300">
-            Pilih kelasmu untuk melihat modul yang sudah dibuka oleh guru:{' '}
-            <strong className="text-emerald-300">
-              {unlockedCount} / {modules.length || 14} Terbuka
-            </strong>
-          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {KELAS_LIST.map((k) => {
+              const isActive = kelas === k;
+              return (
+                <button
+                  key={k}
+                  onClick={() => setKelas(k)}
+                  className={`relative px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all active:scale-95 ${
+                    isActive
+                      ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.28)]'
+                      : 'bg-slate-950/75 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
+                  }`}
+                >
+                  {isActive && (
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
+                  )}
+                  {k}
+                </button>
+              );
+            })}
+            <button
+              onClick={() => loadModules(kelas)}
+              className="p-2 rounded-xl bg-slate-950/80 border border-slate-700 text-slate-300 hover:border-cyan-400 hover:text-cyan-200 transition active:scale-95"
+              title="Muat ulang status modul"
+            >
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {KELAS_LIST.map((k) => (
-            <button
-              key={k}
-              onClick={() => setKelas(k)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${
-                kelas === k
-                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-[0_0_16px_rgba(34,211,238,0.2)]'
-                  : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
-              }`}
-            >
-              {k}
-            </button>
-          ))}
-          <button
-            onClick={() => loadModules(kelas)}
-            className="p-2 rounded-xl bg-slate-950/80 border border-slate-700 text-slate-300 hover:border-cyan-400 hover:text-cyan-200 transition"
-            title="Muat ulang status modul"
-          >
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          </button>
+        {/* Progress Bar Animasi */}
+        <div className="space-y-1.5">
+          <div className="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+            <motion.div
+              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-emerald-400"
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.6, ease: 'easeOut' }}
+            />
+          </div>
+          <p className="text-[11px] text-slate-400">
+            Status buka/kunci diatur guru per kelas melalui Dashboard Guru. Klik tombol kelas di atas untuk melihat progres kelas lain.
+          </p>
         </div>
       </div>
 
@@ -163,129 +231,180 @@ export default function RoadmapBoard() {
         </div>
       )}
 
-      {/* Peta Roadmap 4 Tier */}
-      <div className="space-y-12">
-        {TIERS.map((tier) => {
+      {/* Peta Jalur Berkelok 4 Level */}
+      <div className="space-y-16">
+        {TIERS.map((tier, tierIdx) => {
+          const TierIcon = tier.icon;
           const items = modules.filter(
             (m) => m.tingkat === tier.tingkat && m.semester === tier.semester
           );
+          const activeInTier = items.filter((i) => i.is_unlocked).length;
 
           return (
-            <div key={tier.key} className="relative">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
-                <div>
-                  <span className="text-[11px] font-mono-code uppercase tracking-wider px-3 py-1 rounded-full clay-pill text-slate-200 inline-block mb-2">
-                    {tier.badge}
-                  </span>
-                  <h2 className={`text-xl sm:text-2xl font-extrabold ${tier.accent}`}>
-                    {tier.title}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                    {tier.project}
-                  </p>
+            <motion.div
+              key={`${tier.key}-${kelas}`}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: tierIdx * 0.08 }}
+              className="relative"
+            >
+              {/* Header Level */}
+              <div className={`clay-card p-5 border ${tier.ring} mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+                <div className="flex items-center gap-4">
+                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${tier.pillBg} ${tier.glow}`}>
+                    <TierIcon size={24} />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className={`text-[10px] font-mono-code font-extrabold tracking-wider px-2.5 py-0.5 rounded-full border ${tier.pillBg}`}>
+                        {tier.level}
+                      </span>
+                      <span className="text-[11px] font-mono-code text-slate-400">
+                        {tier.badge}
+                      </span>
+                    </div>
+                    <h2 className={`text-lg sm:text-2xl font-extrabold ${tier.accent}`}>
+                      {tier.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-300/85 mt-0.5">
+                      {tier.project}
+                    </p>
+                  </div>
                 </div>
-                <span className="text-xs font-mono-code text-slate-400">
-                  {items.filter((i) => i.is_unlocked).length}/{items.length} aktif
-                </span>
+
+                <div className="flex items-center gap-2 self-start sm:self-center">
+                  <span className="text-xs font-mono-code px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-slate-200">
+                    <strong className={activeInTier > 0 ? 'text-emerald-300' : 'text-slate-400'}>
+                      {activeInTier}
+                    </strong>{' '}
+                    / {items.length} terbuka
+                  </span>
+                </div>
               </div>
 
-              {/* Garis Konektor + Grid Node ala roadmap.sh */}
-              <div className="relative pl-5 sm:pl-7">
+              {/* Jalur Spine Zig-Zag ala roadmap.sh */}
+              <div className="relative">
+                {/* Garis tengah (desktop) / kiri (mobile) */}
                 <div
-                  className={`absolute left-1.5 sm:left-2.5 top-2 bottom-2 w-0.5 bg-gradient-to-b ${tier.line} rounded-full`}
+                  className={`absolute top-0 bottom-0 left-4 md:left-1/2 md:-translate-x-1/2 w-1 bg-gradient-to-b ${tier.line} rounded-full opacity-70`}
                 />
 
                 {loading && items.length === 0 ? (
-                  <div className="grid md:grid-cols-2 gap-4">
+                  <div className="space-y-4 pl-10 md:pl-0">
                     {[1, 2].map((n) => (
-                      <div
-                        key={n}
-                        className="clay-card p-5 h-32 animate-pulse opacity-60"
-                      />
+                      <div key={n} className="clay-card p-5 h-28 animate-pulse opacity-60 md:w-[46%]" />
                     ))}
                   </div>
                 ) : (
-                  <div className="grid md:grid-cols-2 gap-4">
-                    {items.map((mod) => {
+                  <div className="space-y-6">
+                    {items.map((mod, idx) => {
                       const isReady = READY_MODULES.has(mod.kode_modul);
+                      const isLeft = idx % 2 === 0;
+
                       return (
-                        <button
+                        <motion.div
                           key={mod.kode_modul}
-                          onClick={() => setSelected(mod)}
-                          className={`relative text-left p-5 transition-all hover:-translate-y-1 flex flex-col justify-between gap-3 ${
-                            mod.is_unlocked
-                              ? 'clay-card-active'
-                              : 'clay-card opacity-75 hover:opacity-95'
+                          initial={{ opacity: 0, x: isLeft ? -24 : 24 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.35, delay: idx * 0.06 }}
+                          className={`relative flex items-center pl-11 md:pl-0 ${
+                            isLeft ? 'md:justify-start' : 'md:justify-end'
                           }`}
                         >
-                          {/* Titik Node di Garis Jalur */}
-                          <span
-                            className={`absolute -left-[23px] sm:-left-[27px] top-6 w-3.5 h-3.5 rounded-full border-2 ${
-                              mod.is_unlocked
-                                ? 'bg-cyan-300 border-cyan-100 shadow-[0_0_10px_#22d3ee]'
-                                : 'bg-slate-800 border-slate-600'
-                            }`}
+                          {/* Titik Node di Garis Tengah */}
+                          <div className="absolute left-[9px] md:left-1/2 md:-translate-x-1/2 z-10 flex items-center justify-center">
+                            {mod.is_unlocked && (
+                              <span className={`absolute w-7 h-7 rounded-full ${tier.dot} opacity-35 animate-ping`} />
+                            )}
+                            <span
+                              className={`relative w-4 h-4 rounded-full border-2 transition ${
+                                mod.is_unlocked
+                                  ? `${tier.dot} border-white shadow-[0_0_14px_rgba(34,211,238,0.8)]`
+                                  : 'bg-slate-900 border-slate-600'
+                              }`}
+                            />
+                          </div>
+
+                          {/* Garis Cabang Kecil (Desktop) */}
+                          <div
+                            className={`hidden md:block absolute top-1/2 -translate-y-1/2 w-[4%] h-0.5 ${
+                              mod.is_unlocked ? 'bg-cyan-400/70' : 'bg-slate-700/70'
+                            } ${isLeft ? 'left-[46%]' : 'right-[46%]'}`}
                           />
 
-                          <div>
-                            <div className="flex items-center justify-between gap-2 mb-2.5">
-                              <span className="font-mono-code text-[11px] px-2.5 py-0.5 rounded-full clay-pill text-cyan-300 font-bold">
-                                {mod.kode_modul} • {mod.tp_kode}
-                              </span>
-                              {mod.is_unlocked ? (
-                                <span className="text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1">
-                                  <Unlock size={12} /> Terbuka
+                          {/* Kartu Node */}
+                          <motion.button
+                            whileHover={{ scale: 1.02, y: -3 }}
+                            whileTap={{ scale: 0.99 }}
+                            onClick={() => setSelected(mod)}
+                            className={`w-full md:w-[46%] text-left p-5 transition-colors flex flex-col justify-between gap-3 ${
+                              mod.is_unlocked
+                                ? 'clay-card-active'
+                                : 'clay-card opacity-75 hover:opacity-100'
+                            }`}
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-2.5">
+                                <span className={`font-mono-code text-[11px] px-2.5 py-0.5 rounded-full border font-bold ${tier.pillBg}`}>
+                                  {mod.kode_modul} • {mod.tp_kode}
                                 </span>
-                              ) : (
-                                <span className="text-[11px] font-semibold text-slate-400 inline-flex items-center gap-1">
-                                  <Lock size={12} /> Terkunci
-                                </span>
-                              )}
+                                {mod.is_unlocked ? (
+                                  <span className="text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1">
+                                    {isReady ? <CheckCircle2 size={13} /> : <Unlock size={12} />}
+                                    Terbuka
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] font-semibold text-slate-400 inline-flex items-center gap-1">
+                                    <Lock size={12} /> Terkunci
+                                  </span>
+                                )}
+                              </div>
+
+                              <h3 className="text-base font-extrabold text-white leading-snug">
+                                {mod.judul}
+                              </h3>
+                              <p className="text-xs text-slate-300/85 mt-1.5 leading-relaxed">
+                                {mod.lingkup_materi}
+                              </p>
                             </div>
 
-                            <h3 className="text-base font-extrabold text-white leading-snug">
-                              {mod.judul}
-                            </h3>
-                            <p className="text-xs text-slate-300/85 mt-1.5 leading-relaxed">
-                              {mod.lingkup_materi}
-                            </p>
-                          </div>
-
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-800/70 text-[11px]">
-                            <span className="text-slate-400">
-                              {mod.is_unlocked
-                                ? isReady
-                                  ? 'Siap dipelajari & kuis'
-                                  : 'Terbuka • Konten menyusul'
-                                : 'Menunggu guru membuka akses'}
-                            </span>
-                            <span
-                              className={`font-bold inline-flex items-center gap-1 ${
-                                mod.is_unlocked ? 'text-cyan-300' : 'text-slate-500'
-                              }`}
-                            >
-                              Detail <ArrowRight size={12} />
-                            </span>
-                          </div>
-                        </button>
+                            <div className="flex items-center justify-between pt-2.5 border-t border-slate-800/80 text-[11px]">
+                              <span className="text-slate-400">
+                                {mod.is_unlocked
+                                  ? isReady
+                                    ? 'Siap dipelajari & kuis'
+                                    : 'Terbuka • Konten menyusul'
+                                  : 'Menunggu guru membuka akses'}
+                              </span>
+                              <span
+                                className={`font-bold inline-flex items-center gap-1 ${
+                                  mod.is_unlocked ? tier.accent : 'text-slate-500'
+                                }`}
+                              >
+                                Detail <ArrowRight size={12} />
+                              </span>
+                            </div>
+                          </motion.button>
+                        </motion.div>
                       );
                     })}
                   </div>
                 )}
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
 
-      {/* Drawer / Modal Detail Node */}
+      {/* Modal Detail Node */}
       <AnimatePresence>
         {selected && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              initial={{ opacity: 0, scale: 0.92, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              exit={{ opacity: 0, scale: 0.92, y: 14 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 22 }}
               className="clay-card-active w-full max-w-lg p-6 relative"
             >
               <button
