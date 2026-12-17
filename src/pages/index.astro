@@ -4,35 +4,27 @@ import RoadmapBoard from '../components/interactive/RoadmapBoard';
 ---
 
 <Layout title="Peta Belajar ASJ">
-  <section class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10">
-    <div class="clay-card p-7 sm:p-12 text-center relative overflow-hidden">
+  <section class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+    <div class="clay-card p-7 sm:p-10 text-center relative overflow-hidden">
       <div class="absolute -top-24 -left-24 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-fuchsia-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full clay-pill text-cyan-300 text-xs font-mono-code mb-5">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full clay-pill text-cyan-300 text-xs font-mono-code mb-4">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           Kurikulum Merdeka • PjBL Fase F • Peta Ala roadmap.sh
         </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
           Peta Belajar <span class="bg-gradient-to-r from-cyan-300 via-sky-300 to-fuchsia-400 bg-clip-text text-transparent">Administrasi Sistem Jaringan</span>
         </h1>
-        <p class="mt-4 text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          Ikuti jalur praktikum interaktif dari nol (Linux Fundamental) hingga Hosting, Keamanan Server, dan Simulasi UKK. Status buka/kunci modul terhubung langsung ke kelasmu.
+        <p class="mt-3 text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Pilih jalur jenjang kelasmu di bawah ini untuk membuka peta praktikum interaktif yang terhubung langsung ke akses kelasmu.
         </p>
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a href="/mapel-asj/modul/atp-01/" class="clay-btn-cyber px-6 py-3 font-extrabold text-sm">
-            Mulai dari ATP-01 (Pra-ASJ)
-          </a>
-          <a href="#peta-roadmap" class="clay-btn-ghost px-6 py-3 font-bold text-sm">
-            Lihat Peta 14 ATP
-          </a>
-        </div>
       </div>
     </div>
   </section>
 
-  <section id="peta-roadmap" class="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+  <section id="peta-roadmap" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
     <RoadmapBoard client:load />
   </section>
 </Layout>
