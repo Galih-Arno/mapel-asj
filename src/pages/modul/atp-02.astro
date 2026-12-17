@@ -1,0 +1,90 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BreadcrumbNav from '../../components/ui/BreadcrumbNav';
+import StudentIdentityBar from '../../components/interactive/StudentIdentityBar';
+import FhsExplorer from '../../components/interactive/FhsExplorer';
+import TerminalSim from '../../components/interactive/TerminalSim';
+import QuizEngine from '../../components/interactive/QuizEngine';
+---
+
+<Layout title="ATP-02: Fundamental Linux I & II">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-10">
+    <BreadcrumbNav
+      client:load
+      backHref="/mapel-asj/?tingkat=XI"
+      backLabel="Kembali ke Jalur XI"
+      items={[
+        { label: 'Kelas XI TJKT', href: '/mapel-asj/?tingkat=XI' },
+        { label: 'ATP-02: Fundamental Linux I & II' },
+      ]}
+    />
+
+    <div class="clay-card p-6 sm:p-10 border border-cyan-500/30">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="font-mono-code text-xs px-3 py-1 rounded-full clay-pill text-cyan-300 font-bold">
+          ATP-02 • Kelas XI Sem 1 • TP-1
+        </span>
+        <span class="font-mono-code text-xs px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+          Mini-Project 1
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+        1.2–1.3 Fundamental Linux I &amp; II
+      </h1>
+      <p class="mt-3 text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed">
+        Memahami struktur direktori standar Linux (FHS), perintah manipulasi file &amp; teks, teknik <em>pipe</em> (<code>|</code>) dengan <code>grep</code>, serta pengelolaan layanan server dengan <code>systemctl</code>.
+      </p>
+    </div>
+
+    <section class="space-y-5">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-cyan-300">
+        1. Memahami — Struktur Direktori &amp; Perintah Inti
+      </h2>
+      <FhsExplorer client:load />
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="clay-card p-5 space-y-2.5 border border-slate-800">
+          <h3 class="text-base font-extrabold text-white">Manipulasi File &amp; Teks</h3>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 font-mono-code">
+            <li><span class="text-cyan-300">ls -la</span> — Lihat daftar file termasuk tersembunyi</li>
+            <li><span class="text-cyan-300">cp / mv / rm</span> — Salin, pindah, dan hapus file</li>
+            <li><span class="text-cyan-300">cat / less</span> — Baca isi file teks/log</li>
+            <li><span class="text-cyan-300">head / tail</span> — Lihat baris awal atau akhir log</li>
+            <li><span class="text-cyan-300">nano file</span> — Edit file konfigurasi di terminal</li>
+          </ul>
+        </div>
+        <div class="clay-card p-5 space-y-2.5 border border-slate-800">
+          <h3 class="text-base font-extrabold text-white">Pipe, Filter &amp; Layanan Server</h3>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 font-mono-code">
+            <li><span class="text-emerald-300">grep "error"</span> — Cari kata tertentu dalam teks</li>
+            <li><span class="text-emerald-300">cat log | grep fail</span> — Gabung perintah (pipe)</li>
+            <li><span class="text-emerald-300">systemctl status</span> — Cek status layanan server</li>
+            <li><span class="text-emerald-300">systemctl restart</span> — Muat ulang layanan</li>
+            <li><span class="text-emerald-300">ps aux</span> — Lihat proses yang sedang berjalan</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <StudentIdentityBar client:load />
+    </section>
+
+    <section class="space-y-5">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-fuchsia-300">
+        2. Mengaplikasi — Lab Simulator Terminal
+      </h2>
+      <p class="text-sm text-slate-300">
+        Coba ketik perintah dasar Linux di simulator terminal ini sebelum masuk ke VM Debian 12 sungguhan (ketik <code>help</code> untuk daftar perintah).
+      </p>
+      <TerminalSim client:load />
+    </section>
+
+    <section class="space-y-5">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-300">
+        3. Merefleksi — Cek Pemahaman (ATP-02)
+      </h2>
+      <QuizEngine client:load kodeModul="ATP-02" />
+    </section>
+  </div>
+</Layout>

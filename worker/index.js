@@ -28,6 +28,48 @@ function isAuthorizedGuru(request, env) {
 // Kunci jawaban TIDAK PERNAH dikirim ke browser siswa.
 // =========================================================
 const QUIZ_BANK = {
+    'ATP-02': [
+    {
+      id: 1,
+      q: 'Pada standar direktori Linux (FHS), file konfigurasi layanan server seperti SSH dan jaringan umumnya disimpan di dalam direktori...',
+      options: ['/home', '/etc', '/bin', '/tmp'],
+      answer: 1,
+      explain: 'Direktori /etc menyimpan hampir seluruh file konfigurasi sistem dan layanan server.',
+    },
+    {
+      id: 2,
+      q: 'Untuk memeriksa catatan log aktivitas atau pesan error pada server Linux, direktori yang paling sering dibuka adalah...',
+      options: ['/var/log', '/root', '/home/log', '/etc/log'],
+      answer: 0,
+      explain: 'Direktori /var/log menyimpan data log dinamis sistem dan berbagai layanan server.',
+    },
+    {
+      id: 3,
+      q: 'Perintah yang tepat untuk menyaring baris yang mengandung kata "error" dari file syslog menggunakan pipe adalah...',
+      options: [
+        'cat /var/log/syslog | grep error',
+        'mv /var/log/syslog error',
+        'mkdir grep error',
+        'tail /etc/error',
+      ],
+      answer: 0,
+      explain: 'Simbol pipe (|) meneruskan output cat ke grep untuk menyaring kata "error".',
+    },
+    {
+      id: 4,
+      q: 'Perintah modern di Debian 12 untuk memeriksa apakah suatu layanan server sedang berjalan aktif adalah...',
+      options: ['systemctl status nama_layanan', 'ls nama_layanan', 'cd nama_layanan', 'nano nama_layanan'],
+      answer: 0,
+      explain: 'systemctl status menampilkan kondisi aktif/gagal beserta cuplikan log layanan.',
+    },
+    {
+      id: 5,
+      q: 'Perintah untuk menampilkan 10 baris terakhir dari sebuah file teks atau log adalah...',
+      options: ['head', 'tail', 'cp', 'pwd'],
+      answer: 1,
+      explain: 'tail menampilkan bagian akhir file (default 10 baris), sangat berguna memantau log terbaru.',
+    },
+  ],
   'ATP-01': [
     {
       id: 1,
