@@ -1,5 +1,6 @@
 ============================================================
 LOG PROGRESS PENGEMBANGAN — ASJ LAB STUDIO
+Terakhir diperbarui: 18 Desember 2026
 ============================================================
 
 [SELESAI] Sprint 1 — Migrasi Database Neon Otomatis
@@ -32,15 +33,54 @@ LOG PROGRESS PENGEMBANGAN — ASJ LAB STUDIO
                 buka/kunci 14 ATP per kelas, tab TP & LM, ekspor CSV.
 - Status      : Sudah live & terverifikasi bisa login.
 
+[SELESAI] Sprint 5 — Sinkronisasi Silabus PjBL Final ke Neon (Backlog #1)
+- File dibuat : worker/migrations/002_sync_pjbl_modules.sql
+- File diubah : worker/migrate.mjs (otomatis menjalankan semua *.sql berurutan)
+- Hasil       : 14 modul di Neon 100% klop dengan silabus PjBL final (termasuk
+                Fundamental Linux di Kelas XI & Control Panel Hosting di Kelas XII).
+                Status is_unlocked lama pada class_module_access tetap aman.
+- Status      : Terverifikasi via GitHub Actions & curl /api/modules.
+
+[SELESAI] Sprint 6 — Peta Belajar roadmap.sh & Sekat Jenjang (Backlog #2)
+- File dibuat : src/components/interactive/RoadmapBoard.tsx
+- File diubah : src/pages/index.astro
+- Fitur baru  : Jalur zig-zag animatif ala roadmap.sh (Framer Motion), progress
+                bar per kelas, sinkronisasi real-time ke GET /api/modules?kelas=...,
+                sekat 2 tab besar (Kelas XI TJKT vs Kelas XII TJKT), deep-linking
+                URL query (?tingkat=XI / ?tingkat=XII / ?kelas=...), peta
+                tersembunyi sebelum siswa memilih jalur, hero bersih, serta modal
+                pengaman lintas jenjang (berbasis localStorage asj_active_student).
+- Status      : Sudah live di GitHub Pages.
+
+[SELESAI] Sprint 7 — Navigasi Breadcrumb & Modul ATP-02 (Fundamental Linux I & II)
+- File dibuat : src/components/ui/BreadcrumbNav.tsx,
+                src/components/interactive/FhsExplorer.tsx,
+                src/pages/modul/atp-02.astro
+- File diubah : src/components/interactive/RoadmapBoard.tsx (ATP-02 di READY_MODULES),
+                src/components/interactive/QuizEngine.tsx (dukungan prop kodeModul),
+                worker/index.js (penambahan 5 bank soal ATP-02 server-side grading).
+- Status      : Worker sudah di-deploy & frontend sudah live di GitHub Pages.
+
+[SELESAI] Sprint 8 — Sticky BreadcrumbNav & TerminalSim Berbasis Misi
+- File diubah : src/components/ui/BreadcrumbNav.tsx (sticky top-[68px]),
+                src/components/interactive/TerminalSim.tsx (misi berbeda per
+                kodeModul, ceklis otomatis, skor lab 0-100, tombol Simpan Skor Lab),
+                src/pages/modul/atp-02.astro (pass prop kodeModul="ATP-02").
+- Status      : Menunggu verifikasi push & integrasi backend lab_logs.
+
 ------------------------------------------------------------
 [BERIKUTNYA / BACKLOG]
 ------------------------------------------------------------
-1. Sinkronkan daftar modul/TP/LM di Neon (tabel modules) dengan silabus PjBL
-   final (Fundamental Linux di Kelas XI & Control Panel Hosting di Kelas XII).
-2. Buat halaman beranda (index.astro) bergaya peta roadmap.sh yang terhubung
-   real-time ke status is_unlocked dari GET /api/modules?kelas=...
-3. Kembangkan Mode Presentasi Guru (untuk tampilan proyektor kelas).
-4. Rancang & bangun animasi interaktif paten untuk tiap node silabus.
-5. Tambah konten modul & bank soal ATP-02 dst. secara bertahap.
-6. Uji coba end-to-end (kirim 1 nilai siswa -> cek di Dashboard Guru -> tes
-   input STS/SAS -> tes reset remedial -> tes ekspor CSV).
+1. Backend & DB Skor Lab + Rumus Bobot Nilai Akhir:
+   - Buat migrasi worker/migrations/003_lab_logs.sql (tabel lab_logs)
+   - Tambah endpoint POST /api/lab-submit di worker/index.js
+   - Update perhitungan Nilai Akhir di Dashboard Guru & Ekspor CSV:
+     NA = (25% Kuis) + (35% Lab Simulasi/Praktik) + (20% STS) + (20% SAS)
+2. Uji coba End-to-End (E2E) alur penilaian:
+   - Kirim 1 nilai kuis & lab ATP-01/ATP-02 -> cek di Dashboard Guru (/guru/)
+   - Tes input nilai manual STS/SAS -> cek hitung NA & Predikat KKTP 75
+   - Tes Reset Remedial per siswa -> tes Ekspor CSV
+3. Kembangkan Mode Presentasi Guru (tampilan layar penuh / proyektor untuk
+   mengajar Blok 1: 45 menit materi mendalam).
+4. Tambah konten modul, animasi paten, misi lab & bank soal ATP-03 s.d. ATP-14
+   secara bertahap.
