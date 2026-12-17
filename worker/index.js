@@ -2,8 +2,8 @@ import { neon } from '@neondatabase/serverless';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
 function jsonResponse(data, status = 200) {
@@ -12,6 +12,70 @@ function jsonResponse(data, status = 200) {
     headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
   });
 }
+
+function isAuthorizedGuru(request, env) {
+  if (!env.GURU_KEY) return false;
+  const authHeader = request.headers.get('Authorization') || '';
+  if (authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim() === env.GURU_KEY;
+  }
+  const url = new URL(request.url);
+  return url.searchParams.get('key') === env.GURU_KEY;
+}
+
+// =========================================================
+// BANK SOAL & KUNCI JAWABAN (SERVER-SIDE ONLY)
+// Kunci jawaban TIDAK PERNAH dikirim ke browser siswa.
+// =========================================================
+const QUIZ_BANK = {
+  'ATP-01': [
+    {
+      id: 1,
+      q: 'Mengapa sebagian besar server Linux lebih sering dioperasikan menggunakan CLI (layar teks) dibanding GUI?',
+      options: [
+        'Agar tampilan lebih berwarna-warni',
+        'Lebih hemat penggunaan RAM/CPU dan lebih stabil',
+        'Karena server tidak bisa memakai keyboard',
+        'Supaya file tidak bisa dihapus',
+      ],
+      answer: 1,
+    },
+    {
+      id: 2,
+      q: 'Dalam analogi perumahan, alamat IP lokal (IP Address) komputer paling tepat disamakan dengan...',
+      options: [
+        'Nama jalan besar',
+        'Warna cat rumah',
+        'Nomor rumah unik agar paket tidak salah kirim',
+        'Jenis pintu gerbang',
+      ],
+      answer: 2,
+    },
+    {
+      id: 3,
+      q: 'Apa yang terjadi jika dua komputer di jaringan lokal yang sama memakai alamat IP yang persis sama?',
+      options: [
+        'Kecepatan internet menjadi dua kali lipat',
+        'Terjadi konflik IP sehingga koneksi terganggu',
+        'Komputer otomatis membuat folder baru',
+        'Tidak terjadi masalah apa pun',
+      ],
+      answer: 1,
+    },
+    {
+      id: 4,
+      q: 'Perintah dasar di terminal untuk membuat folder baru bernama "tugas" adalah...',
+      options: ['ls tugas', 'cd tugas', 'mkdir tugas', 'pwd tugas'],
+      answer: 2,
+    },
+    {
+      id: 5,
+      q: 'Komponen komputer yang berfungsi sebagai tempat penyimpanan data sementara saat program sedang berjalan adalah...',
+      options: ['RAM', 'Monitor', 'Mouse', 'Kabel LAN'],
+      answer: 0,
+    },
+  ],
+};
 
 export default {
   async fetch(request, env) {
@@ -23,7 +87,11 @@ export default {
     const sql = neon(env.DATABASE_URL);
 
     try {
-      // 1. Ambil daftar siswa per kelas untuk Dropdown (Anti Salah Ketik)
+      // =====================================================
+      // A. ENDPOINT PUBLIK (SISWA)
+      // =====================================================
+
+      // 1. Daftar siswa per kelas (Cascading Dropdown)
       if (url.pathname === '/api/students' && request.method === 'GET') {
         const kelas = url.searchParams.get('kelas');
         if (!kelas) {
@@ -39,60 +107,210 @@ export default {
         return jsonResponse({ students });
       }
 
-      // 2. Simpan nilai kuis siswa (Anti-Duplikat & Validasi Foreign Key)
+      // 2. Daftar 14 modul beserta status buka/kunci per kelas
+      if (url.pathname === '/api/modules' && request.method === 'GET') {
+        const kelas = url.searchParams.get('kelas') || 'XI TJKT 1';
+        const modules = await sql`
+          SELECT
+            m.kode_modul,
+            m.tingkat,
+            m.semester,
+            m.judul,
+            m.tp_kode,
+            m.lingkup_materi,
+            m.urutan,
+            COALESCE(a.is_unlocked, FALSE) AS is_unlocked,
+            a.unlocked_at
+          FROM modules m
+          LEFT JOIN class_module_access a
+            ON a.kode_modul = m.kode_modul AND a.kelas = ${kelas}
+          ORDER BY m.urutan ASC
+        `;
+        return jsonResponse({ kelas, modules });
+      }
+
+      // 3. Ambil soal kuis (TANPA kunci jawaban)
+      if (url.pathname.startsWith('/api/quiz/') && request.method === 'GET') {
+        const kodeModul = decodeURIComponent(url.pathname.replace('/api/quiz/', '')).toUpperCase();
+        const bank = QUIZ_BANK[kodeModul];
+        if (!bank) {
+          return jsonResponse({ error: `Soal untuk ${kodeModul} belum tersedia.` }, 404);
+        }
+        const publicQuestions = bank.map(({ id, q, options }) => ({ id, q, options }));
+        return jsonResponse({ kode_modul: kodeModul, questions: publicQuestions });
+      }
+
+      // 4. Kirim jawaban & Server-Side Grading (Anti-Duplikat)
       if (url.pathname === '/api/submit' && request.method === 'POST') {
         const body = await request.json();
-        const { nisn, kode_modul, skor, durasi_detik = 0, pindah_tab = 0 } = body;
+        const { nisn, kode_modul, answers, durasi_detik = 0, pindah_tab = 0 } = body;
+        const mod = String(kode_modul || '').toUpperCase();
 
-        if (!nisn || !kode_modul || typeof skor !== 'number') {
-          return jsonResponse({ error: 'Data tidak lengkap.' }, 400);
+        if (!nisn || !mod || !Array.isArray(answers)) {
+          return jsonResponse({ error: 'Data pengiriman tidak lengkap.' }, 400);
         }
 
-        // Cek apakah sudah pernah mengirim (Mode Kunci Percobaan Pertama)
+        const bank = QUIZ_BANK[mod];
+        if (!bank) {
+          return jsonResponse({ error: `Bank soal ${mod} tidak ditemukan.` }, 404);
+        }
+
+        // Cek apakah siswa sudah pernah mengirim
         const existing = await sql`
           SELECT skor, created_at FROM quiz_logs
-          WHERE nisn = ${nisn} AND kode_modul = ${kode_modul}
+          WHERE nisn = ${nisn} AND kode_modul = ${mod}
         `;
-
         if (existing.length > 0) {
           return jsonResponse({
             status: 'duplicate',
-            message: 'Nilai kamu untuk modul ini sudah tercatat sebelumnya.',
+            message: 'Nilai kamu untuk modul ini sudah tercatat dan terkunci.',
             skor: existing[0].skor,
           });
         }
 
+        // Hitung skor DI SERVER (siswa tidak bisa memanipulasi skor)
+        let correctCount = 0;
+        for (let i = 0; i < bank.length; i++) {
+          if (answers[i] === bank[i].answer) correctCount++;
+        }
+        const skor = Math.round((correctCount / bank.length) * 100);
+
         await sql`
-          INSERT INTO quiz_logs (nisn, kode_modul, skor, percobaan_ke, durasi_detik, pindah_tab)
-          VALUES (${nisn}, ${kode_modul}, ${Math.round(skor)}, 1, ${Math.round(durasi_detik)}, ${Math.round(pindah_tab)})
+          INSERT INTO quiz_logs (nisn, kode_modul, skor, percobaan_ke, durasi_detik, pindah_tab, is_remedial)
+          VALUES (${nisn}, ${mod}, ${skor}, 1, ${Math.round(durasi_detik)}, ${Math.round(pindah_tab)}, FALSE)
         `;
 
-        return jsonResponse({ status: 'saved', message: 'Nilai berhasil tersimpan di jurnal guru!' });
+        return jsonResponse({
+          status: 'saved',
+          message: 'Nilai berhasil direkam & terkunci di jurnal guru!',
+          skor,
+          benar: correctCount,
+          total: bank.length,
+        });
       }
 
-      // 3. Khusus Guru: Unduh Jurnal Harian CSV
-      if (url.pathname === '/api/export-csv' && request.method === 'GET') {
-        const key = url.searchParams.get('key');
-        if (!env.GURU_KEY || key !== env.GURU_KEY) {
-          return new Response('Akses ditolak.', { status: 403 });
+      // =====================================================
+      // B. ENDPOINT TERPROTEKSI (KHUSUS GURU)
+      // =====================================================
+
+      // 5. Verifikasi login Guru
+      if (url.pathname === '/api/guru/login' && request.method === 'POST') {
+        const body = await request.json();
+        if (!env.GURU_KEY || body.password !== env.GURU_KEY) {
+          return jsonResponse({ ok: false, error: 'Password guru salah.' }, 401);
+        }
+        return jsonResponse({ ok: true, token: env.GURU_KEY });
+      }
+
+      // 6. Buka / Kunci materi per kelas
+      if (url.pathname === '/api/guru/module-access' && request.method === 'POST') {
+        if (!isAuthorizedGuru(request, env)) {
+          return jsonResponse({ error: 'Akses ditolak.' }, 403);
+        }
+        const { kelas, kode_modul, is_unlocked } = await request.json();
+        if (!kelas || !kode_modul || typeof is_unlocked !== 'boolean') {
+          return jsonResponse({ error: 'Parameter tidak valid.' }, 400);
         }
 
-        const rows = await sql`
-          SELECT
-            s.kelas,
-            s.no_absen,
-            s.nisn,
-            COALESCE(s.nis, '-') AS nis,
-            s.nama,
-            q.kode_modul,
-            q.skor,
-            q.durasi_detik,
-            q.pindah_tab,
-            q.created_at
-          FROM quiz_logs q
-          JOIN students s ON s.nisn = q.nisn
-          ORDER BY s.kelas, s.no_absen, q.kode_modul
+        await sql`
+          INSERT INTO class_module_access (kelas, kode_modul, is_unlocked, unlocked_at)
+          VALUES (${kelas}, ${kode_modul}, ${is_unlocked}, ${is_unlocked ? new Date().toISOString() : null})
+          ON CONFLICT (kelas, kode_modul) DO UPDATE SET
+            is_unlocked = EXCLUDED.is_unlocked,
+            unlocked_at = EXCLUDED.unlocked_at
         `;
+        return jsonResponse({ ok: true, kelas, kode_modul, is_unlocked });
+      }
+
+      // 7. Data Dashboard Guru (Matriks Siswa x Kuis/TP/STS/SAS)
+      if (url.pathname === '/api/guru/dashboard' && request.method === 'GET') {
+        if (!isAuthorizedGuru(request, env)) {
+          return jsonResponse({ error: 'Akses ditolak.' }, 403);
+        }
+        const kelas = url.searchParams.get('kelas') || 'XI TJKT 1';
+
+        const [students, modules, quizLogs, manualGrades] = await Promise.all([
+          sql`SELECT nisn, nis, no_absen, nama, kelas FROM students WHERE kelas = ${kelas} ORDER BY no_absen ASC`,
+          sql`
+            SELECT m.*, COALESCE(a.is_unlocked, FALSE) AS is_unlocked
+            FROM modules m
+            LEFT JOIN class_module_access a ON a.kode_modul = m.kode_modul AND a.kelas = ${kelas}
+            ORDER BY m.urutan ASC
+          `,
+          sql`
+            SELECT q.nisn, q.kode_modul, q.skor, q.durasi_detik, q.pindah_tab, q.created_at
+            FROM quiz_logs q
+            JOIN students s ON s.nisn = q.nisn
+            WHERE s.kelas = ${kelas}
+          `,
+          sql`
+            SELECT g.nisn, g.kode_tp, g.nilai, g.catatan
+            FROM teacher_grades g
+            JOIN students s ON s.nisn = g.nisn
+            WHERE s.kelas = ${kelas}
+          `,
+        ]);
+
+        return jsonResponse({ kelas, students, modules, quizLogs, manualGrades });
+      }
+
+      // 8. Input / Update nilai manual Guru (TP/STS/SAS)
+      if (url.pathname === '/api/guru/manual-grade' && request.method === 'POST') {
+        if (!isAuthorizedGuru(request, env)) {
+          return jsonResponse({ error: 'Akses ditolak.' }, 403);
+        }
+        const { nisn, kode_tp, nilai, catatan = '' } = await request.json();
+        if (!nisn || !kode_tp || typeof nilai !== 'number' || nilai < 0 || nilai > 100) {
+          return jsonResponse({ error: 'Data nilai tidak valid (0–100).' }, 400);
+        }
+
+        await sql`
+          INSERT INTO teacher_grades (nisn, kode_tp, nilai, catatan, updated_at)
+          VALUES (${nisn}, ${kode_tp}, ${Math.round(nilai)}, ${catatan}, NOW())
+          ON CONFLICT (nisn, kode_tp) DO UPDATE SET
+            nilai = EXCLUDED.nilai,
+            catatan = EXCLUDED.catatan,
+            updated_at = NOW()
+        `;
+        return jsonResponse({ ok: true });
+      }
+
+      // 9. Reset percobaan kuis 1 siswa (Khusus Guru untuk Remedial)
+      if (url.pathname === '/api/guru/reset-attempt' && request.method === 'DELETE') {
+        if (!isAuthorizedGuru(request, env)) {
+          return jsonResponse({ error: 'Akses ditolak.' }, 403);
+        }
+        const { nisn, kode_modul } = await request.json();
+        if (!nisn || !kode_modul) {
+          return jsonResponse({ error: 'NISN dan kode_modul wajib diisi.' }, 400);
+        }
+
+        await sql`DELETE FROM quiz_logs WHERE nisn = ${nisn} AND kode_modul = ${kode_modul}`;
+        return jsonResponse({ ok: true, message: 'Percobaan siswa berhasil direset untuk remedial.' });
+      }
+
+      // 10. Ekspor Jurnal CSV (Khusus Guru)
+      if (url.pathname === '/api/export-csv' && request.method === 'GET') {
+        if (!isAuthorizedGuru(request, env)) {
+          return new Response('Akses ditolak.', { status: 403 });
+        }
+        const kelas = url.searchParams.get('kelas');
+        const rows = kelas
+          ? await sql`
+              SELECT s.kelas, s.no_absen, s.nisn, COALESCE(s.nis, '-') AS nis, s.nama,
+                     q.kode_modul, q.skor, q.durasi_detik, q.pindah_tab, q.created_at
+              FROM quiz_logs q
+              JOIN students s ON s.nisn = q.nisn
+              WHERE s.kelas = ${kelas}
+              ORDER BY s.no_absen, q.kode_modul
+            `
+          : await sql`
+              SELECT s.kelas, s.no_absen, s.nisn, COALESCE(s.nis, '-') AS nis, s.nama,
+                     q.kode_modul, q.skor, q.durasi_detik, q.pindah_tab, q.created_at
+              FROM quiz_logs q
+              JOIN students s ON s.nisn = q.nisn
+              ORDER BY s.kelas, s.no_absen, q.kode_modul
+            `;
 
         const header = 'Kelas,No_Absen,NISN,NIS,Nama,Modul,Skor,Durasi_Detik,Pindah_Tab,Waktu_Kirim';
         const csvRows = rows.map((r) =>
@@ -103,11 +321,12 @@ export default {
           headers: {
             'Content-Type': 'text/csv; charset=utf-8',
             'Content-Disposition': 'attachment; filename="jurnal-nilai-asj.csv"',
+            ...CORS_HEADERS,
           },
         });
       }
 
-      return jsonResponse({ ok: true, service: 'ASJ Lab Studio API' });
+      return jsonResponse({ ok: true, service: 'ASJ Lab Studio API v2' });
     } catch (err) {
       return jsonResponse({ error: err.message }, 500);
     }
