@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { HardwareAnim, GuiVsCliAnim, IpHouseAnim } from '../../components/interactive/AnalogyAnimations';
+import IpMapper from '../../components/interactive/IpMapper';
+import TerminalSim from '../../components/interactive/TerminalSim';
+import QuizEngine from '../../components/interactive/QuizEngine';
+---
+
+<Layout title="ATP 01: Pra-ASJ">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+    <!-- Header Modul -->
+    <div class="clay-card-active p-6 sm:p-10 relative overflow-hidden">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <a href="/#peta-atp" class="text-xs font-mono-code px-3 py-1 rounded-full clay-pill text-slate-300 hover:text-cyan-300 transition">
+          &larr; Kembali ke Peta 14 ATP
+        </a>
+        <span class="text-xs font-mono-code px-3 py-1 rounded-full clay-pill text-cyan-300">
+          ATP 01 • Kelas 11 Sem 1 • 24 JP
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white mb-3">
+        Pra-ASJ: Komputer &amp; Jaringan Dasar
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+        Dirancang khusus bagi siswa yang berangkat dari nol komputer. Coba animasi interaktif di bawah ini, lalu praktikkan generator IP dan simulator terminal langsung dari laptop maupun HP.
+      </p>
+    </div>
+
+    <!-- Fase 1: Memahami (Dengan Animasi Interaktif) -->
+    <section class="space-y-4">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-cyan-300 flex items-center gap-2">
+        <span className="w-7 h-7 rounded-lg clay-pill inline-flex items-center justify-center text-sm font-mono-code">1</span>
+        Memahami — Animasi Analogi Dasar
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <HardwareAnim client:load />
+        <GuiVsCliAnim client:load />
+        <IpHouseAnim client:load />
+      </div>
+    </section>
+
+    <!-- Fase 2: Mengaplikasi (Ramah HP) -->
+    <section class="space-y-6">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-fuchsia-300 flex items-center gap-2">
+        <span className="w-7 h-7 rounded-lg clay-pill inline-flex items-center justify-center text-sm font-mono-code">2</span>
+        Mengaplikasi — Lab Interaktif
+      </h2>
+      <IpMapper client:load />
+      <TerminalSim client:load />
+    </section>
+
+    <!-- Fase 3: Merefleksi (Kuis & CSV) -->
+    <section class="space-y-4">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-300 flex items-center gap-2">
+        <span className="w-7 h-7 rounded-lg clay-pill inline-flex items-center justify-center text-sm font-mono-code">3</span>
+        Merefleksi — Cek Pemahaman &amp; Unduh Nilai CSV
+      </h2>
+      <QuizEngine client:load />
+    </section>
+  </div>
+</Layout>

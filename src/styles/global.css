@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #0b0a1a;
+    background-image:
+      radial-gradient(at 15% 15%, rgba(34, 211, 238, 0.14) 0px, transparent 45%),
+      radial-gradient(at 85% 20%, rgba(217, 70, 239, 0.14) 0px, transparent 45%),
+      radial-gradient(at 50% 90%, rgba(52, 211, 153, 0.08) 0px, transparent 50%);
+    background-attachment: fixed;
+    @apply text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-cyan-100;
+  }
+}
+
+.font-mono-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Claymorphism Semi-Cyberpunk Utility */
+.clay-card {
+  background: linear-gradient(145deg, rgba(30, 27, 65, 0.92), rgba(18, 16, 42, 0.95));
+  border-radius: 1.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow:
+    10px 14px 28px rgba(3, 2, 12, 0.72),
+    -4px -4px 14px rgba(103, 232, 249, 0.06),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.11),
+    inset -3px -3px 8px rgba(6, 5, 20, 0.65);
+}
+
+.clay-card-active {
+  background: linear-gradient(145deg, rgba(24, 38, 72, 0.95), rgba(16, 20, 48, 0.96));
+  border-radius: 1.5rem;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  box-shadow:
+    0 0 24px rgba(34, 211, 238, 0.18),
+    10px 14px 28px rgba(3, 2, 12, 0.75),
+    inset 2px 2px 5px rgba(165, 243, 252, 0.22),
+    inset -3px -3px 8px rgba(6, 5, 20, 0.65);
+}
+
+.clay-btn-cyber {
+  background: linear-gradient(145deg, #22d3ee, #06b6d4);
+  color: #090817;
+  border-radius: 1rem;
+  box-shadow:
+    0 8px 20px rgba(34, 211, 238, 0.35),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.55),
+    inset -2px -3px 6px rgba(8, 145, 178, 0.65);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.clay-btn-cyber:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 26px rgba(34, 211, 238, 0.5),
+    inset 2px 2px 5px rgba(255, 255, 255, 0.7),
+    inset -2px -3px 6px rgba(8, 145, 178, 0.65);
+}
+
+.clay-btn-cyber:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.clay-btn-ghost {
+  background: linear-gradient(145deg, rgba(40, 35, 82, 0.9), rgba(24, 20, 54, 0.92));
+  border-radius: 1rem;
+  border: 1px solid rgba(217, 70, 239, 0.35);
+  color: #f5d0fe;
+  box-shadow:
+    6px 8px 18px rgba(3, 2, 12, 0.65),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.1),
+    inset -2px -2px 5px rgba(6, 5, 20, 0.6);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.clay-btn-ghost:hover {
+  transform: translateY(-2px);
+  border-color: rgba(217, 70, 239, 0.7);
+}
+
+.clay-pill {
+  background: linear-gradient(145deg, rgba(35, 30, 74, 0.92), rgba(20, 17, 46, 0.92));
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  box-shadow:
+    4px 5px 12px rgba(3, 2, 12, 0.55),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.12),
+    inset -1px -2px 4px rgba(6, 5, 20, 0.55);
+}

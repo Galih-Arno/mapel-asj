@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Worker & Python venv
+worker/node_modules/
+.venv/
+seed_students.sql

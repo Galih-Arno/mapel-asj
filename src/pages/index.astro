@@ -1,16 +1,101 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import { curriculumData } from '../data/curriculum';
+
+const semesters = [
+  { grade: 11, semester: 1, label: "Kelas 11 — Semester 1: Fondasi Komputer, Virtualisasi, & Akses Aman", accent: "text-cyan-300" },
+  { grade: 11, semester: 2, label: "Kelas 11 — Semester 2: Layanan Jaringan Inti & Aplikasi Web", accent: "text-fuchsia-300" },
+  { grade: 12, semester: 1, label: "Kelas 12 — Semester 1: Komunikasi, Hosting, & Virtualisasi Lanjut", accent: "text-emerald-300" },
+  { grade: 12, semester: 2, label: "Kelas 12 — Semester 2: VPN, Keamanan, Monitoring, & Proyek UKK", accent: "text-amber-300" },
+] as const;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Beranda">
+  <section class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16">
+    <div class="clay-card p-8 sm:p-14 text-center relative overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-fuchsia-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full clay-pill text-cyan-300 text-xs font-mono-code mb-6">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span>
+          Kurikulum Merdeka • Pembelajaran Mendalam • Clay Cyber UI
+        </div>
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
+          Belajar <span class="bg-gradient-to-r from-cyan-300 via-sky-300 to-fuchsia-400 bg-clip-text text-transparent">Administrasi Sistem Jaringan</span> dari Nol hingga UKK
+        </h1>
+        <p class="mt-6 text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          Portal praktikum interaktif untuk siswa TJKT kelas XI &amp; XII. Dilengkapi ilustrasi animasi, generator IP nomor absen, simulator terminal CLI, dan kuis ekspor nilai CSV.
+        </p>
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <a href="/modul/atp-01" class="clay-btn-cyber px-7 py-3.5 font-extrabold text-sm sm:text-base">
+            Mulai dari Nol (ATP 1: Pra-ASJ)
+          </a>
+          <a href="#peta-atp" class="clay-btn-ghost px-7 py-3.5 font-bold text-sm sm:text-base">
+            Lihat Peta 14 ATP
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="peta-atp" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-14">
+    {semesters.map((sem) => {
+      const items = curriculumData.filter(
+        (m) => m.grade === sem.grade && m.semester === sem.semester
+      );
+      const totalJp = items.reduce((acc, item) => acc + item.jp, 0);
+      return (
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <h2 class={`text-xl sm:text-2xl font-extrabold ${sem.accent}`}>{sem.label}</h2>
+            <span class="text-xs font-mono-code px-4 py-1.5 rounded-full clay-pill text-slate-200 w-fit">
+              Total: {totalJp} JP
+            </span>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6">
+            {items.map((mod) => (
+              <div class={`p-6 transition flex flex-col justify-between hover:-translate-y-1 ${
+                mod.ready ? 'clay-card-active' : 'clay-card opacity-90'
+              }`}>
+                <div>
+                  <div class="flex items-center justify-between gap-3 mb-4">
+                    <span class="font-mono-code text-xs px-3 py-1 rounded-full clay-pill text-cyan-300">
+                      ATP {String(mod.number).padStart(2, '0')} • {mod.jp} JP
+                    </span>
+                    {mod.ready ? (
+                      <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                        Siap Dipelajari
+                      </span>
+                    ) : (
+                      <span class="text-xs text-slate-400 font-medium">Segera Hadir</span>
+                    )}
+                  </div>
+                  <h3 class="text-lg font-extrabold text-white mb-2">{mod.title}</h3>
+                  <p class="text-sm text-slate-300/90 leading-relaxed mb-4">{mod.atp}</p>
+                  <div class="flex flex-wrap gap-2 mb-5">
+                    {mod.scope.map((s) => (
+                      <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-950/60 text-cyan-100/90 border border-slate-700/60">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {mod.ready ? (
+                  <a href={`/modul/${mod.id}`} class="clay-btn-cyber inline-flex items-center justify-center w-full py-2.5 font-extrabold text-sm">
+                    Buka Modul Interaktif &rarr;
+                  </a>
+                ) : (
+                  <button disabled class="w-full py-2.5 rounded-xl bg-slate-950/50 text-slate-500 font-semibold border border-slate-800/80 text-sm cursor-not-allowed">
+                    Dalam Penyusunan
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </section>
+</Layout>
