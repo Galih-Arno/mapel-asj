@@ -4,12 +4,13 @@ import { CheckCircle2, Lock, Send, UserCheck, Users, AlertCircle } from 'lucide-
 
 const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
 const KODE_MODUL = 'ATP-01';
-const KELAS_LIST = ['XI TJKT 1', 'XI TJKT 2', 'XII TJKT 1', 'XII TJKT 2'];
+const STORAGE_KEY = 'asj_active_student';
 
-interface Student {
+interface ActiveStudent {
   nisn: string;
   no_absen: number;
   nama: string;
+  kelas: string;
 }
 
 interface PublicQuestion {
@@ -19,11 +20,7 @@ interface PublicQuestion {
 }
 
 export default function QuizEngine() {
-  const [kelas, setKelas] = useState(KELAS_LIST[0]);
-  const [students, setStudents] = useState<Student[]>([]);
-  const [loadingStudents, setLoadingStudents] = useState(false);
-  const [selectedNisn, setSelectedNisn] = useState('');
-
+  const [student, setStudent] = useState<ActiveStudent | null>(null);
   const [questions, setQuestions] = useState<PublicQuestion[]>([]);
   const [loadingQuiz, setLoadingQuiz] = useState(true);
   const [answers, setAnswers] = useState<(number | null)[]>([]);
@@ -38,11 +35,29 @@ export default function QuizEngine() {
     status: 'saved' | 'duplicate' | 'error';
     message: string;
     skor?: number;
-    benar?: number;
-    total?: number;
   } | null>(null);
 
-  // Ambil soal publik (tanpa kunci jawaban) dari server
+  // Sinkronisasi otomatis dengan StudentIdentityBar
+  useEffect(() => {
+    const loadStudent = (data: ActiveStudent | null) => {
+      setStudent(data);
+      setStarted(false);
+      setStep(0);
+      setSubmitResult(null);
+      setTabSwitches(0);
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) setStudent(JSON.parse(saved));
+    } catch {}
+
+    const handler = (e: Event) => loadStudent((e as CustomEvent).detail);
+    window.addEventListener('asj-student-changed', handler);
+    return () => window.removeEventListener('asj-student-changed', handler);
+  }, []);
+
+  // Ambil soal publik (tanpa kunci jawaban)
   useEffect(() => {
     setLoadingQuiz(true);
     fetch(`${API_BASE}/api/quiz/${KODE_MODUL}`)
@@ -56,17 +71,6 @@ export default function QuizEngine() {
       .finally(() => setLoadingQuiz(false));
   }, []);
 
-  // Ambil daftar siswa valid dari Neon berdasarkan kelas
-  useEffect(() => {
-    setLoadingStudents(true);
-    setSelectedNisn('');
-    fetch(`${API_BASE}/api/students?kelas=${encodeURIComponent(kelas)}`)
-      .then((r) => r.json())
-      .then((d) => setStudents(d.students || []))
-      .catch(() => setStudents([]))
-      .finally(() => setLoadingStudents(false));
-  }, [kelas]);
-
   // Deteksi pindah tab selama mengerjakan
   useEffect(() => {
     if (!started || submitResult) return;
@@ -77,11 +81,10 @@ export default function QuizEngine() {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, [started, submitResult]);
 
-  const currentStudent = students.find((s) => s.nisn === selectedNisn);
   const allAnswered = answers.length > 0 && answers.every((a) => a !== null);
 
   const handleStart = () => {
-    if (!selectedNisn || questions.length === 0) return;
+    if (!student || questions.length === 0) return;
     setStarted(true);
     setStep(0);
     setAnswers(new Array(questions.length).fill(null));
@@ -100,7 +103,7 @@ export default function QuizEngine() {
   };
 
   const handleSubmit = async () => {
-    if (!selectedNisn || !allAnswered || submitting) return;
+    if (!student || !allAnswered || submitting) return;
     setSubmitting(true);
     const durasiDetik = Math.max(1, Math.round((Date.now() - startTime) / 1000));
     try {
@@ -108,7 +111,7 @@ export default function QuizEngine() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          nisn: selectedNisn,
+          nisn: student.nisn,
           kode_modul: KODE_MODUL,
           answers,
           durasi_detik: durasiDetik,
@@ -120,13 +123,11 @@ export default function QuizEngine() {
         status: data.status || (res.ok ? 'saved' : 'error'),
         message: data.message || data.error || 'Terjadi kesalahan saat menyimpan.',
         skor: data.skor,
-        benar: data.benar,
-        total: data.total,
       });
     } catch {
       setSubmitResult({
         status: 'error',
-        message: 'Gagal terhubung ke server nilai. Pastikan koneksi internet aktif lalu coba kirim lagi.',
+        message: 'Gagal terhubung ke server nilai. Pastikan koneksi internet aktif.',
       });
     } finally {
       setSubmitting(false);
@@ -134,12 +135,9 @@ export default function QuizEngine() {
   };
 
   const handleSwitchStudent = () => {
-    setSelectedNisn('');
-    setStarted(false);
-    setStep(0);
-    setAnswers(new Array(questions.length).fill(null));
-    setSubmitResult(null);
-    setTabSwitches(0);
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new CustomEvent('asj-student-changed', { detail: null }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -156,52 +154,28 @@ export default function QuizEngine() {
 
       {loadingQuiz ? (
         <p className="text-sm text-slate-400 py-6 text-center">Memuat soal dari server...</p>
-      ) : questions.length === 0 ? (
-        <div className="p-4 rounded-xl bg-rose-950/50 border border-rose-500/40 text-sm text-rose-200 flex items-center gap-2">
-          <AlertCircle size={18} /> Soal gagal dimuat dari server. Muat ulang halaman.
+      ) : !student ? (
+        <div className="p-5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-center space-y-2">
+          <Lock className="mx-auto text-amber-400" size={28} />
+          <p className="text-sm font-bold text-amber-200">Identitas Belum Dipilih</p>
+          <p className="text-xs text-slate-300">
+            Silakan pilih <strong>Kelas &amp; Nama</strong> pada kotak <strong>Identitas Praktikum &amp; Kuis</strong> di bagian atas (sebelum Lab Interaktif).
+          </p>
         </div>
       ) : !started ? (
         <div className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-cyan-300 mb-1.5">1. Pilih Kelas</label>
-              <select
-                value={kelas}
-                onChange={(e) => setKelas(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400"
-              >
-                {KELAS_LIST.map((k) => (
-                  <option key={k} value={k}>{k}</option>
-                ))}
-              </select>
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-sm">
+              <span className="text-slate-400 block text-xs">Peserta Aktif:</span>
+              <span className="font-bold text-white">{student.nama}</span>
+              <span className="text-cyan-300 font-mono-code text-xs ml-2">
+                ({student.kelas} • Absen #{String(student.no_absen).padStart(2, '0')})
+              </span>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-cyan-300 mb-1.5">2. Pilih Nama / No. Absen</label>
-              <select
-                value={selectedNisn}
-                onChange={(e) => setSelectedNisn(e.target.value)}
-                disabled={loadingStudents || students.length === 0}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400 disabled:opacity-50"
-              >
-                <option value="">
-                  {loadingStudents ? 'Memuat daftar siswa...' : students.length === 0 ? 'Daftar siswa kosong' : '-- Pilih Namamu --'}
-                </option>
-                {students.map((s) => (
-                  <option key={s.nisn} value={s.nisn}>
-                    {String(s.no_absen).padStart(2, '0')} — {s.nama}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <button onClick={handleStart} className="clay-btn-cyber px-6 py-2.5 font-extrabold text-sm">
+              Mulai Cek Pemahaman
+            </button>
           </div>
-
-          <button
-            disabled={!selectedNisn}
-            onClick={handleStart}
-            className="clay-btn-cyber px-6 py-2.5 font-extrabold text-sm disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Mulai Cek Pemahaman
-          </button>
         </div>
       ) : submitResult ? (
         <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-4 space-y-4">
@@ -221,9 +195,7 @@ export default function QuizEngine() {
                 ? 'Nilai Tercatat & Terkunci'
                 : 'Gagal Mengirim'}
             </h4>
-            <p className="text-sm text-slate-300 mt-1">
-              {currentStudent?.nama} ({kelas})
-            </p>
+            <p className="text-sm text-slate-300 mt-1">{student.nama} ({student.kelas})</p>
           </div>
 
           {typeof submitResult.skor === 'number' && (
@@ -256,7 +228,7 @@ export default function QuizEngine() {
       ) : (
         <motion.div key={step} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
           <div className="flex items-center justify-between text-xs font-mono-code text-slate-400">
-            <span>{currentStudent?.nama}</span>
+            <span>{student.nama}</span>
             <span className="text-cyan-300">Soal {step + 1} / {questions.length}</span>
           </div>
           <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
@@ -295,7 +267,6 @@ export default function QuizEngine() {
             >
               ← Sebelumnya
             </button>
-
             {step + 1 < questions.length ? (
               <button
                 disabled={answers[step] === null}

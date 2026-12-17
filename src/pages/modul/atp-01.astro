@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { HardwareAnim, GuiVsCliAnim, IpHouseAnim } from '../../components/interactive/AnalogyAnimations';
 import IpMapper from '../../components/interactive/IpMapper';
+import StudentIdentityBar from '../../components/interactive/StudentIdentityBar';
 import TerminalSim from '../../components/interactive/TerminalSim';
 import QuizEngine from '../../components/interactive/QuizEngine';
 ---
@@ -45,6 +46,7 @@ import QuizEngine from '../../components/interactive/QuizEngine';
         <span className="w-7 h-7 rounded-lg clay-pill inline-flex items-center justify-center text-sm font-mono-code">2</span>
         Mengaplikasi — Lab Interaktif
       </h2>
+      <StudentIdentityBar client:load />
       <IpMapper client:load />
       <TerminalSim client:load />
     </section>
