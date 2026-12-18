@@ -183,6 +183,36 @@ export default {
       }
 
       // 4. Kirim jawaban & Server-Side Grading (Anti-Duplikat)
+            // Simpan / Perbarui skor Lab Simulasi (TerminalSim)
+      if (url.pathname === '/api/lab-submit' && request.method === 'POST') {
+        const body = await request.json();
+        const { nisn, kode_modul, misi_selesai = 0, total_misi = 1, skor_lab = 0 } = body;
+
+        if (!nisn || !kode_modul) {
+          return jsonResponse({ error: 'NISN dan kode_modul wajib diisi.' }, 400);
+        }
+
+        const cleanSkor = Math.max(0, Math.min(100, Math.round(Number(skor_lab) || 0)));
+        const cleanDone = Math.max(0, Math.round(Number(misi_selesai) || 0));
+        const cleanTotal = Math.max(1, Math.round(Number(total_misi) || 1));
+
+        await sql`
+          INSERT INTO lab_logs (nisn, kode_modul, misi_selesai, total_misi, skor_lab)
+          VALUES (${nisn}, ${kode_modul}, ${cleanDone}, ${cleanTotal}, ${cleanSkor})
+          ON CONFLICT (nisn, kode_modul) DO UPDATE SET
+            misi_selesai = GREATEST(lab_logs.misi_selesai, EXCLUDED.misi_selesai),
+            total_misi   = EXCLUDED.total_misi,
+            skor_lab     = GREATEST(lab_logs.skor_lab, EXCLUDED.skor_lab),
+            updated_at   = NOW()
+        `;
+
+        return jsonResponse({
+          status: 'saved',
+          skor_lab: cleanSkor,
+          message: 'Skor lab berhasil disimpan!',
+        });
+      }
+
       if (url.pathname === '/api/submit' && request.method === 'POST') {
         const body = await request.json();
         const { nisn, kode_modul, answers, durasi_detik = 0, pindah_tab = 0 } = body;
