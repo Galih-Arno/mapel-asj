@@ -1,0 +1,42 @@
+============================================================
+PANDUAN OPERASIONAL & PERINTAH CEPAT — ASJ LAB STUDIO
+Terakhir diperbarui: 18 Desember 2026
+============================================================
+
+1. DEPLOY ULANG CLOUDFLARE WORKER (Setelah edit worker/index.js)
+   cd ~/arsip-project/asj-lab-studio/worker
+   npx wrangler deploy
+
+2. GANTI PASSWORD LOGIN GURU (GURU_KEY)
+   cd ~/arsip-project/asj-lab-studio/worker
+   npx wrangler secret put GURU_KEY
+   (Ketik password baru lalu Enter; karakter tidak terlihat saat diketik)
+
+3. CEK DAFTAR SECRET WORKER
+   cd ~/arsip-project/asj-lab-studio/worker
+   npx wrangler secret list
+
+4. TES CEPAT ENDPOINT API
+   curl "https://asj-lab-api.mapel-asj.workers.dev/api/modules?kelas=XI%20TJKT%201"
+   curl "https://asj-lab-api.mapel-asj.workers.dev/api/quiz/ATP-01"
+   curl "https://asj-lab-api.mapel-asj.workers.dev/api/student/progress?nisn=..."
+
+5. PUSH PERUBAHAN KE GITHUB (Otomatis migrasi Neon + deploy GitHub Pages)
+   cd ~/arsip-project/asj-lab-studio
+   git status
+   git add .
+   git commit -m "pesan perubahan"
+   git push
+
+6. CHECKLIST PENAMBAHAN MODUL BARU (ATP-XX)
+   a. Tambah 5 soal di QUIZ_BANK pada worker/index.js (server-side grading)
+   b. Tambah misi lab di TerminalSim.tsx untuk kodeModul="ATP-XX"
+   c. Buat halaman src/pages/modul/atp-xx.astro dengan prop kodeModul eksplisit
+   d. Daftarkan 'ATP-XX' ke READY_MODULES di RoadmapBoard.tsx
+
+7. TAUTAN PENTING
+   - Portal Siswa   : https://galih-arno.github.io/mapel-asj/
+   - Modul ATP-01   : https://galih-arno.github.io/mapel-asj/modul/atp-01/
+   - Modul ATP-02   : https://galih-arno.github.io/mapel-asj/modul/atp-02/
+   - Dashboard Guru : https://galih-arno.github.io/mapel-asj/guru/
+   - API Worker     : https://asj-lab-api.mapel-asj.workers.dev

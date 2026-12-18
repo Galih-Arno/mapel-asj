@@ -1,0 +1,76 @@
+============================================================
+DOKUMENTASI ARSITEKTUR SISTEM — ASJ LAB STUDIO
+Terakhir diperbarui: 18 Desember 2026 (v2.x Live -> Blueprint v3.0)
+============================================================
+
+1. TECH STACK SAAT INI (v2.x — LIVE)
+- Frontend       : Astro + React + TypeScript + Tailwind CSS + Framer Motion
+- Hosting FE     : GitHub Pages (https://galih-arno.github.io/mapel-asj/)
+- Backend API    : Cloudflare Workers (https://asj-lab-api.mapel-asj.workers.dev)
+- Database       : Neon PostgreSQL (database: asj_lab_studio)
+- CI/CD & Migrasi: GitHub Actions (Node.js 22, multi-file SQL berurutan)
+
+2. RUMUS BOBOT NILAI AKHIR (STANDAR KKTP 75)
+- NA = (25% x Kuis) + (35% x Lab Simulasi/Praktik) + (20% x STS) + (20% x SAS)
+
+3. PEMISAHAN PERAN (STRICT ROLE SEPARATION)
+A. Siswa (Validated Sessionless — Tanpa Password)
+   - Di beranda (/mapel-asj/), memilih jalur jenjang (Kelas XI TJKT / Kelas XII TJKT)
+     terlebih dahulu; mendukung deep-linking (?tingkat=XI / ?tingkat=XII / ?kelas=...).
+   - Pengaman lintas jenjang mencegah siswa dengan identitas aktif di Kelas XI
+     membuka jalur Kelas XII (dan sebaliknya).
+   - Memilih identitas SEKALI saja via StudentIdentityBar (Cascading Dropdown:
+     Kelas -> No. Absen & Nama dari 128 data master Neon).
+   - Identitas tersinkron otomatis ke RoadmapBoard, IpMapper, TerminalSim, dan
+     QuizEngine via localStorage ('asj_active_student') + CustomEvent ('asj-student-changed').
+   - Navigasi dalam modul menggunakan BreadcrumbNav (sticky top-[68px]).
+   - Hanya bisa mengakses modul yang statusnya 'is_unlocked = TRUE' dari guru.
+   - Kuis 1x kesempatan (TANPA tombol Ulangi Kuis & TANPA tombol Unduh CSV).
+   - TerminalSim mendukung Mode Latihan (Sandbox) setelah nilai resmi terkunci.
+
+B. Guru (Login Terproteksi via GURU_KEY)
+   - Rute khusus: https://galih-arno.github.io/mapel-asj/guru/
+   - Password disimpan sebagai Cloudflare Worker Secret ('GURU_KEY').
+   - Tab 1: Matriks Nilai (switcher 4 kelas, Kuis 25%, Lab 35%, STS 20%, SAS 20%,
+            Nilai Akhir, Predikat KKTP 75, Reset Remedial per modul, Ekspor CSV).
+   - Tab 2: Kontrol Akses Modul (toggle Terbuka/Terkunci 14 ATP per kelas).
+   - Tab 3: TP & Lingkup Materi.
+
+4. KEAMANAN & INTEGRITAS PENILAIAN
+- Server-Side Grading: Kunci jawaban hanya ada di backend (tidak pernah dikirim ke browser).
+- Anti-Duplikat: UNIQUE(nisn, kode_modul) pada quiz_logs dan lab_logs.
+- Anti-Inspect: GET /api/quiz/:kode_modul hanya mengembalikan id, q, dan options.
+
+5. SKEMA DATABASE NEON (6 TABEL)
+- students            : 128 data master siswa (nisn PK, nis, nama, kelas, no_absen)
+- modules             : 14 master modul ATP/TP/Lingkup Materi (sinkron PjBL)
+- class_module_access : Status is_unlocked per (kelas, kode_modul) — 56 baris
+- quiz_logs           : Log skor kuis, durasi_detik, pindah_tab, is_remedial
+- lab_logs            : Log misi & skor simulasi TerminalSim (UNIQUE nisn, kode_modul)
+- teacher_grades      : Nilai manual guru (TP, STS, SAS, catatan)
+
+6. ENDPOINT API CLOUDFLARE WORKER (worker/index.js v2)
+Publik (Siswa):
+- GET    /api/students?kelas=...
+- GET    /api/modules?kelas=...
+- GET    /api/student/progress?nisn=...
+- GET    /api/quiz/:kode_modul
+- POST   /api/submit
+- POST   /api/lab-submit
+
+Terproteksi (Header Authorization: Bearer <GURU_KEY>):
+- POST   /api/guru/login
+- POST   /api/guru/module-access
+- GET    /api/guru/dashboard?kelas=...
+- POST   /api/guru/manual-grade
+- DELETE /api/guru/reset-attempt
+- GET    /api/export-csv?kelas=...
+
+------------------------------------------------------------
+7. BLUEPRINT TARGET v3.0 (RUST WASM + REACT VITE)
+------------------------------------------------------------
+- Frontend v3    : React + Vite + TypeScript + Tailwind CSS (folder: frontend/)
+- Backend API v3 : Cloudflare Workers Rust / workers-rs (WASM) (folder: worker-rust/)
+- Database       : Tetap menggunakan Neon PostgreSQL (asj_lab_studio) tanpa migrasi ulang
+- Tujuan         : Performa edge cold-start minimal, type-safety penuh di backend,
+                   dan pemisahan bersih antara worker-rust/ dan frontend/.

@@ -1,0 +1,86 @@
+============================================================
+LOG PROGRESS PENGEMBANGAN — ASJ LAB STUDIO
+Terakhir diperbarui: 18 Desember 2026
+============================================================
+
+[SELESAI] Sprint 1 — Migrasi Database Neon Otomatis
+- File dibuat : worker/migrations/001_sprint1_schema.sql, worker/migrate.mjs
+- CI/CD       : .github/workflows/deploy.yml (job 'migrate' sebelum 'build')
+- Status DB   : students (128), modules (14), class_module_access (56),
+                quiz_logs (0), teacher_grades (0)
+
+[SELESAI] Sprint 2 — Upgrade API Cloudflare Worker v2
+- File diubah : worker/index.js
+- Fitur baru  : Server-side grading, GET /api/modules, GET /api/quiz/:kode_modul,
+                dan seluruh endpoint guru terproteksi GURU_KEY.
+- Status      : Sudah di-deploy ke Cloudflare Workers & di-push ke main.
+
+[SELESAI] Sprint 3 — Upgrade Portal Siswa & Integrasi Identitas
+- File dibuat : src/components/interactive/StudentIdentityBar.tsx
+- File diubah : IpMapper.tsx, QuizEngine.tsx (tanpa Ulangi/CSV), atp-01.astro.
+- Status      : Sudah live di GitHub Pages.
+
+[SELESAI] Sprint 4 — Dashboard Guru (/mapel-asj/guru/)
+- File dibuat : src/components/guru/GuruDashboard.tsx, src/pages/guru.astro
+- Fitur       : Login GURU_KEY, switcher 4 kelas, matriks nilai, reset remedial,
+                buka/kunci 14 ATP per kelas, tab TP & LM, ekspor CSV.
+- Status      : Sudah live & terverifikasi bisa login.
+
+[SELESAI] Sprint 5 — Sinkronisasi Silabus PjBL Final ke Neon
+- File dibuat : worker/migrations/002_sync_pjbl_modules.sql
+- File diubah : worker/migrate.mjs (otomatis menjalankan semua *.sql berurutan)
+- Hasil       : 14 modul di Neon 100% klop dengan silabus PjBL final.
+- Status      : Terverifikasi via GitHub Actions & curl /api/modules.
+
+[SELESAI] Sprint 6 — Peta Belajar roadmap.sh & Sekat Jenjang
+- File dibuat : src/components/interactive/RoadmapBoard.tsx
+- File diubah : src/pages/index.astro
+- Fitur baru  : Jalur zig-zag animatif ala roadmap.sh (Framer Motion), progress
+                bar per kelas, sinkronisasi real-time, sekat Kelas XI vs XII,
+                deep-linking URL query, dan modal pengaman lintas jenjang.
+- Status      : Sudah live di GitHub Pages.
+
+[SELESAI] Sprint 7 — Navigasi Breadcrumb & Modul ATP-02 (Fundamental Linux I & II)
+- File dibuat : BreadcrumbNav.tsx, FhsExplorer.tsx, src/pages/modul/atp-02.astro
+- File diubah : RoadmapBoard.tsx (ATP-02 di READY_MODULES), QuizEngine.tsx
+                (prop kodeModul), worker/index.js (5 bank soal ATP-02).
+- Status      : Worker sudah di-deploy & frontend sudah live di GitHub Pages.
+
+[SELESAI] Sprint 8 — Sticky BreadcrumbNav & TerminalSim Berbasis Misi
+- File diubah : BreadcrumbNav.tsx (sticky top-[68px]), TerminalSim.tsx (misi
+                berbeda per kodeModul, ceklis otomatis, skor lab 0-100, tombol
+                Simpan Skor Lab), atp-02.astro (kodeModul="ATP-02").
+- Status      : Sudah live di GitHub Pages.
+
+[SELESAI] Sprint 9 — Audit Efek Domino, Tabel lab_logs & Rumus Bobot 25/35/20/20
+- File dibuat : worker/migrations/003_lab_logs.sql
+- File diubah : worker/index.js (POST /api/lab-submit, GET /api/guru/dashboard
+                +labLogs, GET /api/export-csv rumus 25/35/20/20),
+                GuruDashboard.tsx (kolom Lab 35%, Kuis 25%, STS 20%, SAS 20%),
+                QuizEngine.tsx, atp-01.astro (prop kodeModul="ATP-01").
+- Status      : Terverifikasi penuh di Dashboard Guru.
+
+[SELESAI] Sprint 10 — Progres Siswa Hijau Emerald & Mode Latihan (Sandbox)
+- File diubah : worker/index.js (GET /api/student/progress?nisn=...),
+                TerminalSim.tsx (Mode Latihan Sandbox),
+                RoadmapBoard.tsx (node Hijau Emerald + skor Kuis & Lab).
+- Status      : Worker Version ID 768fdaac-ff65-49b9-a2cb-b891d0f8d6b5,
+                GitHub Pages commit 8cc8e90.
+
+------------------------------------------------------------
+[ATURAN BAKU PENGEMBANGAN]
+------------------------------------------------------------
+1. Prop eksplisit wajib (kodeModul="ATP-XX") — hindari hardcode 'ATP-01'.
+2. Setiap tabel nilai baru wajib terhubung 1 paket: DB -> POST -> dashboard -> CSV -> UI.
+3. Rumus Nilai Akhir baku: (25% Kuis) + (35% Lab) + (20% STS) + (20% SAS), KKTP 75.
+4. Checklist modul baru: QUIZ_BANK (worker) + halaman modul + READY_MODULES.
+
+------------------------------------------------------------
+[BERIKUTNYA / BACKLOG]
+------------------------------------------------------------
+1. Siapkan kerangka proyek v3.0 (asj-lab-studio-v3/: worker-rust/ + frontend/).
+2. Verifikasi visual Node Hijau Emerald (RoadmapBoard) & Mode Latihan (Sandbox).
+3. Tes input nilai manual STS & SAS di Dashboard Guru serta verifikasi file CSV.
+4. Bangun modul ATP-03 (1.4-1.5 Debian 12 LVM, IP Statis & Repo) beserta animasi
+   interaktif & misi labnya.
+5. Kembangkan Mode Presentasi Guru (tampilan layar penuh / proyektor kelas).
