@@ -62,6 +62,66 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     };
   }
 
+    if (mod === 'ATP-09') {
+    return {
+      title: 'Lab Database Server (MariaDB)',
+      welcome: 'Selamat datang di Lab ATP-09! Selesaikan 3 misi pemeriksaan & pengamanan MariaDB.',
+      chips: ['help', 'systemctl status mariadb', 'mysql -u root -e "SHOW DATABASES;"', 'ss -tuln', 'clear'],
+      missions: [
+        { id: 'db-status', label: 'Cek status layanan MariaDB (systemctl status mariadb)', hint: 'systemctl status mariadb', match: (c) => c.includes('systemctl status') && c.includes('mariadb') },
+        { id: 'show-db', label: 'Tampilkan daftar database (SHOW DATABASES)', hint: 'mysql -u root -e "SHOW DATABASES;"', match: (c) => c.toLowerCase().includes('show databases') },
+        { id: 'db-port', label: 'Cek port aktif 3306 (ss -tuln)', hint: 'ss -tuln', match: (c) => c.startsWith('ss ') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: systemctl status mariadb, mysql -u root -e "SHOW DATABASES;", ss -tuln, clear';
+        if (cmd.includes('systemctl status')) return `● mariadb.service - MariaDB database server\n   Active: active (running) on 127.0.0.1:3306`;
+        if (cmd.toLowerCase().includes('show databases')) return 'Database\napp_sekolah\ninformation_schema\nmysql';
+        if (cmd.startsWith('ss ')) return 'tcp LISTEN 0 80 127.0.0.1:3306';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-09. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-10') {
+    return {
+      title: 'Lab Mail Server & Webmail',
+      welcome: 'Selamat datang di Lab ATP-10! Selesaikan 3 misi audit Postfix, Dovecot & log email.',
+      chips: ['help', 'systemctl status postfix', 'systemctl status dovecot', 'tail -n 5 /var/log/mail.log', 'clear'],
+      missions: [
+        { id: 'postfix', label: 'Cek status MTA Postfix (systemctl status postfix)', hint: 'systemctl status postfix', match: (c) => c.includes('postfix') },
+        { id: 'dovecot', label: 'Cek status MDA Dovecot (systemctl status dovecot)', hint: 'systemctl status dovecot', match: (c) => c.includes('dovecot') },
+        { id: 'mail-log', label: 'Periksa log pengiriman email (/var/log/mail.log)', hint: 'tail -n 5 /var/log/mail.log', match: (c) => c.includes('mail.log') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: systemctl status postfix, systemctl status dovecot, tail -n 5 /var/log/mail.log, clear';
+        if (cmd.includes('postfix')) return `● postfix.service - Postfix Mail Transport Agent\n   Active: active (running) on ${ip}:25`;
+        if (cmd.includes('dovecot')) return `● dovecot.service - Dovecot IMAP/POP3 server\n   Active: active (running) on ${ip}:143, 110`;
+        if (cmd.includes('mail.log')) return 'postfix/smtp[1204]: status=sent (250 2.0.0 Ok: queued)';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-10. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-11') {
+    return {
+      title: 'Lab Control Panel & Resource Quota',
+      welcome: 'Selamat datang di Lab ATP-11! Selesaikan 3 misi pengecekan kapasitas & kuota hosting.',
+      chips: ['help', 'df -h', 'free -m', 'repquota -a', 'clear'],
+      missions: [
+        { id: 'df-disk', label: 'Cek sisa kapasitas penyimpanan disk (df -h)', hint: 'df -h', match: (c) => c.startsWith('df ') },
+        { id: 'free-ram', label: 'Cek penggunaan memori RAM server (free -m)', hint: 'free -m', match: (c) => c.startsWith('free') },
+        { id: 'quota', label: 'Cek laporan kuota user hosting (repquota -a)', hint: 'repquota -a', match: (c) => c.includes('quota') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: df -h, free -m, repquota -a, clear';
+        if (cmd.startsWith('df ')) return 'Filesystem Size Used Avail Use% Mounted on\n/dev/sda2  40G  14G  26G   35%  /';
+        if (cmd.startsWith('free')) return 'Mem: total 4096M | used 1240M | free 2856M';
+        if (cmd.includes('quota')) return 'User: klien01 | used: 450MB | soft: 1000MB | hard: 1200MB';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-11. Ketik "help".`;
+      },
+    };
+  }
+
   if (mod === 'ATP-08') {
     return {
       title: 'Lab Web Server, Virtual Host & SSL',
