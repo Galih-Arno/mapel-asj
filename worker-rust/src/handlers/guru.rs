@@ -1,0 +1,189 @@
+use serde_json::{json, Value};
+use worker::*;
+
+use crate::config::{get_database_url, get_guru_key};
+use crate::db;
+use crate::domain::grading::{hitung_nilai_akhir, predikat_kktp};
+
+fn is_authorized(req: &Request, env: &Env) -> bool {
+    let expected = match get_guru_key(env) {
+        Ok(k) => k,
+        Err(_) => return false,
+    };
+
+    if let Ok(Some(auth)) = req.headers().get("Authorization") {
+        if let Some(token) = auth.strip_prefix("Bearer ") {
+            if token == expected {
+                return true;
+            }
+        }
+    }
+
+    if let Ok(url) = req.url() {
+        if let Some((_, key)) = url.query_pairs().find(|(k, _)| k == "key") {
+            if key == expected {
+                return true;
+            }
+        }
+    }
+
+    false
+}
+
+pub async fn login(mut req: Request, env: Env) -> Result<Response> {
+    let body: Value = req.json().await?;
+    let password = body.get("password").and_then(|v| v.as_str()).unwrap_or("");
+    let expected = get_guru_key(&env)?;
+
+    if password != expected {
+        return Response::from_json(&json!({ "ok": false, "error": "Password guru salah." }))
+            .map(|r| r.with_status(401));
+    }
+
+    Response::from_json(&json!({ "ok": true, "token": expected }))
+}
+
+pub async fn set_module_access(mut req: Request, env: Env) -> Result<Response> {
+    if !is_authorized(&req, &env) {
+        return Response::error("Unauthorized", 401);
+    }
+
+    let body: Value = req.json().await?;
+    let kelas = body.get("kelas").and_then(|v| v.as_str()).unwrap_or("");
+    let kode_modul = body.get("kode_modul").and_then(|v| v.as_str()).unwrap_or("");
+    let is_unlocked = body.get("is_unlocked").and_then(|v| v.as_bool()).unwrap_or(false);
+
+    if kelas.is_empty() || kode_modul.is_empty() {
+        return Response::error("kelas dan kode_modul wajib diisi", 400);
+    }
+
+    let db_url = get_database_url(&env)?;
+    db::grades::set_module_access(&db_url, kelas, kode_modul, is_unlocked).await?;
+    Response::from_json(&json!({ "ok": true }))
+}
+
+pub async fn dashboard(req: Request, env: Env) -> Result<Response> {
+    if !is_authorized(&req, &env) {
+        return Response::error("Unauthorized", 401);
+    }
+
+    let url = req.url()?;
+    let kelas = url
+        .query_pairs()
+        .find(|(k, _)| k == "kelas")
+        .map(|(_, v)| v.to_string())
+        .unwrap_or_else(|| "XI TJKT 1".to_string());
+
+    let db_url = get_database_url(&env)?;
+    let (students, quiz_logs, lab_logs, manual_grades) =
+        db::grades::get_dashboard_data(&db_url, &kelas).await?;
+
+    Response::from_json(&json!({
+        "kelas": kelas,
+        "students": students,
+        "quizLogs": quiz_logs,
+        "labLogs": lab_logs,
+        "manualGrades": manual_grades,
+    }))
+}
+
+pub async fn manual_grade(mut req: Request, env: Env) -> Result<Response> {
+    if !is_authorized(&req, &env) {
+        return Response::error("Unauthorized", 401);
+    }
+
+    let body: Value = req.json().await?;
+    let nisn = body.get("nisn").and_then(|v| v.as_str()).unwrap_or("");
+    let kode_tp = body.get("kode_tp").and_then(|v| v.as_str()).unwrap_or("");
+    let nilai = body.get("nilai").and_then(|v| v.as_i64()).unwrap_or(-1) as i32;
+
+    if nisn.is_empty() || kode_tp.is_empty() || !(0..=100).contains(&nilai) {
+        return Response::error("Payload tidak valid", 400);
+    }
+
+    let db_url = get_database_url(&env)?;
+    db::grades::upsert_manual_grade(&db_url, nisn, kode_tp, nilai).await?;
+    Response::from_json(&json!({ "ok": true }))
+}
+
+pub async fn reset_attempt(mut req: Request, env: Env) -> Result<Response> {
+    if !is_authorized(&req, &env) {
+        return Response::error("Unauthorized", 401);
+    }
+
+    let body: Value = req.json().await?;
+    let nisn = body.get("nisn").and_then(|v| v.as_str()).unwrap_or("");
+    let kode_modul = body.get("kode_modul").and_then(|v| v.as_str()).unwrap_or("");
+
+    if nisn.is_empty() || kode_modul.is_empty() {
+        return Response::error("nisn dan kode_modul wajib diisi", 400);
+    }
+
+    let db_url = get_database_url(&env)?;
+    db::grades::delete_quiz_attempt(&db_url, nisn, kode_modul).await?;
+    Response::from_json(&json!({ "ok": true }))
+}
+
+pub async fn export_csv(req: Request, env: Env) -> Result<Response> {
+    if !is_authorized(&req, &env) {
+        return Response::error("Akses ditolak", 403);
+    }
+
+    let url = req.url()?;
+    let kelas = url
+        .query_pairs()
+        .find(|(k, _)| k == "kelas")
+        .map(|(_, v)| v.to_string())
+        .unwrap_or_else(|| "XI TJKT 1".to_string());
+
+    let db_url = get_database_url(&env)?;
+    let (students, quiz_logs, lab_logs, manual_grades) =
+        db::grades::get_dashboard_data(&db_url, &kelas).await?;
+
+    let mut lines = vec!["No,NISN,Nama,Kelas,Kuis(25%),Lab(35%),STS(20%),SAS(20%),Nilai_Akhir,Predikat".to_string()];
+
+    for s in students {
+        let nisn = s.get("nisn").and_then(|v| v.as_str()).unwrap_or("");
+        let no = s.get("no_absen").and_then(|v| v.as_i64()).unwrap_or(0);
+        let nama = s.get("nama").and_then(|v| v.as_str()).unwrap_or("").replace('"', "\"\"");
+
+        let q_scores: Vec<f64> = quiz_logs
+            .iter()
+            .filter(|q| q.get("nisn").and_then(|v| v.as_str()) == Some(nisn))
+            .filter_map(|q| q.get("skor").and_then(|v| v.as_f64()))
+            .collect();
+        let avg_q = if q_scores.is_empty() { 0.0 } else { q_scores.iter().sum::<f64>() / q_scores.len() as f64 };
+
+        let l_scores: Vec<f64> = lab_logs
+            .iter()
+            .filter(|l| l.get("nisn").and_then(|v| v.as_str()) == Some(nisn))
+            .filter_map(|l| l.get("skor").and_then(|v| v.as_f64()))
+            .collect();
+        let avg_l = if l_scores.is_empty() { 0.0 } else { l_scores.iter().sum::<f64>() / l_scores.len() as f64 };
+
+        let sts = manual_grades
+            .iter()
+            .find(|g| g.get("nisn").and_then(|v| v.as_str()) == Some(nisn) && g.get("kode_tp").and_then(|v| v.as_str()) == Some("STS"))
+            .and_then(|g| g.get("nilai").and_then(|v| v.as_f64()))
+            .unwrap_or(0.0);
+
+        let sas = manual_grades
+            .iter()
+            .find(|g| g.get("nisn").and_then(|v| v.as_str()) == Some(nisn) && g.get("kode_tp").and_then(|v| v.as_str()) == Some("SAS"))
+            .and_then(|g| g.get("nilai").and_then(|v| v.as_f64()))
+            .unwrap_or(0.0);
+
+        let na = hitung_nilai_akhir(avg_q, avg_l, sts, sas);
+        let pred = predikat_kktp(na);
+
+        lines.push(format!(
+            "{},\"{}\",\"{}\",\"{}\",{:.0},{:.0},{:.0},{:.0},{},{}",
+            no, nisn, nama, kelas, avg_q, avg_l, sts, sas, na, pred
+        ));
+    }
+
+    let headers = Headers::new();
+    headers.set("Content-Type", "text/csv; charset=utf-8")?;
+    headers.set("Content-Disposition", "attachment; filename=\"rekap-nilai-asj.csv\"")?;
+    Ok(Response::ok(lines.join("\n"))?.with_headers(headers))
+}
