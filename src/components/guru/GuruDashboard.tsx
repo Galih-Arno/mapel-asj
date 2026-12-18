@@ -45,6 +45,15 @@ interface QuizLog {
   created_at: string;
 }
 
+interface LabLog {
+  nisn: string;
+  kode_modul: string;
+  misi_selesai: number;
+  total_misi: number;
+  skor_lab: number;
+  updated_at?: string;
+}
+
 interface ManualGrade {
   nisn: string;
   kode_tp: string;
@@ -73,6 +82,7 @@ export default function GuruDashboard() {
   const [students, setStudents] = useState<Student[]>([]);
   const [modules, setModules] = useState<ModuleItem[]>([]);
   const [quizLogs, setQuizLogs] = useState<QuizLog[]>([]);
+  const [labLogs, setLabLogs] = useState<LabLog[]>([]);
   const [manualGrades, setManualGrades] = useState<ManualGrade[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
