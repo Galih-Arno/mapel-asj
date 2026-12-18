@@ -114,6 +114,8 @@ const TIERS = [
 ];
 
 export default function RoadmapBoard() {
+  const quizMap: Record<string, any> = {};
+
   // null = peta disembunyikan sampai siswa memilih jalur jenjang
   const [tingkat, setTingkat] = useState<'XI' | 'XII' | null>(null);
   const [kelas, setKelas] = useState<string>('');
@@ -192,7 +194,6 @@ export default function RoadmapBoard() {
       setStudent(detail);
     };
     window.addEventListener('asj-student-changed', onStudentChanged);
-    const quizMap: Record<string, any> = {};
 
   return () => window.removeEventListener('asj-student-changed', onStudentChanged);
   }, []);
