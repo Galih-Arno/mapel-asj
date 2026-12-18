@@ -115,6 +115,7 @@ const TIERS = [
 
 export default function RoadmapBoard() {
   const quizMap: Record<string, any> = {};
+  const labMap: Record<string, any> = {};
 
   // null = peta disembunyikan sampai siswa memilih jalur jenjang
   const [tingkat, setTingkat] = useState<'XI' | 'XII' | null>(null);
