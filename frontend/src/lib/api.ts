@@ -1,0 +1,138 @@
+export const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
+export const KELAS_LIST = ['XI TJKT 1', 'XI TJKT 2', 'XII TJKT 1', 'XII TJKT 2'] as const;
+
+export interface Student {
+  nisn: string;
+  nis?: string;
+  no_absen: number;
+  nama: string;
+  kelas: string;
+}
+
+export interface ModuleItem {
+  kode_modul: string;
+  tingkat: string;
+  semester: number;
+  judul: string;
+  tp_kode: string;
+  lingkup_materi: string;
+  urutan: number;
+  is_unlocked: boolean;
+}
+
+export interface QuizQuestionPublic {
+  id: number;
+  q: string;
+  options: string[];
+}
+
+export interface ProgressLog {
+  kode_modul: string;
+  skor: number;
+  created_at?: string;
+}
+
+export interface GuruDashboardData {
+  kelas: string;
+  students: Student[];
+  quizLogs: { nisn: string; kode_modul: string; skor: number; durasi_detik?: number; pindah_tab?: number }[];
+  labLogs: { nisn: string; kode_modul: string; skor: number }[];
+  manualGrades: { nisn: string; kode_tp: string; nilai: number }[];
+}
+
+async function reqJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init?.headers || {}),
+    },
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error || `HTTP ${res.status}`);
+  }
+  return data as T;
+}
+
+export const api = {
+  getStudents: (kelas: string) =>
+    reqJson<{ kelas: string; students: Student[] }>(`/api/students?kelas=${encodeURIComponent(kelas)}`),
+
+  getModules: (kelas: string) =>
+    reqJson<{ kelas: string; modules: ModuleItem[] }>(`/api/modules?kelas=${encodeURIComponent(kelas)}`),
+
+  getProgress: (nisn: string) =>
+    reqJson<{ nisn: string; quizzes: ProgressLog[]; labs: ProgressLog[] }>(
+      `/api/student/progress?nisn=${encodeURIComponent(nisn)}`,
+    ),
+
+  getQuiz: (kodeModul: string) =>
+    reqJson<{ kode_modul: string; questions: QuizQuestionPublic[] }>(
+      `/api/quiz/${encodeURIComponent(kodeModul)}`,
+    ),
+
+  submitQuiz: (payload: {
+    nisn: string;
+    kode_modul: string;
+    answers: number[];
+    durasi_detik: number;
+    pindah_tab: number;
+  }) =>
+    reqJson<{ status: 'saved' | 'duplicate'; skor: number; message: string }>('/api/submit', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  submitLab: (payload: {
+    nisn: string;
+    kode_modul: string;
+    skor: number;
+    misi_selesai: string[];
+  }) =>
+    reqJson<{ status: 'saved' | 'duplicate'; skor: number; message: string }>('/api/lab-submit', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  guruLogin: (password: string) =>
+    reqJson<{ ok: boolean; token: string }>('/api/guru/login', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    }),
+
+  guruDashboard: (kelas: string, token: string) =>
+    reqJson<GuruDashboardData>(`/api/guru/dashboard?kelas=${encodeURIComponent(kelas)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+
+  guruSetModuleAccess: (
+    payload: { kelas: string; kode_modul: string; is_unlocked: boolean },
+    token: string,
+  ) =>
+    reqJson<{ ok: boolean }>('/api/guru/module-access', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
+
+  guruManualGrade: (
+    payload: { nisn: string; kode_tp: string; nilai: number },
+    token: string,
+  ) =>
+    reqJson<{ ok: boolean }>('/api/guru/manual-grade', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
+
+  guruResetAttempt: (payload: { nisn: string; kode_modul: string }, token: string) =>
+    reqJson<{ ok: boolean }>('/api/guru/reset-attempt', {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
+
+  exportCsvUrl: (kelas: string, token: string) =>
+    `${API_BASE}/api/export-csv?kelas=${encodeURIComponent(kelas)}&key=${encodeURIComponent(token)}`,
+};

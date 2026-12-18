@@ -1,0 +1,43 @@
+import React from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { MODULE_CATALOG } from '../data/modules/catalog';
+import StudentBar from '../components/ui/StudentBar';
+import QuizPanel from '../components/quiz/QuizPanel';
+
+export default function ModulePage() {
+  const { slug } = useParams();
+  const meta = MODULE_CATALOG.find((m) => m.slug === slug) || MODULE_CATALOG[0];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="text-xs text-slate-400">
+          <Link to="/" className="hover:text-cyan-300">
+            Peta Belajar
+          </Link>{' '}
+          <span className="mx-1.5">/</span>
+          <span className="text-white font-semibold">{meta.kode}</span>
+        </div>
+        <Link
+          to="/"
+          className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:border-cyan-400 inline-flex items-center gap-1.5"
+        >
+          <ArrowLeft size={14} /> Peta Modul
+        </Link>
+      </div>
+
+      <section className="rounded-2xl border border-cyan-500/30 bg-slate-900/70 p-6 space-y-2">
+        <span className="text-xs font-mono text-cyan-300">
+          {meta.kode} • Kelas {meta.tingkat} • {meta.jp} JP
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white">{meta.judul}</h1>
+        <p className="text-sm text-slate-300">{meta.ringkasan}</p>
+      </section>
+
+      <StudentBar kodeModul={meta.kode} />
+
+      <QuizPanel kodeModul={meta.kode} />
+    </div>
+  );
+}

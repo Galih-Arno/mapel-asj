@@ -104,3 +104,13 @@ Terakhir diperbarui: 18 Desember 2026
 3. Bangun modul ATP-03 (1.4-1.5 Debian 12 LVM, IP Statis & Repo) beserta animasi
    interaktif & misi labnya.
 4. Kembangkan Mode Presentasi Guru (tampilan layar penuh / proyektor kelas).
+
+[SELESAI] Sprint 11 (v3.0) — Frontend React + Vite SPA Modular & Dashboard Penilaian Terpisah (2026-12-18 15:20)
+- File dibuat : frontend/src/lib/api.ts, store/useStudentStore.ts, store/useGuruStore.ts,
+                data/modules/catalog.ts, components/layout/TopNav.tsx,
+                components/ui/StudentBar.tsx, components/quiz/QuizPanel.tsx,
+                pages/HomePage.tsx, pages/ModulePage.tsx, pages/GuruAccessPage.tsx,
+                pages/GuruGradesPage.tsx.
+- Perbaikan   : State terpusat Zustand (tanpa Astro islands/CustomEvent), navigasi 1 baris
+                bersih, penguncian kuis tanpa tombol ulangi, pemisahan /guru & /guru/penilaian.
+- Status      : Siap verifikasi build (npx tsc --noEmit && npm run build).
