@@ -102,6 +102,66 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     };
   }
 
+    if (mod === 'ATP-12') {
+    return {
+      title: 'Lab Proxmox VE & Docker Container',
+      welcome: 'Selamat datang di Lab ATP-12! Selesaikan 3 misi pengelolaan kontainer Docker.',
+      chips: ['help', 'docker ps', 'docker images', 'docker run -d -p 8080:80 nginx', 'clear'],
+      missions: [
+        { id: 'docker-ps', label: 'Lihat kontainer aktif (docker ps)', hint: 'docker ps', match: (c) => c.startsWith('docker ps') },
+        { id: 'docker-img', label: 'Lihat daftar image lokal (docker images)', hint: 'docker images', match: (c) => c.startsWith('docker images') },
+        { id: 'docker-run', label: 'Jalankan kontainer nginx (docker run -d -p 8080:80 nginx)', hint: 'docker run -d -p 8080:80 nginx', match: (c) => c.startsWith('docker run') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: docker ps, docker images, docker run -d -p 8080:80 nginx, clear';
+        if (cmd.startsWith('docker ps')) return 'CONTAINER ID   IMAGE   PORTS                  STATUS\na1b2c3d4e5f6   nginx   0.0.0.0:8080->80/tcp   Up 2 minutes';
+        if (cmd.startsWith('docker images')) return 'REPOSITORY   TAG      IMAGE ID       SIZE\nnginx        latest   605c77e624dd   141MB';
+        if (cmd.startsWith('docker run')) return 'e7f8g9h0i1j2k3l4 (container nginx berjalan di port 8080)';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-12. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-13') {
+    return {
+      title: 'Lab VPN Server & Firewall Hardening',
+      welcome: 'Selamat datang di Lab ATP-13! Selesaikan 3 misi audit VPN, UFW & Fail2Ban.',
+      chips: ['help', 'wg show', 'sudo ufw status', 'sudo fail2ban-client status sshd', 'clear'],
+      missions: [
+        { id: 'wg', label: 'Cek antarmuka tunnel WireGuard (wg show)', hint: 'wg show', match: (c) => c.startsWith('wg ') },
+        { id: 'ufw', label: 'Periksa aturan firewall aktif (sudo ufw status)', hint: 'sudo ufw status', match: (c) => c.includes('ufw status') },
+        { id: 'f2b', label: 'Cek IP terblokir Fail2Ban (sudo fail2ban-client status sshd)', hint: 'sudo fail2ban-client status sshd', match: (c) => c.includes('fail2ban') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: wg show, sudo ufw status, sudo fail2ban-client status sshd, clear';
+        if (cmd.startsWith('wg ')) return 'interface: wg0 | listening port: 51820 | peer: active';
+        if (cmd.includes('ufw status')) return 'Status: active | Default: deny (incoming)\n2222/tcp ALLOW | 80/tcp ALLOW | 443/tcp ALLOW | 51820/udp ALLOW';
+        if (cmd.includes('fail2ban')) return 'Status for the jail: sshd\n|- Currently banned: 2\n`- Banned IP list: 192.168.10.99 10.0.2.44';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-13. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-14') {
+    return {
+      title: 'Lab Monitoring, DRP, Log & Simulasi UKK',
+      welcome: 'Selamat datang di Lab Final ATP-14! Selesaikan 3 misi audit log, cron backup & monitoring.',
+      chips: ['help', 'crontab -l', 'journalctl -u nginx -n 5', 'uptime', 'clear'],
+      missions: [
+        { id: 'cron', label: 'Cek jadwal auto-backup cron (crontab -l)', hint: 'crontab -l', match: (c) => c.startsWith('crontab') },
+        { id: 'journal', label: 'Audit log layanan via journalctl', hint: 'journalctl -u nginx -n 5', match: (c) => c.startsWith('journalctl') },
+        { id: 'uptime', label: 'Cek beban CPU & uptime server (uptime)', hint: 'uptime', match: (c) => c === 'uptime' },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: crontab -l, journalctl -u nginx -n 5, uptime, clear';
+        if (cmd.startsWith('crontab')) return '0 2 * * * /usr/local/bin/backup-db.sh >> /var/log/backup.log 2>&1';
+        if (cmd.startsWith('journalctl')) return 'Dec 18 12:00:01 server systemd[1]: Started nginx - high performance web server.';
+        if (cmd === 'uptime') return '12:48:00 up 45 days, 3:12, load average: 0.14, 0.18, 0.12';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-14. Ketik "help".`;
+      },
+    };
+  }
+
   if (mod === 'ATP-11') {
     return {
       title: 'Lab Control Panel & Resource Quota',
