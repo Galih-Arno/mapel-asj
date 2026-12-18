@@ -28,7 +28,54 @@ function isAuthorizedGuru(request, env) {
 // Kunci jawaban TIDAK PERNAH dikirim ke browser siswa.
 // =========================================================
 const QUIZ_BANK = {
-      'ATP-03': [
+        'ATP-04': [
+    {
+      id: 1,
+      q: 'Makna dari angka hak akses "chmod 644" pada sebuah file konfigurasi Linux adalah...',
+      options: [
+        'Owner: rwx, Group: rwx, Others: rwx',
+        'Owner: rw-, Group: r--, Others: r--',
+        'Owner: r--, Group: ---, Others: ---',
+        'Owner: r-x, Group: r-x, Others: ---',
+      ],
+      answer: 1,
+      explain: '6 = read(4)+write(2) untuk owner, 4 = read(4) untuk group, dan 4 = read(4) untuk others.',
+    },
+    {
+      id: 2,
+      q: 'Mengapa layanan OpenSSH jauh lebih direkomendasikan dibandingkan Telnet untuk kendali server jarak jauh?',
+      options: [
+        'Telnet hanya berjalan di Windows',
+        'OpenSSH mengenkripsi seluruh data login & perintah yang dikirim',
+        'OpenSSH tidak membutuhkan IP Address',
+        'Telnet membutuhkan kapasitas disk lebih besar',
+      ],
+      answer: 1,
+      explain: 'Telnet mengirim username dan password dalam bentuk plaintext (tanpa enkripsi), sehingga rawan disadap (sniffing).',
+    },
+    {
+      id: 3,
+      q: 'Nilai izin yang wajib diberikan pada file kunci privat SSH (~/.ssh/id_rsa) agar tidak ditolak oleh OpenSSH adalah...',
+      options: ['777', '644', '600', '755'],
+      answer: 2,
+      explain: 'Kunci privat hanya boleh dibaca dan ditulis oleh pemiliknya sendiri (chmod 600).',
+    },
+    {
+      id: 4,
+      q: 'Pengaturan pada /etc/ssh/sshd_config yang mencegah peretas login langsung sebagai akun administrator tertinggi adalah...',
+      options: ['PermitRootLogin no', 'AllowUsers root', 'Port 22', 'PasswordAuthentication yes'],
+      answer: 0,
+      explain: 'PermitRootLogin no memaksa admin masuk dengan akun biasa terlebih dahulu lalu memakai sudo.',
+    },
+    {
+      id: 5,
+      q: 'Perintah Linux untuk mengarsipkan sekaligus mengompresi direktori /etc menjadi satu file .tar.gz adalah...',
+      options: ['tar -czf backup-etc.tar.gz /etc', 'rm -rf /etc', 'ls -la /etc', 'chmod 755 /etc'],
+      answer: 0,
+      explain: 'Opsi -c (create), -z (gzip), dan -f (file) pada tar membuat arsip terkompresi.',
+    },
+  ],
+  'ATP-03': [
     {
       id: 1,
       q: 'Keunggulan utama menggunakan skema LVM (Logical Volume Manager) saat instalasi Debian 12 Server adalah...',

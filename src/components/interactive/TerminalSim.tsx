@@ -22,7 +22,66 @@ interface ModuleLabConfig {
 function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
   const mod = kodeModul.toUpperCase();
 
-    if (mod === 'ATP-03') {
+      if (mod === 'ATP-04') {
+    return {
+      title: 'Lab User, Hak Akses, OpenSSH & Backup',
+      welcome: 'Selamat datang di Lab ATP-04! Selesaikan 4 misi keamanan dasar & backup.',
+      chips: [
+        'help',
+        'sudo useradd -m adminweb',
+        'chmod 600 id_rsa',
+        'systemctl status ssh',
+        'tar -czf backup-etc.tar.gz /etc',
+        'clear',
+      ],
+      missions: [
+        {
+          id: 'useradd',
+          label: 'Buat user baru beserta folder home (sudo useradd -m ...)',
+          hint: 'sudo useradd -m adminweb',
+          match: (c) => c.includes('useradd') && c.includes('-m'),
+        },
+        {
+          id: 'chmod-600',
+          label: 'Kunci hak akses file kunci SSH privat (chmod 600 id_rsa)',
+          hint: 'chmod 600 id_rsa',
+          match: (c) => c.includes('chmod 600'),
+        },
+        {
+          id: 'ssh-status',
+          label: 'Periksa status layanan OpenSSH (systemctl status ssh)',
+          hint: 'systemctl status ssh',
+          match: (c) => c.startsWith('systemctl status') && c.includes('ssh'),
+        },
+        {
+          id: 'tar-backup',
+          label: 'Buat arsip backup folder /etc (tar -czf ... /etc)',
+          hint: 'tar -czf backup-etc.tar.gz /etc',
+          match: (c) => c.startsWith('tar ') && c.includes('/etc'),
+        },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') {
+          return 'Perintah tersedia: sudo useradd -m adminweb, chmod 600 id_rsa, systemctl status ssh, tar -czf backup-etc.tar.gz /etc, clear';
+        }
+        if (cmd.includes('useradd')) {
+          return 'User baru berhasil dibuat beserta direktori /home/ sesuai standar.';
+        }
+        if (cmd.includes('chmod 600')) {
+          return 'Hak akses diubah menjadi -rw------- (600): hanya pemilik yang dapat membaca/menulis.';
+        }
+        if (cmd.startsWith('systemctl status') && cmd.includes('ssh')) {
+          return `● ssh.service - OpenBSD Secure Shell server\n   Active: active (running)\n   Listen: 0.0.0.0:2222 (${ip})`;
+        }
+        if (cmd.startsWith('tar ') && cmd.includes('/etc')) {
+          return 'tar: Removing leading `/` from member names\nArsip backup-etc.tar.gz berhasil dibuat (1.8 MB).';
+        }
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-04. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-03') {
     return {
       title: 'Lab Debian 12 LVM, IP Statis & Repo',
       welcome: 'Selamat datang di Lab ATP-03! Selesaikan 4 misi partisi LVM, IP statis & APT.',
