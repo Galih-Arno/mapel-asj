@@ -150,6 +150,21 @@ export default {
       }
 
       // 2. Daftar 14 modul beserta status buka/kunci per kelas
+            // Ambil progres penyelesaian Kuis & Lab milik 1 siswa (publik, tanpa kunci jawaban)
+      if (url.pathname === '/api/student/progress' && request.method === 'GET') {
+        const nisn = url.searchParams.get('nisn');
+        if (!nisn) {
+          return jsonResponse({ error: 'Parameter nisn wajib diisi.' }, 400);
+        }
+
+        const [quizProgress, labProgress] = await Promise.all([
+          sql`SELECT kode_modul, skor, created_at FROM quiz_logs WHERE nisn = ${nisn}`,
+          sql`SELECT kode_modul, misi_selesai, total_misi, skor_lab, updated_at FROM lab_logs WHERE nisn = ${nisn}`,
+        ]);
+
+        return jsonResponse({ nisn, quizProgress, labProgress });
+      }
+
       if (url.pathname === '/api/modules' && request.method === 'GET') {
         const kelas = url.searchParams.get('kelas') || 'XI TJKT 1';
         const modules = await sql`

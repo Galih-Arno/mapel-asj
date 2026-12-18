@@ -495,6 +495,9 @@ export default function RoadmapBoard() {
                       <div className="space-y-6">
                         {items.map((mod, idx) => {
                           const isReady = READY_MODULES.has(mod.kode_modul);
+                  const qScore = quizMap[mod.kode_modul];
+                  const lScore = labMap[mod.kode_modul];
+                  const isDone = typeof qScore === 'number';
                           const isLeft = idx % 2 === 0;
 
                           return (
@@ -573,7 +576,9 @@ export default function RoadmapBoard() {
                                   <span className="text-slate-400">
                                     {mod.is_unlocked
                                       ? isReady
-                                        ? 'Siap dipelajari & kuis'
+                                        ? '{isDone
+                              ? `Selesai • Kuis: ${qScore}${typeof lScore === 'number' ? ` | Lab: ${lScore}` : ''}`
+                              : 'Siap dipelajari & kuis'}'
                                         : 'Terbuka • Konten menyusul'
                                       : 'Menunggu guru membuka akses'}
                                   </span>

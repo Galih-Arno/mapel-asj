@@ -130,7 +130,22 @@ export default function TerminalSim({ kodeModul = 'ATP-01' }: { kodeModul?: stri
   const [input, setInput] = useState('');
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const [lockedScore, setLockedScore] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!student?.nisn) {
+      setLockedScore(null);
+      return;
+    }
+    fetch(`${API_BASE}/api/student/progress?nisn=${encodeURIComponent(student.nisn)}`)
+      .then((r) => r.json())
+      .then((d) => {
+        const found = (d.labProgress || []).find((l: any) => l.kode_modul === kodeModul.toUpperCase());
+        setLockedScore(found ? Number(found.skor_lab) : null);
+      })
+      .catch(() => {});
+  }, [student?.nisn, kodeModul]);
 
   const absen = student?.no_absen || 1;
   const ip = `192.168.10.${absen}`;
@@ -204,7 +219,8 @@ export default function TerminalSim({ kodeModul = 'ATP-01' }: { kodeModul?: stri
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan skor lab.');
-      setSaveMsg(`Tersimpan! Skor Lab ${kodeModul}: ${skorLab}/100`);
+      setLockedScore((prev) => (prev === null ? skorLab : Math.max(prev, skorLab)));
+      setSaveMsg(`Tersimpan! Skor Lab ${kodeModul}: ${skorLab}/100 (Mode Latihan aktif).`);
     } catch (err: any) {
       setSaveMsg(`Catatan: ${err.message} (Backend /api/lab-submit akan aktif setelah worker di-update).`);
     } finally {
@@ -221,6 +237,11 @@ export default function TerminalSim({ kodeModul = 'ATP-01' }: { kodeModul?: stri
             <Terminal size={16} className="text-cyan-300" />
             <span>{config.title}</span>
           </div>
+          {lockedScore !== null ? (
+            <span className="font-mono-code text-xs px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 font-bold">
+              Mode Latihan (Sandbox) • Nilai Resmi: {lockedScore}/100
+            </span>
+          ) : null}
           <span className="font-mono-code text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
             Skor Lab: {skorLab} / 100 ({doneIds.length}/{config.missions.length} Misi)
           </span>
@@ -302,10 +323,10 @@ export default function TerminalSim({ kodeModul = 'ATP-01' }: { kodeModul?: stri
           <button
             type="button"
             onClick={handleSaveLab}
-            disabled={saving || doneIds.length === 0}
+            disabled={saving || doneIds.length === 0 || lockedScore !== null}
             className="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-500/30 disabled:opacity-40 transition"
           >
-            <Send size={13} /> {saving ? 'Menyimpan...' : 'Simpan Skor Lab'}
+            <Send size={13} /> {lockedScore !== null ? 'Nilai Terkunci (Latihan)' : saving ? 'Menyimpan...' : 'Simpan Skor Lab'}
           </button>
           <button
             type="button"
