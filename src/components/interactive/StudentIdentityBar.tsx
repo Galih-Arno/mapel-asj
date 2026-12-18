@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserCheck, RefreshCw } from 'lucide-react';
+import { UserCheck, RefreshCw, Lock, CheckCircle2 } from 'lucide-react';
 
 const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
 const KELAS_LIST = ['XI TJKT 1', 'XI TJKT 2', 'XII TJKT 1', 'XII TJKT 2'];
@@ -10,6 +10,8 @@ export interface ActiveStudent {
   no_absen: number;
   nama: string;
   kelas: string;
+  quiz_done?: boolean;
+  quiz_score?: number | null;
 }
 
 export default function StudentIdentityBar() {
@@ -18,7 +20,6 @@ export default function StudentIdentityBar() {
   const [loading, setLoading] = useState(false);
   const [activeStudent, setActiveStudent] = useState<ActiveStudent | null>(null);
 
-  // Muat sesi siswa aktif jika ada
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -29,15 +30,14 @@ export default function StudentIdentityBar() {
       }
     } catch {}
 
-    const onClear = (e: Event) => {
+    const onChange = (e: Event) => {
       const detail = (e as CustomEvent).detail;
-      if (!detail) setActiveStudent(null);
+      setActiveStudent(detail || null);
     };
-    window.addEventListener('asj-student-changed', onClear);
-    return () => window.removeEventListener('asj-student-changed', onClear);
+    window.addEventListener('asj-student-changed', onChange);
+    return () => window.removeEventListener('asj-student-changed', onChange);
   }, []);
 
-  // Ambil daftar siswa valid dari Neon berdasarkan kelas
   useEffect(() => {
     setLoading(true);
     fetch(`${API_BASE}/api/students?kelas=${encodeURIComponent(kelas)}`)
@@ -50,7 +50,7 @@ export default function StudentIdentityBar() {
   const handleSelectStudent = (nisn: string) => {
     const found = students.find((s) => s.nisn === nisn);
     if (!found) return;
-    const payload: ActiveStudent = { ...found, kelas };
+    const payload: ActiveStudent = { ...found, kelas, quiz_done: false, quiz_score: null };
     setActiveStudent(payload);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     window.dispatchEvent(new CustomEvent('asj-student-changed', { detail: payload }));
@@ -73,19 +73,28 @@ export default function StudentIdentityBar() {
             <h3 className="text-base font-extrabold text-white">Identitas Praktikum &amp; Kuis</h3>
             <p className="text-xs text-slate-400">
               {activeStudent
-                ? 'Identitas aktif — IP Generator, Lab Interaktif, dan Kuis sudah tersinkron otomatis.'
+                ? 'Identitas aktif — Lab Interaktif dan Cek Pemahaman sudah tersinkron otomatis.'
                 : 'Wajib pilih kelas & nama sebelum masuk ke Lab Interaktif dan Cek Pemahaman.'}
             </p>
           </div>
         </div>
 
         {activeStudent ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="px-4 py-2 rounded-xl bg-emerald-950/60 border border-emerald-400/40 text-xs">
-              <span className="text-emerald-300 font-mono-code font-bold mr-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="px-4 py-2 rounded-xl bg-slate-950/80 border border-cyan-400/40 text-xs flex flex-wrap items-center gap-2">
+              <span className="text-cyan-300 font-mono-code font-bold">
                 {activeStudent.kelas} • #{String(activeStudent.no_absen).padStart(2, '0')}
               </span>
               <span className="text-white font-bold">{activeStudent.nama}</span>
+              {activeStudent.quiz_done ? (
+                <span className="px-2 py-0.5 rounded-full bg-amber-950/80 border border-amber-400/50 text-amber-200 text-[10px] font-bold inline-flex items-center gap-1">
+                  <Lock size={11} /> Selesai {typeof activeStudent.quiz_score === 'number' ? `(Skor: ${activeStudent.quiz_score})` : ''}
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold inline-flex items-center gap-1">
+                  <CheckCircle2 size={11} /> Aktif
+                </span>
+              )}
             </div>
             <button
               onClick={handleSwitch}

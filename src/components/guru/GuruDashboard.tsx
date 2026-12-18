@@ -295,6 +295,7 @@ export default function GuruDashboard() {
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Muat Ulang
           </button>
+          <a href="/mapel-asj/guru/penilaian/" className="clay-btn-cyber px-3.5 py-2 text-xs font-extrabold inline-flex items-center gap-1.5">Buka Penilaian →</a>
           <button
             onClick={handleExportCsv}
             className="px-3.5 py-2 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-900/70 text-xs font-bold inline-flex items-center gap-1.5"
