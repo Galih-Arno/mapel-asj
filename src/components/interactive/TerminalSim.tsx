@@ -26,7 +26,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab DNS Server (BIND9)',
       welcome: 'Selamat datang di Lab ATP-06! Selesaikan 3 misi validasi & pengujian DNS BIND9.',
-      chips: ['help', 'named-checkconf', 'systemctl status bind9', 'nslookup www.lab.local', 'clear'],
+      chips: [],
       missions: [
         { id: 'checkconf', label: 'Validasi sintaks BIND9 (named-checkconf)', hint: 'named-checkconf', match: (c) => c.startsWith('named-checkconf') },
         { id: 'bind-status', label: 'Cek status layanan bind9 (systemctl status bind9)', hint: 'systemctl status bind9', match: (c) => c.includes('systemctl status') && c.includes('bind9') },
@@ -46,7 +46,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab File Server (SFTP & Samba)',
       welcome: 'Selamat datang di Lab ATP-07! Selesaikan 3 misi pengujian Samba & SFTP.',
-      chips: ['help', 'testparm -s', 'systemctl status smbd', 'smbclient -L localhost', 'clear'],
+      chips: [],
       missions: [
         { id: 'testparm', label: 'Validasi konfigurasi Samba (testparm -s)', hint: 'testparm -s', match: (c) => c.startsWith('testparm') },
         { id: 'smbd-status', label: 'Cek status layanan Samba (systemctl status smbd)', hint: 'systemctl status smbd', match: (c) => c.includes('systemctl status') && c.includes('smbd') },
@@ -66,7 +66,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Database Server (MariaDB)',
       welcome: 'Selamat datang di Lab ATP-09! Selesaikan 3 misi pemeriksaan & pengamanan MariaDB.',
-      chips: ['help', 'systemctl status mariadb', 'mysql -u root -e "SHOW DATABASES;"', 'ss -tuln', 'clear'],
+      chips: [],
       missions: [
         { id: 'db-status', label: 'Cek status layanan MariaDB (systemctl status mariadb)', hint: 'systemctl status mariadb', match: (c) => c.includes('systemctl status') && c.includes('mariadb') },
         { id: 'show-db', label: 'Tampilkan daftar database (SHOW DATABASES)', hint: 'mysql -u root -e "SHOW DATABASES;"', match: (c) => c.toLowerCase().includes('show databases') },
@@ -86,7 +86,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Mail Server & Webmail',
       welcome: 'Selamat datang di Lab ATP-10! Selesaikan 3 misi audit Postfix, Dovecot & log email.',
-      chips: ['help', 'systemctl status postfix', 'systemctl status dovecot', 'tail -n 5 /var/log/mail.log', 'clear'],
+      chips: [],
       missions: [
         { id: 'postfix', label: 'Cek status MTA Postfix (systemctl status postfix)', hint: 'systemctl status postfix', match: (c) => c.includes('postfix') },
         { id: 'dovecot', label: 'Cek status MDA Dovecot (systemctl status dovecot)', hint: 'systemctl status dovecot', match: (c) => c.includes('dovecot') },
@@ -106,7 +106,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Proxmox VE & Docker Container',
       welcome: 'Selamat datang di Lab ATP-12! Selesaikan 3 misi pengelolaan kontainer Docker.',
-      chips: ['help', 'docker ps', 'docker images', 'docker run -d -p 8080:80 nginx', 'clear'],
+      chips: [],
       missions: [
         { id: 'docker-ps', label: 'Lihat kontainer aktif (docker ps)', hint: 'docker ps', match: (c) => c.startsWith('docker ps') },
         { id: 'docker-img', label: 'Lihat daftar image lokal (docker images)', hint: 'docker images', match: (c) => c.startsWith('docker images') },
@@ -126,7 +126,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab VPN Server & Firewall Hardening',
       welcome: 'Selamat datang di Lab ATP-13! Selesaikan 3 misi audit VPN, UFW & Fail2Ban.',
-      chips: ['help', 'wg show', 'sudo ufw status', 'sudo fail2ban-client status sshd', 'clear'],
+      chips: [],
       missions: [
         { id: 'wg', label: 'Cek antarmuka tunnel WireGuard (wg show)', hint: 'wg show', match: (c) => c.startsWith('wg ') },
         { id: 'ufw', label: 'Periksa aturan firewall aktif (sudo ufw status)', hint: 'sudo ufw status', match: (c) => c.includes('ufw status') },
@@ -146,7 +146,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Monitoring, DRP, Log & Simulasi UKK',
       welcome: 'Selamat datang di Lab Final ATP-14! Selesaikan 3 misi audit log, cron backup & monitoring.',
-      chips: ['help', 'crontab -l', 'journalctl -u nginx -n 5', 'uptime', 'clear'],
+      chips: [],
       missions: [
         { id: 'cron', label: 'Cek jadwal auto-backup cron (crontab -l)', hint: 'crontab -l', match: (c) => c.startsWith('crontab') },
         { id: 'journal', label: 'Audit log layanan via journalctl', hint: 'journalctl -u nginx -n 5', match: (c) => c.startsWith('journalctl') },
@@ -166,7 +166,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Control Panel & Resource Quota',
       welcome: 'Selamat datang di Lab ATP-11! Selesaikan 3 misi pengecekan kapasitas & kuota hosting.',
-      chips: ['help', 'df -h', 'free -m', 'repquota -a', 'clear'],
+      chips: [],
       missions: [
         { id: 'df-disk', label: 'Cek sisa kapasitas penyimpanan disk (df -h)', hint: 'df -h', match: (c) => c.startsWith('df ') },
         { id: 'free-ram', label: 'Cek penggunaan memori RAM server (free -m)', hint: 'free -m', match: (c) => c.startsWith('free') },
@@ -186,7 +186,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Web Server, Virtual Host & SSL',
       welcome: 'Selamat datang di Lab ATP-08! Selesaikan 3 misi pengujian Apache2/Nginx & HTTPS.',
-      chips: ['help', 'apache2ctl configtest', 'systemctl status apache2', 'curl -I http://localhost', 'clear'],
+      chips: [],
       missions: [
         { id: 'configtest', label: 'Uji sintaks Virtual Host (apache2ctl configtest)', hint: 'apache2ctl configtest', match: (c) => c.includes('configtest') || c.includes('nginx -t') },
         { id: 'web-status', label: 'Cek status web server (systemctl status apache2)', hint: 'systemctl status apache2', match: (c) => c.includes('systemctl status') && (c.includes('apache2') || c.includes('nginx')) },
@@ -206,14 +206,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab DHCP Server (Siklus DORA)',
       welcome: 'Selamat datang di Lab ATP-05! Selesaikan 4 misi konfigurasi & uji DHCP Server.',
-      chips: [
-        'help',
-        'cat /etc/dhcp/dhcpd.conf',
-        'systemctl status isc-dhcp-server',
-        'cat /var/lib/dhcp/dhcpd.leases',
-        'dhclient -v enp0s3',
-        'clear',
-      ],
+      chips: [],
       missions: [
         {
           id: 'cat-dhcpd',
@@ -265,14 +258,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab User, Hak Akses, OpenSSH & Backup',
       welcome: 'Selamat datang di Lab ATP-04! Selesaikan 4 misi keamanan dasar & backup.',
-      chips: [
-        'help',
-        'sudo useradd -m adminweb',
-        'chmod 600 id_rsa',
-        'systemctl status ssh',
-        'tar -czf backup-etc.tar.gz /etc',
-        'clear',
-      ],
+      chips: [],
       missions: [
         {
           id: 'useradd',
@@ -324,14 +310,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Debian 12 LVM, IP Statis & Repo',
       welcome: 'Selamat datang di Lab ATP-03! Selesaikan 4 misi partisi LVM, IP statis & APT.',
-      chips: [
-        'help',
-        'lsblk',
-        'cat /etc/network/interfaces',
-        'sudo apt update',
-        'ss -tuln',
-        'clear',
-      ],
+      chips: [],
       missions: [
         {
           id: 'lsblk',
@@ -386,14 +365,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
     return {
       title: 'Lab Fundamental Linux I & II (Debian 12)',
       welcome: 'Selamat datang di Lab ATP-02! Selesaikan 4 misi FHS, Pipe & Systemctl di atas.',
-      chips: [
-        'help',
-        'ls -la',
-        'cat /var/log/syslog | grep error',
-        'tail /var/log/syslog',
-        'systemctl status ssh',
-        'clear',
-      ],
+      chips: [],
       missions: [
         {
           id: 'ls-la',
@@ -446,7 +418,7 @@ function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
   return {
     title: 'Lab Dasar Pra-ASJ',
     welcome: 'Selamat datang di Lab ATP-01! Selesaikan 3 misi perintah dasar jaringan & folder.',
-    chips: ['help', 'ls', 'mkdir asj', 'cd asj', 'pwd', 'ip a', `ping 192.168.10.254`, 'clear'],
+    chips: [],
     missions: [
       {
         id: 'ip-a',

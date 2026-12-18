@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import BreadcrumbNav from '../../components/ui/BreadcrumbNav';
 import { HardwareAnim, GuiVsCliAnim, IpHouseAnim } from '../../components/interactive/AnalogyAnimations';
 import IpMapper from '../../components/interactive/IpMapper';
 import StudentIdentityBar from '../../components/interactive/StudentIdentityBar';
@@ -9,6 +10,16 @@ import QuizEngine from '../../components/interactive/QuizEngine';
 
 <Layout title="ATP 01: Pra-ASJ">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+    <BreadcrumbNav
+      client:load
+      backHref="/mapel-asj/?tingkat=XI"
+      backLabel="Kembali"
+      items={[
+        { label: 'Kelas XI', href: '/mapel-asj/?tingkat=XI' },
+        { label: 'Pra-ASJ: Komputer & Jaringan Dasar' },
+      ]}
+    />
+
     <!-- Header Modul -->
     <div class="clay-card-active p-6 sm:p-10 relative overflow-hidden">
       <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -16,7 +27,7 @@ import QuizEngine from '../../components/interactive/QuizEngine';
           &larr; Kembali ke Peta 14 ATP
         </a>
         <span class="text-xs font-mono-code px-3 py-1 rounded-full clay-pill text-cyan-300">
-          ATP 01 • Kelas 11 Sem 1 • 24 JP
+          Modul 1 • Dasar Komputer & Jaringan
         </span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-white mb-3">
