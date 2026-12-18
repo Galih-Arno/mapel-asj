@@ -127,3 +127,9 @@ Terakhir diperbarui: 18 Desember 2026
 - Fitur       : Validasi otomatis frontend (tsc + vite build), Rust WASM (cargo test &
                 cargo check wasm32-unknown-unknown), deploy GitHub Pages, serta gerbang
                 opsional deploy Cloudflare Worker (vars.DEPLOY_RUST_WORKER == 'true').
+
+[SELESAI] Sprint 14 (v3.0) — Sinkronisasi Katalog ATP/LM & Metadata Modul (2026-12-18 15:26)
+- File diubah : frontend/src/data/modules/catalog.ts.
+- Pembaruan   : Menambahkan metadata tpKode & lingkupMateri, penyelarasan urutan JP
+                (Pra-ASJ, SSH key, SFTP/Samba, Proxmox/Docker, WireGuard/OpenVPN,
+                Firewall/Backup 3-2-1/Monitoring, dan Proyek Terpadu UKK).
