@@ -13,41 +13,27 @@ Terakhir diperbarui: 18 Desember 2026
 2. RUMUS BOBOT NILAI AKHIR (STANDAR KKTP 75)
 - NA = (25% x Kuis) + (35% x Lab Simulasi/Praktik) + (20% x STS) + (20% x SAS)
 
-3. PEMISAHAN PERAN (STRICT ROLE SEPARATION)
-A. Siswa (Validated Sessionless — Tanpa Password)
-   - Memilih jalur jenjang (Kelas XI TJKT / Kelas XII TJKT) di beranda;
-     mendukung deep-linking (?tingkat=XI / ?tingkat=XII / ?kelas=...).
-   - Pengaman lintas jenjang mencegah siswa Kelas XI membuka jalur Kelas XII
-     (dan sebaliknya).
-   - Memilih identitas SEKALI saja via StudentIdentityBar (Cascading Dropdown:
-     Kelas -> No. Absen & Nama dari 128 data master Neon).
-   - Identitas tersinkron otomatis ke RoadmapBoard, IpMapper, TerminalSim, dan
-     QuizEngine menggunakan localStorage ('asj_active_student') + CustomEvent
-     ('asj-student-changed').
-   - Navigasi dalam modul memakai BreadcrumbNav sticky (path + Kembali + Home).
-   - Lab simulasi TerminalSim berbasis misi berbeda per modul (ATP-01, ATP-02, dst.).
-   - Kuis 1x kesempatan (TANPA tombol Ulangi Kuis & TANPA tombol Unduh CSV).
-   - Mendukung tombol 'Ganti Siswa (Giliran Teman)' untuk HP barengan.
-
-B. Guru (Login Terproteksi via GURU_KEY)
-   - Rute khusus: https://galih-arno.github.io/mapel-asj/guru/
-   - Password disimpan sebagai Cloudflare Worker Secret ('GURU_KEY').
-   - Tab 1: Matriks Nilai (switcher 4 kelas, Kuis, Lab, STS, SAS, Nilai Akhir,
-            Predikat KKTP 75, Reset Remedial per siswa, Ekspor CSV).
-   - Tab 2: Kontrol Akses Modul (toggle Terbuka/Terkunci 14 ATP per kelas).
-   - Tab 3: TP & Lingkup Materi.
-
-4. KEAMANAN & INTEGRITAS PENILAIAN
-- Server-Side Grading: Kunci jawaban hanya ada di worker/index.js.
-- Anti-Duplikat: Tabel quiz_logs memiliki UNIQUE(nisn, kode_modul).
-- Anti-Inspect: Endpoint GET /api/quiz/:kode_modul tanpa properti 'answer'.
-
-5. SKEMA DATABASE NEON
-- File migrasi: worker/migrations/001_sprint1_schema.sql,
-                worker/migrations/002_sync_pjbl_modules.sql
+3. SKEMA DATABASE NEON (6 TABEL)
 - students            : 128 data master siswa (nisn PK, nis, nama, kelas, no_absen)
 - modules             : 14 master modul ATP/TP/Lingkup Materi (sinkron PjBL)
 - class_module_access : Status is_unlocked per (kelas, kode_modul) — 56 baris
 - quiz_logs           : Log skor kuis, durasi_detik, pindah_tab, is_remedial
+- lab_logs            : Log misi & skor simulasi TerminalSim (UNIQUE nisn, kode_modul)
 - teacher_grades      : Nilai manual guru (TP, STS, SAS, catatan)
-- (Rencana Sprint 9)  : lab_logs (log misi & skor simulasi TerminalSim)
+
+4. ENDPOINT API CLOUDFLARE WORKER (worker/index.js)
+Publik (Siswa):
+- GET    /api/students?kelas=...
+- GET    /api/modules?kelas=...
+- GET    /api/student/progress?nisn=...
+- GET    /api/quiz/:kode_modul
+- POST   /api/submit
+- POST   /api/lab-submit
+
+Terproteksi (Header Authorization: Bearer <GURU_KEY>):
+- POST   /api/guru/login
+- POST   /api/guru/module-access
+- GET    /api/guru/dashboard?kelas=...
+- POST   /api/guru/manual-grade
+- DELETE /api/guru/reset-attempt
+- GET    /api/export-csv?kelas=...

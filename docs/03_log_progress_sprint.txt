@@ -33,23 +33,20 @@ Terakhir diperbarui: 18 Desember 2026
                 buka/kunci 14 ATP per kelas, tab TP & LM, ekspor CSV.
 - Status      : Sudah live & terverifikasi bisa login.
 
-[SELESAI] Sprint 5 — Sinkronisasi Silabus PjBL Final ke Neon (Backlog #1)
+[SELESAI] Sprint 5 — Sinkronisasi Silabus PjBL Final ke Neon
 - File dibuat : worker/migrations/002_sync_pjbl_modules.sql
 - File diubah : worker/migrate.mjs (otomatis menjalankan semua *.sql berurutan)
-- Hasil       : 14 modul di Neon 100% klop dengan silabus PjBL final (termasuk
-                Fundamental Linux di Kelas XI & Control Panel Hosting di Kelas XII).
-                Status is_unlocked lama pada class_module_access tetap aman.
+- Hasil       : 14 modul di Neon 100% klop dengan silabus PjBL final.
 - Status      : Terverifikasi via GitHub Actions & curl /api/modules.
 
-[SELESAI] Sprint 6 — Peta Belajar roadmap.sh & Sekat Jenjang (Backlog #2)
+[SELESAI] Sprint 6 — Peta Belajar roadmap.sh & Sekat Jenjang
 - File dibuat : src/components/interactive/RoadmapBoard.tsx
 - File diubah : src/pages/index.astro
 - Fitur baru  : Jalur zig-zag animatif ala roadmap.sh (Framer Motion), progress
                 bar per kelas, sinkronisasi real-time ke GET /api/modules?kelas=...,
                 sekat 2 tab besar (Kelas XI TJKT vs Kelas XII TJKT), deep-linking
-                URL query (?tingkat=XI / ?tingkat=XII / ?kelas=...), peta
-                tersembunyi sebelum siswa memilih jalur, hero bersih, serta modal
-                pengaman lintas jenjang (berbasis localStorage asj_active_student).
+                URL query (?tingkat=XI / ?tingkat=XII / ?kelas=...), pengaman
+                lintas jenjang.
 - Status      : Sudah live di GitHub Pages.
 
 [SELESAI] Sprint 7 — Navigasi Breadcrumb & Modul ATP-02 (Fundamental Linux I & II)
@@ -66,21 +63,44 @@ Terakhir diperbarui: 18 Desember 2026
                 src/components/interactive/TerminalSim.tsx (misi berbeda per
                 kodeModul, ceklis otomatis, skor lab 0-100, tombol Simpan Skor Lab),
                 src/pages/modul/atp-02.astro (pass prop kodeModul="ATP-02").
-- Status      : Menunggu verifikasi push & integrasi backend lab_logs.
+- Status      : Sudah live di GitHub Pages.
+
+[SELESAI] Sprint 9 — Audit Efek Domino, Tabel lab_logs & Rumus Bobot 25/35/20/20
+- File dibuat : worker/migrations/003_lab_logs.sql
+- File diubah : worker/index.js (POST /api/lab-submit, GET /api/guru/dashboard
+                +labLogs, GET /api/export-csv rumus 25/35/20/20),
+                src/components/guru/GuruDashboard.tsx (kolom Lab 35%, Kuis 25%,
+                STS 20%, SAS 20%, hapus hardcode ATP-01, Reset per modul,
+                fix state labLogs),
+                src/components/interactive/QuizEngine.tsx (fix deklarasi
+                KODE_MODUL_AKTIF),
+                src/pages/modul/atp-01.astro (prop kodeModul="ATP-01" eksplisit).
+- Status      : Terverifikasi penuh di Dashboard Guru (contoh: ADINDA RAHMATILAH
+                Kuis 70, Lab 100 -> Akhir 88, Predikat B).
+
+[SELESAI] Sprint 10 — Progres Siswa Hijau Emerald & Mode Latihan (Sandbox)
+- File diubah : worker/index.js (GET /api/student/progress?nisn=...),
+                src/components/interactive/TerminalSim.tsx (Mode Latihan Sandbox
+                — nilai resmi terkunci),
+                src/components/interactive/RoadmapBoard.tsx (node berubah warna
+                Hijau Emerald saat selesai + menampilkan skor Kuis & Lab).
+- Status      : Worker Version ID 768fdaac-ff65-49b9-a2cb-b891d0f8d6b5,
+                GitHub Pages commit 8cc8e90.
+
+------------------------------------------------------------
+[ATURAN BAKU PENGEMBANGAN]
+------------------------------------------------------------
+1. Prop eksplisit wajib (kodeModul="ATP-XX") — hindari hardcode 'ATP-01'.
+2. Setiap tabel nilai baru wajib terhubung 1 paket: DB -> POST -> dashboard -> CSV -> UI.
+3. Rumus Nilai Akhir baku: (25% Kuis) + (35% Lab) + (20% STS) + (20% SAS), KKTP 75.
+4. Checklist modul baru: QUIZ_BANK (worker) + src/pages/modul/atp-xx.astro + READY_MODULES.
 
 ------------------------------------------------------------
 [BERIKUTNYA / BACKLOG]
 ------------------------------------------------------------
-1. Backend & DB Skor Lab + Rumus Bobot Nilai Akhir:
-   - Buat migrasi worker/migrations/003_lab_logs.sql (tabel lab_logs)
-   - Tambah endpoint POST /api/lab-submit di worker/index.js
-   - Update perhitungan Nilai Akhir di Dashboard Guru & Ekspor CSV:
-     NA = (25% Kuis) + (35% Lab Simulasi/Praktik) + (20% STS) + (20% SAS)
-2. Uji coba End-to-End (E2E) alur penilaian:
-   - Kirim 1 nilai kuis & lab ATP-01/ATP-02 -> cek di Dashboard Guru (/guru/)
-   - Tes input nilai manual STS/SAS -> cek hitung NA & Predikat KKTP 75
-   - Tes Reset Remedial per siswa -> tes Ekspor CSV
-3. Kembangkan Mode Presentasi Guru (tampilan layar penuh / proyektor untuk
-   mengajar Blok 1: 45 menit materi mendalam).
-4. Tambah konten modul, animasi paten, misi lab & bank soal ATP-03 s.d. ATP-14
-   secara bertahap.
+1. Verifikasi visual Node Hijau Emerald (RoadmapBoard) & Mode Latihan (Sandbox)
+   di TerminalSim dengan akun siswa aktif (mis. ADINDA RAHMATILAH).
+2. Tes input nilai manual STS & SAS di Dashboard Guru serta verifikasi file Ekspor CSV.
+3. Bangun modul ATP-03 (1.4-1.5 Debian 12 LVM, IP Statis & Repo) beserta animasi
+   interaktif & misi labnya.
+4. Kembangkan Mode Presentasi Guru (tampilan layar penuh / proyektor kelas).
