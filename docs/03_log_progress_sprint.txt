@@ -121,3 +121,9 @@ Terakhir diperbarui: 18 Desember 2026
 - File diubah : frontend/src/pages/ModulePage.tsx.
 - Fitur       : Sinkronisasi otomatis IP/domain dengan identitas siswa, misi lab per modul,
                 simpan skor lab ke Neon (terkunci + mode latihan sandbox), tombol cepat HP.
+
+[SELESAI] Sprint 13 (v3.0) — Pipeline CI/CD GitHub Actions (.github/workflows/deploy-v3.yml) (2026-12-18 15:24)
+- File dibuat : .github/workflows/deploy-v3.yml.
+- Fitur       : Validasi otomatis frontend (tsc + vite build), Rust WASM (cargo test &
+                cargo check wasm32-unknown-unknown), deploy GitHub Pages, serta gerbang
+                opsional deploy Cloudflare Worker (vars.DEPLOY_RUST_WORKER == 'true').
