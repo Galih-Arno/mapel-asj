@@ -28,7 +28,28 @@ function isAuthorizedGuru(request, env) {
 // Kunci jawaban TIDAK PERNAH dikirim ke browser siswa.
 // =========================================================
 const QUIZ_BANK = {
-          'ATP-05': [
+            'ATP-06': [
+    { id: 1, q: 'Record DNS yang berfungsi memetakan nama domain menjadi alamat IPv4 adalah...', options: ['PTR', 'A', 'MX', 'SOA'], answer: 1, explain: 'Record A (Address) digunakan pada Forward Lookup Zone untuk mengubah domain menjadi IPv4.' },
+    { id: 2, q: 'Zona DNS yang digunakan untuk menerjemahkan alamat IP kembali menjadi nama domain adalah...', options: ['Forward Zone', 'Reverse Zone', 'Root Zone', 'DMZ Zone'], answer: 1, explain: 'Reverse Lookup Zone menggunakan record PTR untuk resolusi IP ke domain.' },
+    { id: 3, q: 'Perintah bawaan BIND9 untuk memeriksa kebenaran sintaks file konfigurasi utama sebelum restart layanan adalah...', options: ['named-checkconf', 'apt upgrade', 'chmod 755', 'rm -rf'], answer: 0, explain: 'named-checkconf mendeteksi kesalahan titik-koma atau kurung kurawal pada named.conf.' },
+    { id: 4, q: 'Record DNS yang wajib ada agar domain mampu menerima email ke Mail Server yang tepat adalah...', options: ['A', 'CNAME', 'MX', 'TXT'], answer: 2, explain: 'MX (Mail Exchanger) menunjuk server tujuan pengiriman surat elektronik.' },
+    { id: 5, q: 'Perintah di Linux/Windows untuk menguji apakah DNS Server berhasil menerjemahkan domain adalah...', options: ['nslookup', 'lsblk', 'passwd', 'tar'], answer: 0, explain: 'nslookup (dan dig) menampilkan hasil query DNS beserta IP server penjawabnya.' },
+  ],
+  'ATP-07': [
+    { id: 1, q: 'Protokol berbagi berkas yang berjalan terenkripsi penuh di atas OpenSSH (port 22) adalah...', options: ['FTP', 'Telnet', 'SFTP', 'HTTP'], answer: 2, explain: 'SFTP mengenkripsi login dan seluruh isi berkas saat transit menggunakan SSH.' },
+    { id: 2, q: 'Layanan pada Linux yang memungkinkan berbagi folder secara langsung ke File Explorer Windows adalah...', options: ['BIND9', 'Samba (SMB)', 'Postfix', 'DHCP'], answer: 1, explain: 'Samba mengimplementasikan protokol SMB/CIFS sehingga Linux dan Windows saling berbagi berkas.' },
+    { id: 3, q: 'Fungsi utama fitur chroot jail pada konfigurasi FTP Server (ProFTPD) adalah...', options: ['Menghapus file otomatis', 'Mengunci user agar tidak bisa keluar dari direktori home miliknya', 'Membuka port 443', 'Mempercepat RAM'], answer: 1, explain: 'chroot jail mencegah user FTP melihat atau mengubah file sistem di luar foldernya.' },
+    { id: 4, q: 'File konfigurasi utama layanan Samba pada Debian 12 terletak di...', options: ['/etc/samba/smb.conf', '/etc/dhcp/dhcpd.conf', '/etc/ssh/sshd_config', '/var/log/syslog'], answer: 0, explain: 'Seluruh definisi share dan hak akses RO/RW Samba diatur di /etc/samba/smb.conf.' },
+    { id: 5, q: 'Perintah untuk menguji validitas sintaks konfigurasi Samba sebelum me-restart layanan adalah...', options: ['testparm', 'nslookup', 'ping', 'dhclient'], answer: 0, explain: 'testparm memeriksa isi /etc/samba/smb.conf dari kesalahan penulisan parameter.' },
+  ],
+  'ATP-08': [
+    { id: 1, q: 'Kode status HTTP yang menandakan permintaan berhasil dan halaman web ditemukan adalah...', options: ['200 OK', '403 Forbidden', '404 Not Found', '500 Internal Server Error'], answer: 0, explain: '200 OK adalah respons sukses standar dari web server.' },
+    { id: 2, q: 'Teknologi pada Apache2/Nginx yang memungkinkan satu server fisik melayani banyak domain web berbeda sekaligus adalah...', options: ['Static Binding', 'Name-Based Virtual Host', 'Reverse Zone', 'Swap Space'], answer: 1, explain: 'Virtual Host membaca header Host dari browser untuk menentukan folder web mana yang ditampilkan.' },
+    { id: 3, q: 'Port standar yang digunakan oleh layanan web terenkripsi HTTPS (SSL/TLS) adalah...', options: ['21', '22', '80', '443'], answer: 3, explain: 'HTTP berjalan di port 80, sedangkan HTTPS berjalan terenkripsi di port 443.' },
+    { id: 4, q: 'Kode status 403 Forbidden umumnya muncul pada web server ketika...', options: ['Server kehabisan listrik', 'Hak akses folder/file web menolak pembacaan oleh web server', 'Kabel LAN putus', 'Browser belum di-update'], answer: 1, explain: '403 berarti permintaan sampai ke server, tetapi ditolak karena izin akses (permission).' },
+    { id: 5, q: 'Perintah untuk memeriksa sintaks konfigurasi Apache2 sebelum melakukan reload layanan adalah...', options: ['apache2ctl configtest', 'ls -la', 'fdisk -l', 'cat /etc/passwd'], answer: 0, explain: 'apache2ctl configtest menampilkan "Syntax OK" jika tidak ada kesalahan konfigurasi.' },
+  ],
+  'ATP-05': [
     {
       id: 1,
       q: 'Urutan yang benar pada siklus paket DORA saat perangkat klien meminta IP otomatis ke DHCP Server adalah...',

@@ -22,7 +22,67 @@ interface ModuleLabConfig {
 function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
   const mod = kodeModul.toUpperCase();
 
-        if (mod === 'ATP-05') {
+          if (mod === 'ATP-06') {
+    return {
+      title: 'Lab DNS Server (BIND9)',
+      welcome: 'Selamat datang di Lab ATP-06! Selesaikan 3 misi validasi & pengujian DNS BIND9.',
+      chips: ['help', 'named-checkconf', 'systemctl status bind9', 'nslookup www.lab.local', 'clear'],
+      missions: [
+        { id: 'checkconf', label: 'Validasi sintaks BIND9 (named-checkconf)', hint: 'named-checkconf', match: (c) => c.startsWith('named-checkconf') },
+        { id: 'bind-status', label: 'Cek status layanan bind9 (systemctl status bind9)', hint: 'systemctl status bind9', match: (c) => c.includes('systemctl status') && c.includes('bind9') },
+        { id: 'nslookup', label: 'Uji resolusi domain (nslookup www.lab.local)', hint: 'nslookup www.lab.local', match: (c) => c.startsWith('nslookup') || c.startsWith('dig ') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: named-checkconf, systemctl status bind9, nslookup www.lab.local, clear';
+        if (cmd.startsWith('named-checkconf')) return 'OK: Tidak ada error sintaks pada /etc/bind/named.conf.';
+        if (cmd.includes('systemctl status') && cmd.includes('bind9')) return `● named.service - BIND Domain Name Server\n   Active: active (running) on ${ip}:53`;
+        if (cmd.startsWith('nslookup') || cmd.startsWith('dig ')) return `Server: ${ip}\nName: www.lab.local\nAddress: ${ip}`;
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-06. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-07') {
+    return {
+      title: 'Lab File Server (SFTP & Samba)',
+      welcome: 'Selamat datang di Lab ATP-07! Selesaikan 3 misi pengujian Samba & SFTP.',
+      chips: ['help', 'testparm -s', 'systemctl status smbd', 'smbclient -L localhost', 'clear'],
+      missions: [
+        { id: 'testparm', label: 'Validasi konfigurasi Samba (testparm -s)', hint: 'testparm -s', match: (c) => c.startsWith('testparm') },
+        { id: 'smbd-status', label: 'Cek status layanan Samba (systemctl status smbd)', hint: 'systemctl status smbd', match: (c) => c.includes('systemctl status') && c.includes('smbd') },
+        { id: 'smbclient', label: 'Daftar folder berbagi (smbclient -L localhost)', hint: 'smbclient -L localhost', match: (c) => c.startsWith('smbclient') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: testparm -s, systemctl status smbd, smbclient -L localhost, clear';
+        if (cmd.startsWith('testparm')) return 'Loaded services file OK. Share [data-lab] read only = no.';
+        if (cmd.includes('systemctl status') && cmd.includes('smbd')) return `● smbd.service - Samba SMB Daemon\n   Active: active (running) on ${ip}:445`;
+        if (cmd.startsWith('smbclient')) return `Sharename   Type   Comment\ndata-lab    Disk   Folder Berbagi Divisi`;
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-07. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-08') {
+    return {
+      title: 'Lab Web Server, Virtual Host & SSL',
+      welcome: 'Selamat datang di Lab ATP-08! Selesaikan 3 misi pengujian Apache2/Nginx & HTTPS.',
+      chips: ['help', 'apache2ctl configtest', 'systemctl status apache2', 'curl -I http://localhost', 'clear'],
+      missions: [
+        { id: 'configtest', label: 'Uji sintaks Virtual Host (apache2ctl configtest)', hint: 'apache2ctl configtest', match: (c) => c.includes('configtest') || c.includes('nginx -t') },
+        { id: 'web-status', label: 'Cek status web server (systemctl status apache2)', hint: 'systemctl status apache2', match: (c) => c.includes('systemctl status') && (c.includes('apache2') || c.includes('nginx')) },
+        { id: 'curl-http', label: 'Uji kode status HTTP (curl -I http://localhost)', hint: 'curl -I http://localhost', match: (c) => c.startsWith('curl ') },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') return 'Perintah: apache2ctl configtest, systemctl status apache2, curl -I http://localhost, clear';
+        if (cmd.includes('configtest') || cmd.includes('nginx -t')) return 'Syntax OK';
+        if (cmd.includes('systemctl status')) return `● apache2.service - The Apache HTTP Server\n   Active: active (running) on ${ip}:80, 443`;
+        if (cmd.startsWith('curl ')) return 'HTTP/1.1 200 OK\nServer: Apache/2.4 (Debian)\nContent-Type: text/html';
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-08. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-05') {
     return {
       title: 'Lab DHCP Server (Siklus DORA)',
       welcome: 'Selamat datang di Lab ATP-05! Selesaikan 4 misi konfigurasi & uji DHCP Server.',
