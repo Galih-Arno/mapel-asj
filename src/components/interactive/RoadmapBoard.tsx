@@ -192,7 +192,9 @@ export default function RoadmapBoard() {
       setStudent(detail);
     };
     window.addEventListener('asj-student-changed', onStudentChanged);
-    return () => window.removeEventListener('asj-student-changed', onStudentChanged);
+    const quizMap: Record<string, any> = {};
+
+  return () => window.removeEventListener('asj-student-changed', onStudentChanged);
   }, []);
 
   useEffect(() => {
