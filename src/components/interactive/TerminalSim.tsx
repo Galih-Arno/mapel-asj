@@ -22,6 +22,68 @@ interface ModuleLabConfig {
 function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
   const mod = kodeModul.toUpperCase();
 
+    if (mod === 'ATP-03') {
+    return {
+      title: 'Lab Debian 12 LVM, IP Statis & Repo',
+      welcome: 'Selamat datang di Lab ATP-03! Selesaikan 4 misi partisi LVM, IP statis & APT.',
+      chips: [
+        'help',
+        'lsblk',
+        'cat /etc/network/interfaces',
+        'sudo apt update',
+        'ss -tuln',
+        'clear',
+      ],
+      missions: [
+        {
+          id: 'lsblk',
+          label: 'Periksa struktur partisi & LVM (lsblk)',
+          hint: 'lsblk',
+          match: (c) => c.trim() === 'lsblk',
+        },
+        {
+          id: 'cat-net',
+          label: 'Baca file konfigurasi IP statis (/etc/network/interfaces)',
+          hint: 'cat /etc/network/interfaces',
+          match: (c) => c.includes('/etc/network/interfaces'),
+        },
+        {
+          id: 'apt-update',
+          label: 'Perbarui daftar indeks repositori paket (sudo apt update)',
+          hint: 'sudo apt update',
+          match: (c) => c.includes('apt update'),
+        },
+        {
+          id: 'ss-port',
+          label: 'Cek port layanan yang sedang aktif (ss -tuln)',
+          hint: 'ss -tuln',
+          match: (c) => c.startsWith('ss '),
+        },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') {
+          return 'Perintah tersedia: lsblk, cat /etc/network/interfaces, sudo apt update, ss -tuln, ip a, clear';
+        }
+        if (cmd === 'lsblk') {
+          return `NAME            MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nsda               8:0    0   40G  0 disk\n├─sda1            8:1    0    1G  0 part /boot\n└─sda2            8:2    0   39G  0 part\n  ├─vg-root     254:0    0   12G  0 lvm  /\n  ├─vg-var      254:1    0   12G  0 lvm  /var\n  ├─vg-home     254:2    0   11G  0 lvm  /home\n  └─vg-swap     254:3    0    4G  0 lvm  [SWAP]`;
+        }
+        if (cmd.includes('/etc/network/interfaces')) {
+          return `auto enp0s3\niface enp0s3 inet static\n    address ${ip}/24\n    gateway 192.168.10.254\n    dns-nameservers 8.8.8.8`;
+        }
+        if (cmd.includes('apt update')) {
+          return `Hit:1 http://deb.debian.org/debian bookworm InRelease\nReading package lists... Done\nAll packages are up to date.`;
+        }
+        if (cmd.startsWith('ss ')) {
+          return `Netid State  Recv-Q Send-Q Local Address:Port\ntcp   LISTEN 0      128          0.0.0.0:22`;
+        }
+        if (cmd === 'ip a') {
+          return `2: enp0s3: <BROADCAST,MULTICAST,UP> inet ${ip}/24`;
+        }
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-03. Ketik "help".`;
+      },
+    };
+  }
+
   if (mod === 'ATP-02') {
     return {
       title: 'Lab Fundamental Linux I & II (Debian 12)',

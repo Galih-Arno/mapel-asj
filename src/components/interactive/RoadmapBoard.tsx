@@ -25,7 +25,7 @@ const KELAS_BY_TINGKAT: Record<'XI' | 'XII', string[]> = {
 };
 const ALL_KELAS = [...KELAS_BY_TINGKAT.XI, ...KELAS_BY_TINGKAT.XII];
 const STORAGE_KEY = 'asj_active_student';
-const READY_MODULES = new Set(['ATP-01', 'ATP-02']);
+const READY_MODULES = new Set(['ATP-01', 'ATP-02', 'ATP-03']);
 
 interface ApiModule {
   kode_modul: string;

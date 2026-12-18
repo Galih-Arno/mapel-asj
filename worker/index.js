@@ -28,7 +28,49 @@ function isAuthorizedGuru(request, env) {
 // Kunci jawaban TIDAK PERNAH dikirim ke browser siswa.
 // =========================================================
 const QUIZ_BANK = {
-    'ATP-02': [
+      'ATP-03': [
+    {
+      id: 1,
+      q: 'Keunggulan utama menggunakan skema LVM (Logical Volume Manager) saat instalasi Debian 12 Server adalah...',
+      options: [
+        'Mempercepat kecepatan internet otomatis',
+        'Ukuran partisi mudah diperbesar/diatur ulang tanpa instal ulang OS',
+        'Menghapus kebutuhan RAM pada server',
+        'Menonaktifkan firewall bawaan',
+      ],
+      answer: 1,
+      explain: 'LVM memungkinkan administrator memperluas kapasitas partisi seperti /var dari ruang kosong Volume Group tanpa downtime panjang.',
+    },
+    {
+      id: 2,
+      q: 'Pada Debian 12, file konfigurasi utama untuk menetapkan alamat IP statis secara permanen adalah...',
+      options: ['/etc/network/interfaces', '/var/log/ip.conf', '/home/network.txt', '/etc/apt/sources.list'],
+      answer: 0,
+      explain: 'Konfigurasi antarmuka jaringan permanen pada Debian klasik disimpan di /etc/network/interfaces.',
+    },
+    {
+      id: 3,
+      q: 'Perintah yang wajib dijalankan pertama kali sebelum menginstal paket baru agar server mengenal versi terbaru dari repositori adalah...',
+      options: ['apt remove', 'apt update', 'lsblk', 'rm -rf'],
+      answer: 1,
+      explain: 'apt update menyegarkan daftar indeks paket dari repositori di /etc/apt/sources.list.',
+    },
+    {
+      id: 4,
+      q: 'Partisi mana yang berfungsi sebagai memori virtual cadangan ketika kapasitas RAM fisik server mulai penuh?',
+      options: ['/boot', '/home', 'swap', '/etc'],
+      answer: 2,
+      explain: 'Partisi swap dipakai kernel Linux sebagai ruang tambahan sementara saat RAM utama penuh.',
+    },
+    {
+      id: 5,
+      q: 'Perintah modern di Debian 12 untuk memeriksa daftar port TCP/UDP yang sedang aktif mendengarkan koneksi adalah...',
+      options: ['ss -tuln', 'mkdir -p', 'cat /etc/hostname', 'pwd'],
+      answer: 0,
+      explain: 'ss -tuln menampilkan socket TCP/UDP yang berstatus LISTEN secara cepat dan ringkas.',
+    },
+  ],
+  'ATP-02': [
     {
       id: 1,
       q: 'Pada standar direktori Linux (FHS), file konfigurasi layanan server seperti SSH dan jaringan umumnya disimpan di dalam direktori...',
