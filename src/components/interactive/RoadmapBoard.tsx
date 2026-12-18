@@ -576,9 +576,9 @@ export default function RoadmapBoard() {
                                   <span className="text-slate-400">
                                     {mod.is_unlocked
                                       ? isReady
-                                        ? '{isDone
+                                        ? (isDone
                               ? `Selesai • Kuis: ${qScore}${typeof lScore === 'number' ? ` | Lab: ${lScore}` : ''}`
-                              : 'Siap dipelajari & kuis'}'
+                              : 'Siap dipelajari & kuis')
                                         : 'Terbuka • Konten menyusul'
                                       : 'Menunggu guru membuka akses'}
                                   </span>
