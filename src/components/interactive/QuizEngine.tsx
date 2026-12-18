@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, Lock, Send, UserCheck, Users, AlertCircle } from 'lucide-react';
 
 const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
-const KODE_MODUL_AKTIF = 'ATP-01';
 const STORAGE_KEY = 'asj_active_student';
 
 interface ActiveStudent {
@@ -20,7 +19,7 @@ interface PublicQuestion {
 }
 
 export default function QuizEngine({ kodeModul = 'ATP-01' }: { kodeModul?: string }) {
-  const KODE_MODUL_AKTIF_AKTIF = kodeModul;
+  const kodeModul.toUpperCase()_AKTIF = kodeModul;
   const [student, setStudent] = useState<ActiveStudent | null>(null);
   const [questions, setQuestions] = useState<PublicQuestion[]>([]);
   const [loadingQuiz, setLoadingQuiz] = useState(true);
@@ -61,7 +60,7 @@ export default function QuizEngine({ kodeModul = 'ATP-01' }: { kodeModul?: strin
   // Ambil soal publik (tanpa kunci jawaban)
   useEffect(() => {
     setLoadingQuiz(true);
-    fetch(`${API_BASE}/api/quiz/${KODE_MODUL_AKTIF}`)
+    fetch(`${API_BASE}/api/quiz/${kodeModul.toUpperCase()}`)
       .then((r) => r.json())
       .then((d) => {
         const qs = d.questions || [];
@@ -113,7 +112,7 @@ export default function QuizEngine({ kodeModul = 'ATP-01' }: { kodeModul?: strin
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nisn: student.nisn,
-          kode_modul: KODE_MODUL_AKTIF,
+          kode_modul: kodeModul.toUpperCase(),
           answers,
           durasi_detik: durasiDetik,
           pindah_tab: tabSwitches,
@@ -145,7 +144,7 @@ export default function QuizEngine({ kodeModul = 'ATP-01' }: { kodeModul?: strin
     <div className="clay-card p-5 sm:p-8 border border-emerald-500/30">
       <div className="flex items-start justify-between gap-3 mb-5">
         <div>
-          <h3 className="text-lg sm:text-xl font-extrabold text-white">Cek Pemahaman — {KODE_MODUL_AKTIF}</h3>
+          <h3 className="text-lg sm:text-xl font-extrabold text-white">Cek Pemahaman — {kodeModul.toUpperCase()}</h3>
           <p className="text-xs sm:text-sm text-slate-400">
             Satu kali kesempatan per siswa. Nilai otomatis dihitung &amp; dikunci di server guru.
           </p>
