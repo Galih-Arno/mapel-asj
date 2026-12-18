@@ -28,7 +28,54 @@ function isAuthorizedGuru(request, env) {
 // Kunci jawaban TIDAK PERNAH dikirim ke browser siswa.
 // =========================================================
 const QUIZ_BANK = {
-        'ATP-04': [
+          'ATP-05': [
+    {
+      id: 1,
+      q: 'Urutan yang benar pada siklus paket DORA saat perangkat klien meminta IP otomatis ke DHCP Server adalah...',
+      options: [
+        'Discover → Offer → Request → Acknowledge',
+        'Offer → Discover → Acknowledge → Request',
+        'Request → Offer → Discover → Acknowledge',
+        'Discover → Request → Offer → Acknowledge',
+      ],
+      answer: 0,
+      explain: 'Klien mengirim Discover, server membalas Offer, klien memilih dengan Request, lalu server mengonfirmasi dengan Acknowledge.',
+    },
+    {
+      id: 2,
+      q: 'Parameter pada konfigurasi DHCP Server yang menentukan lamanya waktu sewa sebuah alamat IP oleh klien adalah...',
+      options: ['range', 'option routers', 'default-lease-time', 'fixed-address'],
+      answer: 2,
+      explain: 'default-lease-time mengatur durasi (dalam detik) sebuah alamat IP boleh dipinjam sebelum harus diperbarui.',
+    },
+    {
+      id: 3,
+      q: 'Agar sebuah printer jaringan selalu mendapatkan alamat IP yang sama setiap kali menyala, fitur DHCP yang digunakan adalah...',
+      options: ['Dynamic Pool', 'Static IP Binding berbasis MAC Address', 'Broadcast Storm', 'NAT Masquerading'],
+      answer: 1,
+      explain: 'Static IP Binding mengikat 1 MAC Address tertentu ke 1 alamat IP tetap (fixed-address).',
+    },
+    {
+      id: 4,
+      q: 'Risiko utama jika ada perangkat lain di jaringan yang tidak sah ikut membagikan IP otomatis (Rogue DHCP Server) adalah...',
+      options: [
+        'Ukuran hardisk server bertambah',
+        'Klien menerima gateway/DNS palsu sehingga koneksi putus atau rawan disadap',
+        'Layar monitor berubah warna',
+        'Port SSH otomatis berubah ke 2222',
+      ],
+      answer: 1,
+      explain: 'Rogue DHCP dapat mengarahkan trafik klien ke gateway palsu (serangan Man-in-the-Middle).',
+    },
+    {
+      id: 5,
+      q: 'File di server Debian yang mencatat daftar alamat IP yang sedang aktif disewa oleh klien ISC DHCP adalah...',
+      options: ['/var/lib/dhcp/dhcpd.leases', '/etc/network/interfaces', '/var/log/mail.log', '/etc/passwd'],
+      answer: 0,
+      explain: 'ISC DHCP Server menyimpan catatan sewa aktif di /var/lib/dhcp/dhcpd.leases.',
+    },
+  ],
+  'ATP-04': [
     {
       id: 1,
       q: 'Makna dari angka hak akses "chmod 644" pada sebuah file konfigurasi Linux adalah...',

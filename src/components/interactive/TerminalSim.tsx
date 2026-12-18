@@ -22,7 +22,66 @@ interface ModuleLabConfig {
 function getLabConfig(kodeModul: string, ip: string): ModuleLabConfig {
   const mod = kodeModul.toUpperCase();
 
-      if (mod === 'ATP-04') {
+        if (mod === 'ATP-05') {
+    return {
+      title: 'Lab DHCP Server (Siklus DORA)',
+      welcome: 'Selamat datang di Lab ATP-05! Selesaikan 4 misi konfigurasi & uji DHCP Server.',
+      chips: [
+        'help',
+        'cat /etc/dhcp/dhcpd.conf',
+        'systemctl status isc-dhcp-server',
+        'cat /var/lib/dhcp/dhcpd.leases',
+        'dhclient -v enp0s3',
+        'clear',
+      ],
+      missions: [
+        {
+          id: 'cat-dhcpd',
+          label: 'Periksa konfigurasi pool DHCP (/etc/dhcp/dhcpd.conf)',
+          hint: 'cat /etc/dhcp/dhcpd.conf',
+          match: (c) => c.includes('/etc/dhcp/dhcpd.conf'),
+        },
+        {
+          id: 'dhcp-status',
+          label: 'Cek status layanan isc-dhcp-server',
+          hint: 'systemctl status isc-dhcp-server',
+          match: (c) => c.startsWith('systemctl status') && c.includes('dhcp'),
+        },
+        {
+          id: 'dhcp-leases',
+          label: 'Lihat daftar IP yang sedang disewa (/var/lib/dhcp/dhcpd.leases)',
+          hint: 'cat /var/lib/dhcp/dhcpd.leases',
+          match: (c) => c.includes('dhcpd.leases'),
+        },
+        {
+          id: 'dhclient-test',
+          label: 'Uji permintaan IP dinamis dari klien (dhclient -v)',
+          hint: 'dhclient -v enp0s3',
+          match: (c) => c.startsWith('dhclient'),
+        },
+      ],
+      respond: (cmd) => {
+        if (cmd === 'help') {
+          return 'Perintah tersedia: cat /etc/dhcp/dhcpd.conf, systemctl status isc-dhcp-server, cat /var/lib/dhcp/dhcpd.leases, dhclient -v enp0s3, clear';
+        }
+        if (cmd.includes('/etc/dhcp/dhcpd.conf')) {
+          return `subnet 192.168.10.0 netmask 255.255.255.0 {\n  range 192.168.10.100 192.168.10.200;\n  option routers ${ip};\n  default-lease-time 28800;\n}\nhost printer-lab { hardware ethernet 08:00:27:aa:bb:01; fixed-address 192.168.10.50; }`;
+        }
+        if (cmd.startsWith('systemctl status') && cmd.includes('dhcp')) {
+          return `● isc-dhcp-server.service - ISC DHCP IPv4 server\n   Active: active (running)\n   Listen: UDP/67 (${ip})`;
+        }
+        if (cmd.includes('dhcpd.leases')) {
+          return `lease 192.168.10.101 {\n  binding state active;\n  hardware ethernet 08:00:27:12:34:56;\n  client-hostname "pc-siswa-01";\n}`;
+        }
+        if (cmd.startsWith('dhclient')) {
+          return `DHCPDISCOVER on enp0s3 to 255.255.255.255 port 67\nDHCPOFFER of 192.168.10.101 from ${ip}\nDHCPREQUEST for 192.168.10.101\nDHCPACK of 192.168.10.101 from ${ip}`;
+        }
+        return `bash: ${cmd}: perintah tidak dikenali di lab ATP-05. Ketik "help".`;
+      },
+    };
+  }
+
+  if (mod === 'ATP-04') {
     return {
       title: 'Lab User, Hak Akses, OpenSSH & Backup',
       welcome: 'Selamat datang di Lab ATP-04! Selesaikan 4 misi keamanan dasar & backup.',
