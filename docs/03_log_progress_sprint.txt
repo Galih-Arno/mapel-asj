@@ -144,3 +144,8 @@ Terakhir diperbarui: 18 Desember 2026
 - File diubah : .github/workflows/deploy-v3.yml.
 - Perbaikan   : Menggunakan defaults.run.working-directory: worker-rust pada verify-rust-wasm
                 agar runner tidak menggandakan path repositori saat menjalankan cargo.
+
+[PERBAIKAN] CI/CD v3.0 — Hapus defaults.run.working-directory pada deploy-v3.yml (2026-12-18 15:43)
+- File diubah : .github/workflows/deploy-v3.yml.
+- Penyebab    : HEAD sebelumnya masih memuat defaults.run.working-directory: worker-rust
+                di job verify-rust-wasm.
