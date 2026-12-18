@@ -114,3 +114,10 @@ Terakhir diperbarui: 18 Desember 2026
 - Perbaikan   : State terpusat Zustand (tanpa Astro islands/CustomEvent), navigasi 1 baris
                 bersih, penguncian kuis tanpa tombol ulangi, pemisahan /guru & /guru/penilaian.
 - Status      : Siap verifikasi build (npx tsc --noEmit && npm run build).
+
+[SELESAI] Sprint 12 (v3.0) — Widget IpMapper & TerminalSim Berbasis Misi (2026-12-18 15:22)
+- File dibuat : frontend/src/components/widgets/IpMapper.tsx,
+                frontend/src/components/terminal/TerminalSim.tsx.
+- File diubah : frontend/src/pages/ModulePage.tsx.
+- Fitur       : Sinkronisasi otomatis IP/domain dengan identitas siswa, misi lab per modul,
+                simpan skor lab ke Neon (terkunci + mode latihan sandbox), tombol cepat HP.

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { MODULE_CATALOG } from '../data/modules/catalog';
 import StudentBar from '../components/ui/StudentBar';
+import IpMapper from '../components/widgets/IpMapper';
+import TerminalSim from '../components/terminal/TerminalSim';
 import QuizPanel from '../components/quiz/QuizPanel';
 
 export default function ModulePage() {
@@ -36,6 +38,10 @@ export default function ModulePage() {
       </section>
 
       <StudentBar kodeModul={meta.kode} />
+
+      <IpMapper />
+
+      <TerminalSim kodeModul={meta.kode} />
 
       <QuizPanel kodeModul={meta.kode} />
     </div>
