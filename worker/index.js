@@ -301,7 +301,7 @@ export default {
         }
         const kelas = url.searchParams.get('kelas') || 'XI TJKT 1';
 
-        const [students, modules, quizLogs, manualGrades] = await Promise.all([
+        const [students, modules, quizLogs, labLogs, manualGrades] = await Promise.all([
           sql`SELECT nisn, nis, no_absen, nama, kelas FROM students WHERE kelas = ${kelas} ORDER BY no_absen ASC`,
           sql`
             SELECT m.*, COALESCE(a.is_unlocked, FALSE) AS is_unlocked
@@ -316,6 +316,12 @@ export default {
             WHERE s.kelas = ${kelas}
           `,
           sql`
+            SELECT l.nisn, l.kode_modul, l.misi_selesai, l.total_misi, l.skor_lab, l.updated_at
+            FROM lab_logs l
+            JOIN students s ON s.nisn = l.nisn
+            WHERE s.kelas = ${kelas}
+          `,
+          sql`
             SELECT g.nisn, g.kode_tp, g.nilai, g.catatan
             FROM teacher_grades g
             JOIN students s ON s.nisn = g.nisn
@@ -323,7 +329,7 @@ export default {
           `,
         ]);
 
-        return jsonResponse({ kelas, students, modules, quizLogs, manualGrades });
+        return jsonResponse({ kelas, students, modules, quizLogs, labLogs, manualGrades });
       }
 
       // 8. Input / Update nilai manual Guru (TP/STS/SAS)
@@ -367,32 +373,46 @@ export default {
           return new Response('Akses ditolak.', { status: 403 });
         }
         const kelas = url.searchParams.get('kelas');
-        const rows = kelas
-          ? await sql`
-              SELECT s.kelas, s.no_absen, s.nisn, COALESCE(s.nis, '-') AS nis, s.nama,
-                     q.kode_modul, q.skor, q.durasi_detik, q.pindah_tab, q.created_at
-              FROM quiz_logs q
-              JOIN students s ON s.nisn = q.nisn
-              WHERE s.kelas = ${kelas}
-              ORDER BY s.no_absen, q.kode_modul
-            `
-          : await sql`
-              SELECT s.kelas, s.no_absen, s.nisn, COALESCE(s.nis, '-') AS nis, s.nama,
-                     q.kode_modul, q.skor, q.durasi_detik, q.pindah_tab, q.created_at
-              FROM quiz_logs q
-              JOIN students s ON s.nisn = q.nisn
-              ORDER BY s.kelas, s.no_absen, q.kode_modul
-            `;
 
-        const header = 'Kelas,No_Absen,NISN,NIS,Nama,Modul,Skor,Durasi_Detik,Pindah_Tab,Waktu_Kirim';
-        const csvRows = rows.map((r) =>
-          `"${r.kelas}",${r.no_absen},"${r.nisn}","${r.nis}","${r.nama.replace(/"/g, '""')}","${r.kode_modul}",${r.skor},${r.durasi_detik},${r.pindah_tab},"${r.created_at}"`
-        );
+        const students = kelas
+          ? await sql`SELECT nisn, COALESCE(nis, '-') AS nis, no_absen, nama, kelas FROM students WHERE kelas = ${kelas} ORDER BY no_absen ASC`
+          : await sql`SELECT nisn, COALESCE(nis, '-') AS nis, no_absen, nama, kelas FROM students ORDER BY kelas, no_absen ASC`;
+
+        const [quizRows, labRows, gradeRows] = await Promise.all([
+          sql`SELECT nisn, kode_modul, skor FROM quiz_logs`,
+          sql`SELECT nisn, kode_modul, skor_lab FROM lab_logs`,
+          sql`SELECT nisn, kode_tp, nilai FROM teacher_grades`,
+        ]);
+
+        const calcAvg = (arr) => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+        const getPred = (n) => n === null ? '-' : n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 75 ? 'C' : 'D';
+
+        const header = 'Kelas,No_Absen,NISN,NIS,Nama,Avg_Kuis_25,Avg_Lab_35,STS_20,SAS_20,Nilai_Akhir,Predikat';
+        const csvRows = students.map((s) => {
+          const qScores = quizRows.filter((q) => q.nisn === s.nisn).map((q) => Number(q.skor));
+          const lScores = labRows.filter((l) => l.nisn === s.nisn).map((l) => Number(l.skor_lab));
+          const avgQ = calcAvg(qScores);
+          const avgL = calcAvg(lScores);
+          const stsRow = gradeRows.find((g) => g.nisn === s.nisn && g.kode_tp === 'STS');
+          const sasRow = gradeRows.find((g) => g.nisn === s.nisn && g.kode_tp === 'SAS');
+          const sts = stsRow?.nilai ?? null;
+          const sas = sasRow?.nilai ?? null;
+
+          let weighted = 0;
+          let totalWeight = 0;
+          if (avgQ !== null) { weighted += avgQ * 0.25; totalWeight += 0.25; }
+          if (avgL !== null) { weighted += avgL * 0.35; totalWeight += 0.35; }
+          if (sts !== null)  { weighted += Number(sts) * 0.20; totalWeight += 0.20; }
+          if (sas !== null)  { weighted += Number(sas) * 0.20; totalWeight += 0.20; }
+          const akhir = totalWeight > 0 ? Math.round(weighted / totalWeight) : null;
+
+          return `"${s.kelas}",${s.no_absen},"${s.nisn}","${s.nis}","${s.nama.replace(/"/g, '""')}",${avgQ ?? ''},${avgL ?? ''},${sts ?? ''},${sas ?? ''},${akhir ?? ''},"${getPred(akhir)}"`;
+        });
 
         return new Response([header, ...csvRows].join('\n'), {
           headers: {
             'Content-Type': 'text/csv; charset=utf-8',
-            'Content-Disposition': 'attachment; filename="jurnal-nilai-asj.csv"',
+            'Content-Disposition': 'attachment; filename="rekap-nilai-asj.csv"',
             ...CORS_HEADERS,
           },
         });

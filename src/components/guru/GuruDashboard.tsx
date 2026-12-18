@@ -104,6 +104,7 @@ export default function GuruDashboard() {
         setStudents(data.students || []);
         setModules(data.modules || []);
         setQuizLogs(data.quizLogs || []);
+      setLabLogs(data.labLogs || []);
         setManualGrades(data.manualGrades || []);
       } catch {
         showToast('Gagal memuat data dashboard.');
@@ -347,26 +348,40 @@ export default function GuruDashboard() {
       {/* TAB 1: MATRIKS NILAI */}
       {activeTab === 'nilai' && (
         <div className="clay-card p-4 sm:p-5 border border-slate-700/60 overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[760px]">
+          <table className="w-full text-left border-collapse min-w-[820px]">
             <thead>
               <tr className="border-b border-slate-800 text-[11px] font-mono-code uppercase text-slate-400">
                 <th className="py-3 px-2 w-12">No</th>
                 <th className="py-3 px-2">Nama Siswa</th>
-                <th className="py-3 px-2 text-center">ATP-01 (Kuis)</th>
-                <th className="py-3 px-2 text-center">STS</th>
-                <th className="py-3 px-2 text-center">SAS</th>
+                <th className="py-3 px-2 text-center">Kuis (25%)</th>
+                <th className="py-3 px-2 text-center">Lab (35%)</th>
+                <th className="py-3 px-2 text-center">STS (20%)</th>
+                <th className="py-3 px-2 text-center">SAS (20%)</th>
                 <th className="py-3 px-2 text-center">Akhir</th>
                 <th className="py-3 px-2 text-center">Pred</th>
-                <th className="py-3 px-2 text-right">Aksi Remedial</th>
+                <th className="py-3 px-2 text-right">Reset Kuis</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70 text-xs">
               {students.map((s) => {
-                const q1 = quizLogs.find((q) => q.nisn === s.nisn && q.kode_modul === 'ATP-01');
+                const sQuizzes = quizLogs.filter((q) => q.nisn === s.nisn);
+                const sLabs = labLogs.filter((l) => l.nisn === s.nisn);
+                const avgQ = sQuizzes.length > 0
+                  ? Math.round(sQuizzes.reduce((acc, q) => acc + Number(q.skor), 0) / sQuizzes.length)
+                  : null;
+                const avgL = sLabs.length > 0
+                  ? Math.round(sLabs.reduce((acc, l) => acc + Number(l.skor_lab), 0) / sLabs.length)
+                  : null;
                 const sts = manualGrades.find((g) => g.nisn === s.nisn && g.kode_tp === 'STS');
                 const sas = manualGrades.find((g) => g.nisn === s.nisn && g.kode_tp === 'SAS');
-                const vals = [q1?.skor, sts?.nilai, sas?.nilai].filter((v): v is number => typeof v === 'number');
-                const akhir = vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+
+                let weighted = 0;
+                let totalWeight = 0;
+                if (avgQ !== null) { weighted += avgQ * 0.25; totalWeight += 0.25; }
+                if (avgL !== null) { weighted += avgL * 0.35; totalWeight += 0.35; }
+                if (typeof sts?.nilai === 'number') { weighted += sts.nilai * 0.20; totalWeight += 0.20; }
+                if (typeof sas?.nilai === 'number') { weighted += sas.nilai * 0.20; totalWeight += 0.20; }
+                const akhir = totalWeight > 0 ? Math.round(weighted / totalWeight) : null;
                 const pred = getPredikat(akhir);
 
                 return (
@@ -374,15 +389,32 @@ export default function GuruDashboard() {
                     <td className="py-2.5 px-2 font-mono-code text-slate-400">{String(s.no_absen).padStart(2, '0')}</td>
                     <td className="py-2.5 px-2 font-bold text-white">{s.nama}</td>
                     <td className="py-2.5 px-2 text-center">
-                      {q1 ? (
+                      {avgQ !== null ? (
                         <span
-                          className={`px-2.5 py-1 rounded-lg font-mono-code font-bold ${
-                            q1.skor >= KKTP
+                          title={sQuizzes.map((q) => `${q.kode_modul}: ${q.skor}`).join(' | ')}
+                          className={`px-2.5 py-1 rounded-lg font-mono-code font-bold cursor-help ${
+                            avgQ >= KKTP
                               ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-500/30'
                               : 'bg-rose-950/60 text-rose-300 border border-rose-500/30'
                           }`}
                         >
-                          {q1.skor}
+                          {avgQ} <span className="text-[10px] opacity-70">({sQuizzes.length})</span>
+                        </span>
+                      ) : (
+                        <span className="text-slate-500">—</span>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-2 text-center">
+                      {avgL !== null ? (
+                        <span
+                          title={sLabs.map((l) => `${l.kode_modul}: ${l.skor_lab}`).join(' | ')}
+                          className={`px-2.5 py-1 rounded-lg font-mono-code font-bold cursor-help ${
+                            avgL >= KKTP
+                              ? 'bg-cyan-950/60 text-cyan-300 border border-cyan-500/30'
+                              : 'bg-amber-950/60 text-amber-300 border border-amber-500/30'
+                          }`}
+                        >
+                          {avgL} <span className="text-[10px] opacity-70">({sLabs.length})</span>
                         </span>
                       ) : (
                         <span className="text-slate-500">—</span>
@@ -413,13 +445,19 @@ export default function GuruDashboard() {
                     </td>
                     <td className="py-2.5 px-2 text-center font-extrabold text-white">{pred}</td>
                     <td className="py-2.5 px-2 text-right">
-                      {q1 ? (
-                        <button
-                          onClick={() => handleResetAttempt(s.nisn, s.nama, 'ATP-01')}
-                          className="px-2.5 py-1 rounded-lg bg-amber-950/60 border border-amber-500/40 text-amber-200 hover:bg-amber-900/60 text-[11px] font-bold inline-flex items-center gap-1"
-                        >
-                          <RotateCcw size={12} /> Reset
-                        </button>
+                      {sQuizzes.length > 0 ? (
+                        <div className="inline-flex flex-wrap justify-end gap-1">
+                          {sQuizzes.map((q) => (
+                            <button
+                              key={q.kode_modul}
+                              onClick={() => handleResetAttempt(s.nisn, s.nama, q.kode_modul)}
+                              className="px-2 py-1 rounded-lg bg-amber-950/60 border border-amber-500/40 text-amber-200 hover:bg-amber-900/60 text-[10px] font-bold inline-flex items-center gap-1"
+                              title={`Reset kuis ${q.kode_modul}`}
+                            >
+                              <RotateCcw size={10} /> {q.kode_modul}
+                            </button>
+                          ))}
+                        </div>
                       ) : (
                         <span className="text-[11px] text-slate-500">Belum kirim</span>
                       )}
