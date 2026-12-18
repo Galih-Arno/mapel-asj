@@ -17,6 +17,9 @@ concurrency:
 jobs:
   verify-and-build-frontend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,16 +27,17 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - working-directory: frontend
-        run: npm ci
-      - working-directory: frontend
-        run: npm run build
+      - run: npm ci
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
 
   verify-rust-wasm:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker-rust
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -42,10 +46,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: worker-rust
-      - working-directory: worker-rust
-        run: cargo test
-      - working-directory: worker-rust
-        run: cargo check --target wasm32-unknown-unknown
+      - run: cargo test
+      - run: cargo check --target wasm32-unknown-unknown
 
   deploy-pages:
     needs: verify-and-build-frontend
