@@ -394,3 +394,5 @@ Tahapan Eksekusi:
 [SELESAI] Tahap G1 (2026-12-19 22:13) — Refactor GuruLayout.tsx (Sidebar -> Top Navbar 4 menu: Modul, Penilaian, Peta Belajar Siswa, Keluar)
 
 [SELESAI] Tahap G2 (2026-12-19 22:16) — Rombak GuruAccessPage.tsx (Menu Modul 2 jenjang XI/XII, modal Buka Kunci/Kunci & Buka Nilai 2 rombel)
+
+[SELESAI] Tahap G3 (2026-12-19 22:20) — Rapikan GuruGradesPage.tsx (GuruLayout navbar, filter 4 rombel & TP jenjang, fix NaN skor_lab, normalisasi bobot akhir, key anti-stale STS/SAS)
