@@ -1,140 +1,587 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Lock, Unlock, ShieldCheck, ArrowRight } from 'lucide-react';
-import { api, KELAS_LIST } from '../lib/api';
-import { useGuruStore } from '../store/useGuruStore';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  Lock,
+  LockOpen,
+  RefreshCw,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import GuruLayout from '../components/layout/GuruLayout';
+import { useGuruStore } from '../store/useGuruStore';
+import { api, GuruDashboardData } from '../lib/api';
+import { KELAS_UI_MAP, ROADMAP_NODES, RoadmapNode } from '../data/modules/roadmap';
+
+interface AccessRecord {
+  kode_modul: string;
+  is_unlocked: boolean;
+}
+
+interface RawStudent {
+  nisn: string;
+  no_absen: number;
+  nama: string;
+}
+
+interface RawLog {
+  nisn: string;
+  kode_modul: string;
+  skor?: number;
+  skor_lab?: number;
+}
+
+type RombelMap = Record<string, GuruDashboardData | null>;
+
+function getAccessMap(data: GuruDashboardData | null): Record<string, boolean> {
+  const mods = ((data as unknown as { modules?: AccessRecord[] })?.modules) || [];
+  const map: Record<string, boolean> = {};
+  mods.forEach((m) => {
+    map[m.kode_modul.toUpperCase()] = Boolean(m.is_unlocked);
+  });
+  return map;
+}
 
 export default function GuruAccessPage() {
-  const { token, kelas, data, loading, error, login, logout, setKelas, refresh } = useGuruStore();
+  const { token, login, loading, error } = useGuruStore();
+
+  // Login form state
   const [password, setPassword] = useState('');
+
+  // Jenjang aktif: '11' atau '12'
+  const [tingkat, setTingkat] = useState<'11' | '12'>('11');
+
+  // Data dashboard untuk 2 rombel di jenjang aktif
+  const [dashByKelas, setDashByKelas] = useState<RombelMap>({});
+  const [fetching, setFetching] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (token) void refresh();
-  }, [token, refresh]);
+  // Modal Aksi Modul
+  const [activeNode, setActiveNode] = useState<RoadmapNode | null>(null);
+  const [modalTab, setModalTab] = useState<'akses' | 'nilai'>('akses');
+  const [nilaiKelasDb, setNilaiKelasDb] = useState<string>('');
+  const [nilaiFilter, setNilaiFilter] = useState<'all' | 'done' | 'todo'>('all');
 
-  const notify = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 2200);
+  const rombelList = KELAS_UI_MAP[tingkat];
+  const nodes = useMemo(
+    () => ROADMAP_NODES.filter((n) => n.tingkat === tingkat),
+    [tingkat]
+  );
+
+  const loadBothRombel = async () => {
+    if (!token) return;
+    setFetching(true);
+    try {
+      const results = await Promise.all(
+        rombelList.map(async (r) => {
+          try {
+            const d = await api.guruDashboard(r.db, token);
+            return [r.db, d] as const;
+          } catch {
+            return [r.db, null] as const;
+          }
+        })
+      );
+      setDashByKelas((prev) => {
+        const next: RombelMap = { ...prev };
+        for (const [k, d] of results) next[k] = d;
+        return next;
+      });
+    } finally {
+      setFetching(false);
+    }
   };
 
+  useEffect(() => {
+    if (token) {
+      void loadBothRombel();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, tingkat]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password.trim()) return;
+    await login(password);
+  };
+
+  const openModuleModal = (node: RoadmapNode, tab: 'akses' | 'nilai' = 'akses') => {
+    setActiveNode(node);
+    setModalTab(tab);
+    setNilaiKelasDb(rombelList[0].db);
+    setNilaiFilter('all');
+  };
+
+  const handleToggleAccess = async (dbKelas: string, kodeAtp: string, unlock: boolean) => {
+    if (!token) return;
+    setActionBusy(true);
+    try {
+      await api.guruSetModuleAccess({ kelas: dbKelas, kode_modul: kodeAtp, is_unlocked: unlock }, token);
+      await loadBothRombel();
+      const label = rombelList.find((r) => r.db === dbKelas)?.label || dbKelas;
+      setToast(`${kodeAtp} ${unlock ? 'dibuka' : 'dikunci'} untuk ${label}`);
+    } catch (e) {
+      setToast((e as Error).message || 'Gagal mengubah akses modul.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleToggleBoth = async (kodeAtp: string, unlock: boolean) => {
+    if (!token) return;
+    setActionBusy(true);
+    try {
+      await Promise.all(
+        rombelList.map((r) => api.guruSetModuleAccess({ kelas: r.db, kode_modul: kodeAtp, is_unlocked: unlock }, token))
+      );
+      await loadBothRombel();
+      setToast(`${kodeAtp} ${unlock ? 'dibuka' : 'dikunci'} untuk kedua rombel`);
+    } catch (e) {
+      setToast((e as Error).message || 'Gagal mengubah akses kedua rombel.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  // =========================================================================
+  // HALAMAN LOGIN GURU (jika belum autentikasi)
+  // =========================================================================
   if (!token) {
     return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void login(password);
-        }}
-        className="max-w-md mx-auto mt-12 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 space-y-4"
-      >
-        <div className="text-center space-y-1">
-          <ShieldCheck className="mx-auto text-cyan-300" size={28} />
-          <h1 className="text-xl font-extrabold text-white">Kontrol Kelas Guru</h1>
-          <p className="text-xs text-slate-400">Masukkan kode akses guru untuk mengelola kelas.</p>
-        </div>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password Guru"
-          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"
-          required
-        />
-        {error && <p className="text-xs text-rose-400 text-center">{error}</p>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-sm"
+      <div className="min-h-[75vh] flex items-center justify-center p-4">
+        <form
+          onSubmit={handleLogin}
+          className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/80 p-7 space-y-5 shadow-2xl"
         >
-          {loading ? 'Memeriksa...' : 'Masuk'}
-        </button>
-      </form>
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold text-white">Login Panel Guru</h1>
+              <p className="text-xs text-slate-400">
+                Masukkan kata sandi guru untuk mengelola modul &amp; penilaian.
+              </p>
+            </div>
+          </div>
+
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Kata sandi guru"
+            className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400"
+            autoFocus
+          />
+
+          {error && (
+            <div className="text-xs text-rose-300 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-sm transition disabled:opacity-50"
+          >
+            {loading ? 'Memverifikasi...' : 'Masuk ke Panel Guru'}
+          </button>
+        </form>
+      </div>
     );
   }
 
-  const modules = (data as unknown as { modules?: { kode_modul: string; judul: string; is_unlocked: boolean }[] })
-    ?.modules || [];
+  // Data nilai untuk tab "Buka Nilai" di modal
+  const selectedDash = dashByKelas[nilaiKelasDb] || null;
+  const studentRows = useMemo(() => {
+    if (!activeNode || !selectedDash) return [];
+    const students = ((selectedDash as unknown as { students?: RawStudent[] }).students) || [];
+    const qLogs = ((selectedDash as unknown as { quizLogs?: RawLog[]; quiz_logs?: RawLog[] }).quizLogs
+      || (selectedDash as unknown as { quiz_logs?: RawLog[] }).quiz_logs
+      || []);
+    const lLogs = ((selectedDash as unknown as { labLogs?: RawLog[]; lab_logs?: RawLog[] }).labLogs
+      || (selectedDash as unknown as { lab_logs?: RawLog[] }).lab_logs
+      || []);
+
+    const kode = activeNode.kodeAtp.toUpperCase();
+    const qMap = new Map<string, number>();
+    qLogs.forEach((q) => {
+      if (q.kode_modul.toUpperCase() === kode && typeof q.skor === 'number') {
+        qMap.set(q.nisn, q.skor);
+      }
+    });
+    const lMap = new Map<string, number>();
+    lLogs.forEach((l) => {
+      if (l.kode_modul.toUpperCase() === kode) {
+        const val = typeof l.skor_lab === 'number' ? l.skor_lab : l.skor;
+        if (typeof val === 'number') lMap.set(l.nisn, val);
+      }
+    });
+
+    return [...students]
+      .sort((a, b) => a.no_absen - b.no_absen)
+      .map((s) => {
+        const quiz = qMap.has(s.nisn) ? qMap.get(s.nisn)! : null;
+        const lab = lMap.has(s.nisn) ? lMap.get(s.nisn)! : null;
+        const done = quiz !== null || lab !== null;
+        return { ...s, quiz, lab, done };
+      });
+  }, [activeNode, selectedDash]);
+
+  const filteredRows = studentRows.filter((r) => {
+    if (nilaiFilter === 'done') return r.done;
+    if (nilaiFilter === 'todo') return !r.done;
+    return true;
+  });
+  const doneCount = studentRows.filter((r) => r.done).length;
 
   return (
     <GuruLayout
-      title={`Kontrol Akses Modul (${kelas})`}
-      subtitle="Buka atau kunci akses 14 ATP per kelas secara real-time."
+      title="Manajemen Modul"
+      subtitle="Pilih kelas, klik modul untuk membuka/mengunci akses atau memeriksa nilai siswa per rombel."
     >
-      <div className="space-y-5">
+      {/* Switcher 2 Jenjang + Tombol Muat Ulang */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex p-1 rounded-2xl bg-slate-900 border border-slate-800 gap-1">
+          <button
+            type="button"
+            onClick={() => setTingkat('11')}
+            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              tingkat === '11'
+                ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/50'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`}
+          >
+            Kelas 11 TKJ (14 Modul)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTingkat('12')}
+            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              tingkat === '12'
+                ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50'
+                : 'text-slate-400 hover:text-white border border-transparent'
+            }`}
+          >
+            Kelas 12 TKJ (9 Modul)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void loadBothRombel()}
+          disabled={fetching}
+          className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:border-cyan-400/60 inline-flex items-center gap-1.5 transition disabled:opacity-50"
+        >
+          <RefreshCw size={13} className={fetching ? 'animate-spin' : ''} />
+          Muat Ulang
+        </button>
+      </div>
+
+      {/* Toast notifikasi */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-950 border border-emerald-400 text-emerald-200 text-xs font-bold">
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-4 py-2.5 text-xs font-bold text-emerald-200">
           {toast}
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-white">Kontrol Akses Modul ({kelas})</h1>
-          <p className="text-xs text-slate-400">Buka/kunci 14 ATP per kelas. Rekap nilai dipisah ke Dashboard Penilaian.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/guru/penilaian"
-            className="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5"
-          >
-            Dashboard Penilaian <ArrowRight size={14} />
-          </Link>
-          <button
-            onClick={logout}
-            className="px-3.5 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs font-bold"
-          >
-            Keluar
-          </button>
-        </div>
-      </div>
+      {/* Grid Kartu Modul */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {nodes.map((node) => {
+          const r1 = rombelList[0];
+          const r2 = rombelList[1];
+          const open1 = getAccessMap(dashByKelas[r1.db] || null)[node.kodeAtp] ?? false;
+          const open2 = getAccessMap(dashByKelas[r2.db] || null)[node.kodeAtp] ?? false;
 
-      <div className="flex flex-wrap gap-2">
-        {KELAS_LIST.map((k) => (
-          <button
-            key={k}
-            onClick={() => void setKelas(k)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold border ${
-              kelas === k ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-400'
-            }`}
-          >
-            {k}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {modules.map((m) => (
-          <div
-            key={m.kode_modul}
-            className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 flex items-center justify-between gap-3"
-          >
-            <div>
-              <p className="text-xs font-mono text-cyan-300 font-bold">{m.kode_modul}</p>
-              <p className="text-sm font-bold text-white">{m.judul}</p>
-            </div>
-            <button
-              onClick={async () => {
-                await api.guruSetModuleAccess(
-                  { kelas, kode_modul: m.kode_modul, is_unlocked: !m.is_unlocked },
-                  token,
-                );
-                await refresh();
-                notify(`${m.kode_modul} ${!m.is_unlocked ? 'dibuka' : 'dikunci'}`);
+          return (
+            <div
+              key={node.id}
+              onClick={() => openModuleModal(node, 'akses')}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') openModuleModal(node, 'akses');
               }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 border shrink-0 ${
-                m.is_unlocked
-                  ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
-                  : 'bg-slate-950 border-slate-700 text-slate-400'
-              }`}
+              className="group cursor-pointer rounded-2xl border border-slate-800 bg-slate-900/70 hover:border-cyan-400/60 hover:bg-slate-900 p-5 flex flex-col justify-between gap-4 transition"
             >
-              {m.is_unlocked ? <Unlock size={13} /> : <Lock size={13} />}
-              {m.is_unlocked ? 'Terbuka' : 'Terkunci'}
-            </button>
-          </div>
-        ))}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono font-bold text-cyan-300">
+                    Modul {node.nomor} • Sem {node.semester}
+                  </span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-slate-400">
+                    {node.kodeAtp}
+                  </span>
+                </div>
+                <h2 className="text-sm sm:text-base font-extrabold text-white leading-snug group-hover:text-cyan-200 transition">
+                  {node.judul}
+                </h2>
+                <p className="text-xs text-slate-400 line-clamp-2">{node.ringkasan}</p>
+              </div>
+
+              {/* Status Akses 2 Rombel */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className={`text-[10px] font-bold px-2 py-1 rounded-lg border inline-flex items-center gap-1 ${
+                      open1
+                        ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                        : 'bg-slate-950 border-slate-800 text-slate-500'
+                    }`}
+                  >
+                    {open1 ? <LockOpen size={10} /> : <Lock size={10} />} {r1.label}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-1 rounded-lg border inline-flex items-center gap-1 ${
+                      open2
+                        ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                        : 'bg-slate-950 border-slate-800 text-slate-500'
+                    }`}
+                  >
+                    {open2 ? <LockOpen size={10} /> : <Lock size={10} />} {r2.label}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openModuleModal(node, 'nilai');
+                  }}
+                  className="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 inline-flex items-center gap-1"
+                >
+                  <ClipboardList size={12} /> Nilai
+                </button>
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </div>
+
+      {/* Modal Aksi Modul: Buka Kunci / Kunci & Buka Nilai (2 Rombel) */}
+      {activeNode && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden">
+            {/* Header Modal */}
+            <div className="px-6 py-4 border-b border-slate-800 flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-mono font-bold text-cyan-300">
+                  Modul {activeNode.nomor} • Kelas {activeNode.tingkat} TKJ (Induk: {activeNode.kodeAtp})
+                </div>
+                <h3 className="text-lg font-extrabold text-white mt-0.5">{activeNode.judul}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveNode(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                aria-label="Tutup"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Tab Modal */}
+            <div className="px-6 pt-4 flex items-center gap-2 border-b border-slate-800">
+              <button
+                type="button"
+                onClick={() => setModalTab('akses')}
+                className={`px-4 py-2.5 text-xs font-extrabold border-b-2 transition inline-flex items-center gap-1.5 ${
+                  modalTab === 'akses'
+                    ? 'border-emerald-400 text-emerald-300'
+                    : 'border-transparent text-slate-400 hover:text-white'
+                }`}
+              >
+                <LockOpen size={14} /> Buka Kunci / Kunci
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalTab('nilai')}
+                className={`px-4 py-2.5 text-xs font-extrabold border-b-2 transition inline-flex items-center gap-1.5 ${
+                  modalTab === 'nilai'
+                    ? 'border-cyan-400 text-cyan-300'
+                    : 'border-transparent text-slate-400 hover:text-white'
+                }`}
+              >
+                <ClipboardList size={14} /> Buka Nilai (2 Rombel)
+              </button>
+            </div>
+
+            {/* Isi Modal */}
+            <div className="p-6 overflow-y-auto flex-1 space-y-5">
+              {modalTab === 'akses' ? (
+                <>
+                  <p className="text-xs text-slate-400">
+                    Saat kunci dibuka, modul langsung dapat diakses oleh siswa pada rombel terkait.
+                    Catatan: modul yang berbagi kode induk <span className="font-mono text-slate-200">{activeNode.kodeAtp}</span> mengikuti status akses yang sama.
+                  </p>
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {rombelList.map((r) => {
+                      const isOpen = getAccessMap(dashByKelas[r.db] || null)[activeNode.kodeAtp] ?? false;
+                      return (
+                        <div
+                          key={r.db}
+                          className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 flex items-center justify-between gap-3"
+                        >
+                          <div>
+                            <div className="text-sm font-extrabold text-white">{r.label}</div>
+                            <div className={`text-xs mt-0.5 ${isOpen ? 'text-emerald-300' : 'text-slate-500'}`}>
+                              {isOpen ? 'Terbuka untuk siswa' : 'Terkunci'}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={actionBusy}
+                            onClick={() => void handleToggleAccess(r.db, activeNode.kodeAtp, !isOpen)}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition disabled:opacity-50 ${
+                              isOpen
+                                ? 'bg-rose-950/70 border-rose-500/40 text-rose-200 hover:bg-rose-900/70'
+                                : 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/30'
+                            }`}
+                          >
+                            {isOpen ? <Lock size={13} /> : <LockOpen size={13} />}
+                            {isOpen ? 'Kunci' : 'Buka'}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => void handleToggleBoth(activeNode.kodeAtp, true)}
+                      className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition disabled:opacity-50"
+                    >
+                      Buka Kedua Rombel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => void handleToggleBoth(activeNode.kodeAtp, false)}
+                      className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition disabled:opacity-50"
+                    >
+                      Kunci Kedua Rombel
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Filter Rombel & Status Mengerjakan */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 gap-1">
+                      {rombelList.map((r) => (
+                        <button
+                          key={r.db}
+                          type="button"
+                          onClick={() => setNilaiKelasDb(r.db)}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                            nilaiKelasDb === r.db
+                              ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
+                              : 'text-slate-400 hover:text-white border border-transparent'
+                          }`}
+                        >
+                          {r.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {(
+                        [
+                          { id: 'all', label: 'Semua' },
+                          { id: 'done', label: 'Sudah' },
+                          { id: 'todo', label: 'Belum' },
+                        ] as const
+                      ).map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setNilaiFilter(f.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                            nilaiFilter === f.id
+                              ? 'bg-slate-800 border-slate-600 text-white'
+                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-slate-400">
+                    Progres: <span className="font-bold text-emerald-300">{doneCount}</span> /{' '}
+                    <span className="font-bold text-white">{studentRows.length}</span> siswa sudah mengerjakan ({activeNode.kodeAtp}).
+                  </div>
+
+                  {/* Tabel Daftar Nilai Per Siswa */}
+                  <div className="rounded-2xl border border-slate-800 overflow-hidden bg-slate-950/60">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-900/90 text-slate-400 font-mono uppercase text-[10px]">
+                          <tr>
+                            <th className="py-3 px-4 w-12">No</th>
+                            <th className="py-3 px-4">Nama Siswa</th>
+                            <th className="py-3 px-4">Status</th>
+                            <th className="py-3 px-4 text-center">Kuis</th>
+                            <th className="py-3 px-4 text-center">Lab</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/70">
+                          {filteredRows.length === 0 ? (
+                            <tr>
+                              <td colSpan={5} className="py-8 text-center text-slate-500">
+                                {fetching ? 'Memuat data siswa...' : 'Tidak ada data siswa pada filter ini.'}
+                              </td>
+                            </tr>
+                          ) : (
+                            filteredRows.map((row) => (
+                              <tr key={row.nisn} className="hover:bg-slate-900/50">
+                                <td className="py-2.5 px-4 font-mono text-slate-400">
+                                  {String(row.no_absen).padStart(2, '0')}
+                                </td>
+                                <td className="py-2.5 px-4 font-bold text-white">{row.nama}</td>
+                                <td className="py-2.5 px-4">
+                                  {row.done ? (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300">
+                                      <CheckCircle2 size={12} /> Sudah
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                                      <Clock size={12} /> Belum
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2.5 px-4 text-center font-mono text-cyan-200">
+                                  {row.quiz !== null ? row.quiz : '—'}
+                                </td>
+                                <td className="py-2.5 px-4 text-center font-mono text-emerald-200">
+                                  {row.lab !== null ? row.lab : '—'}
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </GuruLayout>
   );
 }
