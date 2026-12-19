@@ -7,6 +7,7 @@ import {
   LockOpen,
   RefreshCw,
   RotateCcw,
+  MessageSquareText,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -57,6 +58,7 @@ export default function GuruAccessPage() {
   const [dashByKelas, setDashByKelas] = useState<RombelMap>({});
   const [fetching, setFetching] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
+  const [previewRefleksi, setPreviewRefleksi] = useState<{ nama: string; kode: string; isi: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Modal Aksi Modul
@@ -587,7 +589,29 @@ export default function GuruAccessPage() {
                                   {row.lab !== null ? row.lab : '—'}
                                 </td>
                                 <td className="py-2.5 px-4 text-right">
-                                  {row.done ? (
+                                  <div className="inline-flex items-center gap-1.5 justify-end">
+                                    {(() => {
+                                      const refObj = (selectedDash?.reflections || []).find(
+                                        (rf: { nisn?: string; kode_modul: string; jawaban_esai: string }) =>
+                                          rf.nisn === row.nisn && rf.kode_modul.toUpperCase() === activeNode.kodeAtp.toUpperCase(),
+                                      );
+                                      return refObj ? (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setPreviewRefleksi({
+                                              nama: row.nama,
+                                              kode: activeNode.kodeAtp,
+                                              isi: refObj.jawaban_esai,
+                                            })
+                                          }
+                                          className="px-2.5 py-1 rounded-lg bg-purple-950/70 border border-purple-500/40 text-purple-200 hover:bg-purple-900/70 text-[11px] font-bold inline-flex items-center gap-1 transition"
+                                        >
+                                          <MessageSquareText size={11} /> Refleksi
+                                        </button>
+                                      ) : null;
+                                    })()}
+                                    {row.done ? (
                                     <button
                                       type="button"
                                       disabled={actionBusy}
@@ -599,6 +623,7 @@ export default function GuruAccessPage() {
                                   ) : (
                                     <span className="text-[11px] text-slate-600">—</span>
                                   )}
+                                  </div>
                                 </td>
                               </tr>
                             ))
