@@ -1,36 +1,50 @@
 ============================================================
-BLUEPRINT UX & KURIKULUM SISWA v4.0 — ASJ LAB STUDIO
-Terakhir diperbarui: 2026-12-19 21:26
-Referensi Visual: https://roadmap.sh/rust
+BLUEPRINT UX & KURIKULUM SISWA v4.1 — ASJ LAB STUDIO
+Terakhir diperbarui: 2026-12-19 21:43
+Total Kurikulum: 23 Modul (14 Kelas 11 + 9 Kelas 12)
 ============================================================
 
 1. ALUR 3 LANGKAH SISI SISWA
    [Home: 2 Card] -> [Modal Identitas: Rombel + Nama] -> [Peta Modul Vertikal]
+   - Tanpa angka romawi: "Kelas 11 TKJ" | "Kelas 12 TKJ".
+   - Mapping UI <-> DB:
+     "11 TKJ 1" <-> "XI TJKT 1" | "11 TKJ 2" <-> "XI TJKT 2"
+     "12 TKJ 1" <-> "XII TJKT 1" | "12 TKJ 2" <-> "XII TJKT 2"
 
-   A. Home (Minimalis)
-      - Tanpa romawi: "Kelas 11 TKJ" | "Kelas 12 TKJ".
-      - Tanpa teks "FASE F • PJBL • KKTP 75", tanpa teks kontrol guru.
-      - Tidak menampilkan bar identitas maupun daftar modul sebelum memilih kelas.
+2. SUSUNAN FINAL KELAS 11 TKJ (14 MODUL | ATP-01 s.d. ATP-10)
+   [Sem 1]
+   - Modul 01 (ATP-01): Pra-ASJ: Perangkat Server & IP Lokal
+   - Modul 02 (ATP-01): Arsitektur NOS (GUI vs CLI)
+   - Modul 03 (ATP-02): Fundamental Linux 1: FHS & Navigasi
+   - Modul 04 (ATP-02): Fundamental Linux 2: Pipe, grep & Log
+   - Modul 05 (ATP-03): Instalasi Debian 12 & Partisi LVM
+   - Modul 06 (ATP-03): IP Statis & Repositori APT
+   - Modul 07 (ATP-04): User, Grup & Hak Akses (chmod/chown)
+   - Modul 08 (ATP-04): Remote Server (SSH Hardening) & Backup
+   - Modul 09 (ATP-05): DHCP Server (Siklus DORA)
+   - Modul 10 (ATP-06): DNS Server (BIND9)
+   [Sem 2]
+   - Modul 11 (ATP-07): File Server (FTP/SFTP & Samba)
+   - Modul 12 (ATP-08): Web Server, Virtual Host & SSL/TLS
+   - Modul 13 (ATP-09): Database Server (MariaDB)
+   - Modul 14 (ATP-10): Mail Server & Webmail (Postfix/Dovecot/Roundcube)
 
-   B. Modal Identitas Praktikum
-      - Klik "Kelas 11 TKJ" -> pilihan rombel: "11 TKJ 1", "11 TKJ 2".
-      - Klik "Kelas 12 TKJ" -> pilihan rombel: "12 TKJ 1", "12 TKJ 2".
-      - Dropdown nama diambil dari API /api/students?kelas=<DB_KELAS>.
-      - Mapping UI <-> DB:
-        "11 TKJ 1" <-> "XI TJKT 1"
-        "11 TKJ 2" <-> "XI TJKT 2"
-        "12 TKJ 1" <-> "XII TJKT 1"
-        "12 TKJ 2" <-> "XII TJKT 2"
+3. SUSUNAN FINAL KELAS 12 TKJ (9 MODUL | ATP-11 s.d. ATP-14)
+   [Sem 1]
+   - Modul 01 (ATP-11): Refresh Perintah Linux & CLI
+   - Modul 02 (ATP-11): Control Panel & Shared Hosting
+   - Modul 03 (ATP-12): VPS & Hypervisor (Proxmox VE)
+   - Modul 04 (ATP-12): Pengantar Docker Container
+   - Modul 05 (ATP-13): VPN Server (WireGuard / OpenVPN)
+   - Modul 06 (ATP-13): Firewall (ufw) & Fail2Ban
+   [Sem 2]
+   - Modul 07 (ATP-14): Monitoring, Auto-Backup 3-2-1 & DRP
+   - Modul 08 (ATP-14): Audit Log & Troubleshooting Terpadu
+   - Modul 09 (ATP-14): Proyek Mandiri (Mini Cloud UMKM/Sekolah)
 
-   C. Peta Belajar (roadmap.sh/rust)
-      - Node vertikal (spine) terurut: 1 node = 1 topik fokus ("Modul").
-      - Status tegas: Terbuka | Selesai (Hijau) | Terkunci (Gembok).
-      - Percontohan pemecahan awal:
-        * Induk ATP-01 -> Modul 01: Pra-ASJ | Modul 02: Arsitektur NOS
-        * Induk ATP-02 -> Modul 03: Fundamental Linux 1 | Modul 04: Fundamental Linux 2
-
-2. PRINSIP EFEK DOMINO (WAJIB DICEK SEBELUM KODE)
-   - Komponen mana yang membaca state siswa (localStorage / store)?
-   - Bagaimana routing /modul/:slug memetakan modul mikro ke API backend?
-   - Pastikan /guru dan /guru/penilaian tetap membaca nilai ATP/TP tanpa error.
-   - Pastikan 128 siswa dan tabel quiz_logs / lab_logs di Neon tetap utuh.
+4. KONTRAK SINKRONISASI DASHBOARD GURU
+   - Sumber tunggal: roadmap.ts + catalog.ts diselaraskan 100% ke DB modules.
+   - /guru menampilkan daftar 23 modul yang identik dengan peta siswa.
+   - /guru/penilaian mengagregasi nilai modul mikro ke TP induk tanpa tabrakan
+     kode lintas jenjang (XI-TP1..TP6 vs XII-TP1..TP4).
+   - Standar tiap modul: 7 poin materi + 1 visual SVG animatif + Lab + Kuis/Esai.

@@ -328,3 +328,34 @@ Prinsip Eksekusi:
            -> Peta Modul ala roadmap.sh (percontohan pemecahan ATP-01 & ATP-02).
 
 [SELESAI] Tahap 1 UX v4.0 (2026-12-19 21:28) — Home 2 Card, Modal Identitas & Peta Modul Vertikal (roadmap.sh).
+
+------------------------------------------------------------
+[FINALISASI STRUKTUR 23 MODUL & SINKRONISASI GURU v4.1] (2026-12-19 21:43)
+------------------------------------------------------------
+Keputusan Disepakati:
+1. Kelas 11 TKJ = 14 Modul (ATP-01 s.d. ATP-10) -> DIKUNCI.
+   - Sem 1: Pra-ASJ, Arsitektur NOS, Linux 1, Linux 2, Debian & LVM,
+            IP Statis & Repo, User/Hak Akses, SSH & Backup, DHCP, DNS.
+   - Sem 2: File Server, Web & SSL, MariaDB, Mail Server & Webmail.
+
+2. Kelas 12 TKJ = 9 Modul (ATP-11 s.d. ATP-14) -> DIPERBARUI:
+   - Modul 01 (ATP-11): Refresh Perintah Linux & CLI [BARU]
+   - Modul 02 (ATP-11): Control Panel & Shared Hosting
+   - Modul 03 (ATP-12): VPS & Hypervisor (Proxmox VE)
+   - Modul 04 (ATP-12): Pengantar Docker Container
+   - Modul 05 (ATP-13): VPN Server (WireGuard / OpenVPN)
+   - Modul 06 (ATP-13): Firewall (ufw) & Fail2Ban
+   - Modul 07 (ATP-14): Monitoring, Auto-Backup 3-2-1 & DRP
+   - Modul 08 (ATP-14): Audit Log & Troubleshooting Terpadu
+   - Modul 09 (ATP-14): Proyek Mandiri [DIPISAH dari Audit Log, eks-UKK]
+
+3. Rekomendasi Proyek Mandiri (Berbasis RFP Industri):
+   - Utama : Mini Cloud Infrastructure UMKM/Sekolah (Docker + HTTPS +
+             WireGuard + UFW/Fail2Ban + Monitoring + Auto-Backup 3-2-1).
+   - Opsi A: Hardening & Audit Server Web (Before vs After).
+   - Opsi B: Deploy Web + DB berbasis Docker Compose.
+
+4. Sinkronisasi Dashboard Guru (Anti Split-Brain):
+   - Seluruh 23 modul wajib sinkron antara Peta Siswa, /guru, dan /guru/penilaian.
+   - Pisahkan kode TP lintas jenjang (XI-TP1..TP6 vs XII-TP1..TP4) agar tidak bentrok.
+   - Rumus nilai akhir tetap: 25% Kuis + 35% Lab + 20% STS + 20% SAS (KKTP 75).
