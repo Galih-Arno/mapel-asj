@@ -174,3 +174,18 @@ pub async fn export_csv(req: Request, env: Env) -> Result<Response> {
     headers.set("Content-Disposition", "attachment; filename=\"rekap-nilai-asj.csv\"")?;
     Ok(Response::ok(lines.join("\n"))?.with_headers(headers))
 }
+
+
+/// Mencegah CSV Formula Injection dengan memberi awalan kutip tunggal
+/// pada sel teks yang diawali karakter '=', '+', '-', atau '@'.
+#[allow(dead_code)]
+fn csv_safe(val: &str) -> String {
+    let trimmed = val.trim_start();
+    let needs_prefix = matches!(trimmed.chars().next(), Some('=' | '+' | '-' | '@'));
+    let escaped = val.replace('"', "\"\"");
+    if needs_prefix {
+        format!("'{}", escaped)
+    } else {
+        escaped
+    }
+}
