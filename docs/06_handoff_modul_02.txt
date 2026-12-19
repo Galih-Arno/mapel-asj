@@ -1,0 +1,27 @@
+============================================================
+HANDOFF PERCAKAPAN BARU — LANJUT MODUL 02 KELAS XI
+Dibuat: 2026-12-19 23:45 | Commit Terakhir: 0b8e6e0
+============================================================
+
+RINGKASAN STATUS TERAKHIR:
+- Repo       : ~/arsip-project/asj-lab-studio (branch: main)
+- Stack      : React + Vite + TS + Tailwind (frontend/), Rust WASM (worker-rust/), Neon PostgreSQL
+- Dashboard  : Guru v4.2 selesai (Top Navbar 4 menu, Modal Buka Kunci & Nilai 2 Rombel, Reset, Baca Refleksi)
+- Modul 01   : Selesai 100% (M1 frontend vertikal + animasi + kemandirian siswa; M2 Neon reflections + Guru)
+- Database   : Tabel aktif -> students (128), quiz_logs, lab_logs, teacher_grades, modules,
+               class_module_access, reflections (baru di migrations/004_reflections.sql)
+
+ATURAN BAKU MODUL (WAJIB DIIKUTI DI MODUL 02 DST.):
+1. Judul halaman modul sinkron 100% dengan roadmap.ts & catalog.ts.
+2. Layout 8 kartu vertikal penuh ke bawah (one card, one focus).
+3. Card 1 (Pemantik Masalah) wajib ada animasi analogi riil (SVG + React state ringan).
+4. Card 3 (Konsep Inti) wajib membahas setiap aspek TP dengan 4 elemen:
+   Dijelaskan, Digambarkan (SVG), Dianalogikan, Dianimasikan.
+5. TANPA dropdown identitas ulang di dalam modul (badge read-only saja).
+6. TANPA tombol Salin/Copy dan TANPA quick-tap chips di TerminalSim.
+7. Instruksi tugas praktikum ditulis jelas bernomor di atas TerminalSim (bukan bocoran perintah).
+8. Card 7 (Exit Ticket/Refleksi) wajib textarea sebelum Card 8 (Kuis 1x kesempatan).
+9. Semua perubahan diakhiri: tsc --noEmit && npm run build (dan cargo test jika sentuh worker-rust).
+
+TARGET BERIKUTNYA:
+- Modul 02 Kelas XI: Arsitektur NOS (GUI vs CLI) — Tahap M1 (Frontend & animasi) -> Tahap M2 (sinkronisasi bila perlu).

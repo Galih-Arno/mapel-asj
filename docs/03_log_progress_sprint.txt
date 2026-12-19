@@ -429,3 +429,33 @@ Tahapan Eksekusi:
 [SELESAI] Tahap M2 (2026-12-19 23:38) — Tabel reflections di Neon, endpoint POST /api/reflection-submit, sinkronisasi progress & dashboard guru.
 
 [SELESAI] Modul 01 Kelas XI Tuntas 100% (2026-12-19 23:40) — Tombol & modal baca Exit Ticket aktif di Dashboard Guru.
+
+------------------------------------------------------------
+[HANDOFF & CHECKPOINT] Modul 01 Kelas XI Tuntas (2026-12-19 23:45)
+------------------------------------------------------------
+Commit terbaru: 0b8e6e0 (main)
+Status Sistem Saat Ini:
+- [OK] Sisi Siswa: Home 3 langkah minimal -> Peta 23 Modul Vertikal (14 XI + 9 XII).
+- [OK] Dashboard Guru v4.2 (Top Navbar 4 menu: Modul, Penilaian, Peta Belajar Siswa, Keluar):
+       * Menu Modul (/guru): switcher 2 jenjang (XI 14 modul / XII 9 modul), modal Buka Kunci/Kunci
+         & Buka Nilai (2 rombel: TKJ 1 & TKJ 2), tombol Reset nilai uji coba/remedial, serta
+         tombol & modal baca Exit Ticket/Refleksi siswa (menggunakan selectedDash?.reflections).
+       * Menu Penilaian (/guru/penilaian): filter 4 rombel, tab TP unik jenjang, perbaikan bug NaN
+         skor_lab, normalisasi bobot (25% Kuis + 35% Lab + 20% STS + 20% SAS), anti-stale STS/SAS,
+         & Ekspor CSV via api.exportCsv(kelas, token).
+- [OK] Modul 01 Kelas XI ("Pra-ASJ: Perangkat Server & IP Lokal", kode induk ATP-01):
+       * M1: Judul sinkron roadmap.ts, layout 8 kartu vertikal penuh ke bawah, komponen animasi
+         ringan Module01Animations.tsx (PemantikServerAnim + KonsepIntiModul01 6 aspek TP:
+         CPU, RAM, Storage, NIC, GUI vs CLI, IP Lokal Unik), identitas read-only tanpa dropdown ulang,
+         tanpa tombol Salin/Copy & quick-tap chips, instruksi tugas bernomor di atas TerminalSim,
+         dan Card 7 Exit Ticket wajib sebelum membuka Kuis (Card 8).
+       * M2: Tabel Neon `reflections` aktif (migrations/004_reflections.sql), endpoint
+         POST /api/reflection-submit di worker-rust, sinkronisasi GET /api/student/progress &
+         GET /api/guru/dashboard, serta tampilan jawaban esai di modal Dashboard Guru.
+- [CATATAN] Pastikan GitHub Actions variable `DEPLOY_RUST_WORKER=true` aktif jika ingin worker-rust
+  ikut ter-deploy otomatis ke Cloudflare Workers.
+
+[NEXT FASE — PERCAKAPAN BARU]
+- Mulai pengerjaan Modul 02 Kelas XI (Arsitektur NOS: GUI vs CLI) mengikuti standar v4.3 di
+  docs/05_rancangan_modul_deep_learning.txt.
+- Urutan pengerjaan tetap: tuntaskan seluruh Kelas XI (Modul 01–14) dulu, baru Kelas XII (Modul 01–09).
