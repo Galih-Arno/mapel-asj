@@ -390,3 +390,5 @@ Tahapan Eksekusi:
 - Tahap G1: Refactor GuruLayout.tsx (Sidebar -> Top Navbar 4 menu).
 - Tahap G2: Rombak GuruAccessPage.tsx (2 jenjang, kartu modul, modal Kunci & Nilai 2 rombel).
 - Tahap G3: Rapikan GuruGradesPage.tsx (hapus header ganda, filter 4 rombel & TP).
+
+[SELESAI] Tahap G1 (2026-12-19 22:13) — Refactor GuruLayout.tsx (Sidebar -> Top Navbar 4 menu: Modul, Penilaian, Peta Belajar Siswa, Keluar)
