@@ -291,3 +291,38 @@ Urutan Eksekusi Selanjutnya (Terstruktur per ATP):
 - Tahap B: Lengkapi animasi SVG ATP-01 (Desktop vs Server CLI + aliran IP/Gateway).
 - Tahap C: Eksekusi bertahap 1 per 1 untuk ATP-02 s.d. ATP-14 (7 poin materi +
            widget SVG animatif + misi lab TerminalSim + bank soal server-side).
+
+------------------------------------------------------------
+[EVALUASI & RANCANGAN ULANG UX SISWA v4.0] (2026-12-19 21:26)
+------------------------------------------------------------
+Arah Baru (Disepakati):
+1. Layar Home Minimalis (2 Card Modal Utama):
+   - Hapus teks birokrasi: "FASE F • PJBL • KKTP 75", kalimat deskripsi
+     panjang kontrol guru, dan 4 pill rombel (XI TJKT 1 - XII TJKT 2).
+   - Cukup tampilkan 2 card modal utama: "Kelas 11 TKJ" & "Kelas 12 TKJ"
+     (tanpa angka romawi).
+   - Peta modul dan bar identitas BELUM tampil di layar awal.
+
+2. Modal Identitas Praktikum (Muncul Saat Card Kelas Diklik):
+   - Langkah 1: Pilih rombel (2 pilihan sesuai jenjang: 11 TKJ 1 / 11 TKJ 2
+     atau 12 TKJ 1 / 12 TKJ 2).
+   - Langkah 2: Pilih nama sesuai nomor absen (data master Neon).
+   - Mapping aman di balik layar: label UI "11 TKJ 1" <-> DB "XI TJKT 1"
+     (128 data siswa & riwayat nilai Neon tidak dibongkar).
+
+3. Peta Belajar Ala roadmap.sh/rust (Modul Mikro):
+   - Baru tampil setelah identitas siswa terpilih.
+   - Istilah "ATP" dipensiunkan dari layar siswa, diganti "Modul".
+   - Materi dipecah menjadi modul mikro (1 node = 1 topik fokus), contoh:
+     * ATP-01 -> Modul 01 (Pra-ASJ) & Modul 02 (Arsitektur NOS)
+     * ATP-02 -> Modul 03 (Fundamental Linux 1) & Modul 04 (Fundamental Linux 2)
+   - Nilai modul mikro tetap diagregasi ke ATP/TP induk di Dashboard Guru.
+
+4. Sinkronisasi Kuis Esai/Refleksi & Visual Animatif:
+   - Setiap modul memiliki 1 visual SVG animatif & aplikatif.
+   - Jawaban esai/refleksi siswa tersimpan di DB & terbaca di modal detail guru.
+
+Prinsip Eksekusi:
+- Wajib cek efek domino & baca kode aktual (read-only) sebelum modifikasi.
+- Tahap 1: Rombak alur Home (2 card) -> Modal Identitas (2 rombel + nama)
+           -> Peta Modul ala roadmap.sh (percontohan pemecahan ATP-01 & ATP-02).

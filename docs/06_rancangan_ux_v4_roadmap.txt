@@ -1,0 +1,36 @@
+============================================================
+BLUEPRINT UX & KURIKULUM SISWA v4.0 — ASJ LAB STUDIO
+Terakhir diperbarui: 2026-12-19 21:26
+Referensi Visual: https://roadmap.sh/rust
+============================================================
+
+1. ALUR 3 LANGKAH SISI SISWA
+   [Home: 2 Card] -> [Modal Identitas: Rombel + Nama] -> [Peta Modul Vertikal]
+
+   A. Home (Minimalis)
+      - Tanpa romawi: "Kelas 11 TKJ" | "Kelas 12 TKJ".
+      - Tanpa teks "FASE F • PJBL • KKTP 75", tanpa teks kontrol guru.
+      - Tidak menampilkan bar identitas maupun daftar modul sebelum memilih kelas.
+
+   B. Modal Identitas Praktikum
+      - Klik "Kelas 11 TKJ" -> pilihan rombel: "11 TKJ 1", "11 TKJ 2".
+      - Klik "Kelas 12 TKJ" -> pilihan rombel: "12 TKJ 1", "12 TKJ 2".
+      - Dropdown nama diambil dari API /api/students?kelas=<DB_KELAS>.
+      - Mapping UI <-> DB:
+        "11 TKJ 1" <-> "XI TJKT 1"
+        "11 TKJ 2" <-> "XI TJKT 2"
+        "12 TKJ 1" <-> "XII TJKT 1"
+        "12 TKJ 2" <-> "XII TJKT 2"
+
+   C. Peta Belajar (roadmap.sh/rust)
+      - Node vertikal (spine) terurut: 1 node = 1 topik fokus ("Modul").
+      - Status tegas: Terbuka | Selesai (Hijau) | Terkunci (Gembok).
+      - Percontohan pemecahan awal:
+        * Induk ATP-01 -> Modul 01: Pra-ASJ | Modul 02: Arsitektur NOS
+        * Induk ATP-02 -> Modul 03: Fundamental Linux 1 | Modul 04: Fundamental Linux 2
+
+2. PRINSIP EFEK DOMINO (WAJIB DICEK SEBELUM KODE)
+   - Komponen mana yang membaca state siswa (localStorage / store)?
+   - Bagaimana routing /modul/:slug memetakan modul mikro ke API backend?
+   - Pastikan /guru dan /guru/penilaian tetap membaca nilai ATP/TP tanpa error.
+   - Pastikan 128 siswa dan tabel quiz_logs / lab_logs di Neon tetap utuh.
