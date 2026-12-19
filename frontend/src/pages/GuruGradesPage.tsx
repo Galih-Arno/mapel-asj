@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Download, Layers, RefreshCw, RotateCcw, X } fr
 import { api, KELAS_LIST, Student } from '../lib/api';
 import { MODULE_CATALOG } from '../data/modules/catalog';
 import { useGuruStore } from '../store/useGuruStore';
+import GuruLayout from '../components/layout/GuruLayout';
 
 const toFiniteScore = (obj: unknown, ...keys: string[]): number | null => {
   if (!obj || typeof obj !== 'object') return null;
@@ -114,7 +115,11 @@ export default function GuruGradesPage() {
     .filter((r) => (!onlyCompleted ? true : r.completedCount > 0));
 
   return (
-    <div className="space-y-6">
+    <GuruLayout
+      title={`Rekap Nilai TP (${kelas})`}
+      subtitle="Pilih TP untuk melihat ATP, Lingkup Materi, dan progres nilai siswa."
+    >
+      <div className="space-y-5">
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-950 border border-emerald-400 text-emerald-200 text-xs font-bold">
           {toast}
@@ -185,7 +190,7 @@ export default function GuruGradesPage() {
           }`}
         >
           <CheckCircle2 size={13} />
-          {onlyCompleted ? 'Hanya Tuntas Roadmap TP' : 'Tampilkan Semua Siswa'}
+          {onlyCompleted ? 'Filter: Ada Progres' : 'Filter: Semua Siswa'}
         </button>
       </div>
 
@@ -291,7 +296,7 @@ export default function GuruGradesPage() {
                             await refresh();
                             notify(`Nilai ${tp} ${s.nama} tersimpan`);
                           }}
-                          className="w-14 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-center font-mono text-white"
+                          className="w-14 px-2 py-1 rounded-lg bg-slate-950 border border-slate-500/80 focus:border-cyan-400 focus:outline-none text-center font-mono text-white"
                         />
                       </td>
                     );
@@ -358,5 +363,7 @@ export default function GuruGradesPage() {
         </div>
       )}
     </div>
+      </div>
+    </GuruLayout>
   );
 }

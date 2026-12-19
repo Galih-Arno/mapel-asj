@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Lock, Unlock, ShieldCheck, ArrowRight } from 'lucide-react';
 import { api, KELAS_LIST } from '../lib/api';
 import { useGuruStore } from '../store/useGuruStore';
+import GuruLayout from '../components/layout/GuruLayout';
 
 export default function GuruAccessPage() {
   const { token, kelas, data, loading, error, login, logout, setKelas, refresh } = useGuruStore();
@@ -56,7 +57,11 @@ export default function GuruAccessPage() {
     ?.modules || [];
 
   return (
-    <div className="space-y-6">
+    <GuruLayout
+      title={`Kontrol Akses Modul (${kelas})`}
+      subtitle="Buka atau kunci akses 14 ATP per kelas secara real-time."
+    >
+      <div className="space-y-5">
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-950 border border-emerald-400 text-emerald-200 text-xs font-bold">
           {toast}
@@ -130,5 +135,7 @@ export default function GuruAccessPage() {
         ))}
       </div>
     </div>
+      </div>
+    </GuruLayout>
   );
 }
