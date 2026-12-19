@@ -1,39 +1,126 @@
 ============================================================
 DOKUMENTASI ARSITEKTUR SISTEM — ASJ LAB STUDIO
-Terakhir diperbarui: 18 Desember 2026
+Terakhir diperbarui: 19 Desember 2026 (Audit v3.0 @ 9b83431)
 ============================================================
 
-1. TECH STACK UTAMA
-- Frontend       : Astro + React + TypeScript + Tailwind CSS + Framer Motion
-- Hosting FE     : GitHub Pages (https://galih-arno.github.io/mapel-asj/)
-- Backend API    : Cloudflare Workers (https://asj-lab-api.mapel-asj.workers.dev)
-- Database       : Neon PostgreSQL (database: asj_lab_studio)
-- CI/CD & Migrasi: GitHub Actions (Node.js 22, multi-file SQL berurutan)
+1. STRUKTUR REPOSITORI & STATUS DEPLOYMENT
+Direktori root (main @ 9b83431):
+- AGENTS.md, README.md
+- contracts/      : Kontrak API (api-spec.md)
+- docs/           : Dokumentasi sistem, silabus, log sprint, operasional & audit
+- frontend/       : SPA React + Vite + TypeScript + Tailwind CSS (15 file TS/TSX)
+- migrations/     : Skrip SQL migrasi (001, 002, 003)
+- worker-rust/    : Backend Rust WASM / workers-rs (13 file .rs, v3.0.0)
+- .github/workflows/deploy-v3.yml (satu-satunya workflow CI/CD aktif)
 
-2. RUMUS BOBOT NILAI AKHIR (STANDAR KKTP 75)
-- NA = (25% x Kuis) + (35% x Lab Simulasi/Praktik) + (20% x STS) + (20% x SAS)
+Status Produksi Aktual (per Audit 19 Desember 2026):
+- Hosting FE      : GitHub Pages (https://galih-arno.github.io/mapel-asj/)
+                    Menjalankan SPA v3.0 (vite base: '/mapel-asj/', BrowserRouter)
+- Backend Live    : https://asj-lab-api.mapel-asj.workers.dev
+                    CATATAN: Folder worker/ JS lama sudah tidak ada di repo, namun
+                    respons live (/api/students tanpa field 'kelas' & /api/modules
+                    dengan 'unlocked_at') mengindikasikan API produksi masih dilayani
+                    Worker JS lama. Gerbang DEPLOY_RUST_WORKER=true BELUM diaktifkan
+                    dan WAJIB ditahan sampai seluruh blocker P0 diselesaikan.
+- Database        : Neon PostgreSQL (database: asj_lab_studio)
+- CI/CD           : deploy-v3.yml (validasi frontend + Rust WASM + deploy Pages;
+                    migrasi DB belum terhubung -> migrations=False).
 
-3. SKEMA DATABASE NEON (6 TABEL)
+2. STACK TEKNOLOGI v3.0
+- Frontend        : React + Vite + TypeScript + Tailwind CSS + Zustand
+                    (tanpa Astro islands / CustomEvent di v3.0)
+  * Routing       : BrowserRouter (basename: '/mapel-asj/')
+                    - /                : HomePage (Peta Belajar 14 ATP)
+                    - /modul/:slug     : ModulePage (IpMapper, TerminalSim, QuizPanel)
+                    - /guru            : GuruAccessPage (Login & Kontrol Akses Modul)
+                    - /guru/penilaian  : GuruGradesPage (Penilaian Utama berbasis TP/LM)
+  * State Store   : useStudentStore (localStorage), useGuruStore (sessionStorage)
+- Backend Target  : Cloudflare Workers Rust / workers-rs (worker-rust/)
+                    Paket: asj-lab-api-rust v3.0.0, edition 2021, worker = "0.6"
+                    wrangler.toml: compatibility_date = "2024-09-23" (perlu review)
+
+3. PEMISAHAN PERAN (STRICT ROLE SEPARATION)
+A. Siswa (Validated Sessionless — Tanpa Password)
+   - Memilih jalur kelas/jenjang (XI TJKT 1/2, XII TJKT 1/2; 128 siswa Neon).
+   - Memilih identitas sekali via StudentBar (tersimpan di localStorage via Zustand).
+     (Pada arsitektur v2.x sebelumnya memakai StudentIdentityBar + CustomEvent
+     'asj-student-changed' + localStorage 'asj_active_student', plus deep-linking
+     ?tingkat=XI/?tingkat=XII/?kelas=... dan pengaman lintas jenjang.)
+   - Hanya mengakses modul dengan status 'is_unlocked = TRUE' (CATATAN AUDIT:
+     guard di level ModulePage belum ada; baru dicek di HomePage).
+   - Kuis 1x kesempatan (TANPA tombol Ulangi Kuis & TANPA tombol Unduh CSV siswa).
+   - TerminalSim mendukung Mode Latihan (Sandbox) setelah nilai resmi terkunci.
+
+B. Guru (Login Terproteksi via Secret GURU_KEY)
+   - Halaman terpisah:
+     * /guru           : Login & Kontrol Akses (toggle Buka/Kunci 14 ATP per kelas)
+     * /guru/penilaian : Penilaian Utama berbasis TP/LM (Kuis 25%, Lab 35%, STS 20%,
+                         SAS 20%, Akhir, Predikat KKTP 75, modal rincian per-ATP,
+                         Reset Kuis remedial, input STS/SAS, Ekspor CSV).
+   - Password disimpan sebagai Cloudflare Worker Secret ('GURU_KEY').
+
+4. RUMUS BOBOT NILAI AKHIR (STANDAR KKTP 75)
+- Rumus Baku (25/35/20/20):
+  NA = round((0.25 * Kuis) + (0.35 * Lab) + (0.20 * STS) + (0.20 * SAS))
+- Predikat KKTP (domain/grading.rs):
+  >= 90 (A), >= 80 (B), >= 75 (C), < 75 (D)
+- TEMUAN EVALUASI KRITIS (P0):
+  * Saat STS/SAS kosong di pertengahan semester, implementasi saat ini mengisi
+    komponen kosong dengan 0 -> Kuis 70 & Lab 100 menghasilkan 53 (D), bukan
+    normalisasi bobot aktif 88 (B).
+  * STS/SAS bersifat level semester namun saat ini dicampur ke hitungan per-TP.
+  * Perlu pemisahan jelas antara Ketercapaian TP dan Nilai Rapor Semester.
+
+5. SKEMA DATABASE NEON (6 TABEL) & GAP MIGRASI
 - students            : 128 data master siswa (nisn PK, nis, nama, kelas, no_absen)
-- modules             : 14 master modul ATP/TP/Lingkup Materi (sinkron PjBL)
+                        [GAP: tidak ada CREATE TABLE students di migrations/]
+- modules             : 14 master modul ATP/TP/Lingkup Materi
+                        [P0: 14/14 mismatch judul/TP antara Live DB vs catalog.ts]
 - class_module_access : Status is_unlocked per (kelas, kode_modul) — 56 baris
-- quiz_logs           : Log skor kuis, durasi_detik, pindah_tab, is_remedial
-- lab_logs            : Log misi & skor simulasi TerminalSim (UNIQUE nisn, kode_modul)
-- teacher_grades      : Nilai manual guru (TP, STS, SAS, catatan)
+                        (FK ke modules.kode_modul, default hanya ATP-01 terbuka)
+- quiz_logs           : Log skor kuis (kolom: skor, durasi_detik, pindah_tab,
+                        is_remedial; UNIQUE nisn, kode_modul)
+                        [GAP: hanya ALTER TABLE di 001, tanpa CREATE baseline]
+- lab_logs            : Log skor simulasi TerminalSim (kolom: skor_lab,
+                        UNIQUE nisn, kode_modul)
+                        [P0: worker-rust query 'skor' bukan 'skor_lab'!]
+                        [GAP: belum ada FK ke modules.kode_modul]
+- teacher_grades      : Nilai manual guru (nisn FK, kode_tp, nilai 0..100, catatan;
+                        UNIQUE nisn, kode_tp)
+                        [P0: kode_tp 'TP-1..TP-4' tabrakan antara XI & XII di DB]
 
-4. ENDPOINT API CLOUDFLARE WORKER (worker/index.js)
-Publik (Siswa):
-- GET    /api/students?kelas=...
-- GET    /api/modules?kelas=...
-- GET    /api/student/progress?nisn=...
-- GET    /api/quiz/:kode_modul
-- POST   /api/submit
-- POST   /api/lab-submit
+6. ENDPOINT API & DRIFT KONTRAK
+A. Publik (Siswa):
+   - GET  /api/health                  [Ada di router.rs; belum di api.ts/api-spec.md]
+   - GET  /api/students?kelas=...      [Live tanpa field 'kelas'; api.ts mewajibkan]
+   - GET  /api/modules?kelas=...       [Live ada 'unlocked_at'; api.ts belum ada]
+   - GET  /api/student/progress?nisn=...
+   - GET  /api/quiz/:kode_modul        [Terverifikasi answer_leak=[]]
+   - POST /api/submit
+   - POST /api/lab-submit
 
-Terproteksi (Header Authorization: Bearer <GURU_KEY>):
-- POST   /api/guru/login
-- POST   /api/guru/module-access
-- GET    /api/guru/dashboard?kelas=...
-- POST   /api/guru/manual-grade
-- DELETE /api/guru/reset-attempt
-- GET    /api/export-csv?kelas=...
+B. Terproteksi Guru (Header Authorization: Bearer <token>):
+   - POST   /api/guru/login
+   - POST   /api/guru/module-access
+   - GET    /api/guru/dashboard?kelas=... [api.ts belum mendeklarasikan field 'modules']
+   - POST   /api/guru/manual-grade
+   - DELETE /api/guru/reset-attempt       [Belum ada alur Reset Lab di UI]
+   - GET    /api/export-csv?kelas=...     [Saat ini masih terima ?key= di URL — P1]
+
+7. POSTUR KEAMANAN & INTEGRITAS (RINGKASAN AUDIT 19 DES 2026)
+Sudah Baik:
+- Server-side grading & anti-inspect terverifikasi (GET /api/quiz/ATP-01 -> answer_leak=[]).
+- Rust worker: 0 hit SQL format!/concat, 0 hit .unwrap()/.expect().
+- Frontend: 0 hit dangerouslySetInnerHTML/innerHTML.
+
+Celah Terbuka (Wajib Ditutup — detail di docs/05_audit_dan_evaluasi_v3.txt):
+- [P0] Bug kolom 'skor' vs 'skor_lab' di worker-rust/src/db/grades.rs & bug NaN di UI.
+- [P0] Sub-rute GitHub Pages (/guru, /guru/penilaian, /modul/*) HTTP 404 tanpa 404.html.
+- [P0] Split-brain 14/14 modul DB vs catalog.ts & tabrakan kode TP XI/XII.
+- [P0] Rumus NA mengisi STS/SAS kosong sebagai 0.
+- [P1] Token guru via URL ?key= pada exportCsvUrl (api.ts:137 & guru.rs:23).
+- [P1] CORS wildcard '*' (lib.rs:21 & API live).
+- [P1] /api/students membuka NISN asli 34 siswa/kelas ke publik (risiko impersonasi).
+- [P1] Validasi skor lab sisi client pada /api/lab-submit.
+- [P1] Kebocoran nama env 'GURU_KEY' di halaman login publik (GuruAccessPage.tsx:33).
+- [P1] Potensi CSV Formula Injection pada export_csv (sanitasi awal =, +, -, @).

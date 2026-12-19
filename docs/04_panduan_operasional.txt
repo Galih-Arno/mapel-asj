@@ -1,33 +1,83 @@
 ============================================================
-PANDUAN OPERASIONAL & PERINTAH CEPAT
+PANDUAN OPERASIONAL & PERINTAH CEPAT — ASJ LAB STUDIO (v3.0)
+Terakhir diperbarui: 19 Desember 2026
 ============================================================
 
-1. DEPLOY ULANG CLOUDFLARE WORKER (Setelah edit worker/index.js)
-   cd ~/arsip-project/asj-lab-studio/worker
+PERINGATAN PRA-DEPLOY:
+- JANGAN aktifkan variabel GitHub Actions 'DEPLOY_RUST_WORKER=true' sebelum
+  seluruh blocker P0 pada docs/05_audit_dan_evaluasi_v3.txt diselesaikan
+  (khususnya bug kolom SQL 'skor' vs 'skor_lab' di worker-rust/src/db/grades.rs).
+- Folder worker/ JS lama sudah tidak ada di root repo (diganti worker-rust/).
+
+1. VERIFIKASI & BUILD FRONTEND (React + Vite)
+   cd ~/arsip-project/asj-lab-studio/frontend
+   npx tsc --noEmit && npm run build
+   # Dev server lokal:
+   npm run dev
+
+2. VERIFIKASI BACKEND RUST WASM (worker-rust/)
+   cd ~/arsip-project/asj-lab-studio/worker-rust
+   cargo test
+   cargo check --target wasm32-unknown-unknown
+
+3. DEPLOY & KELOLA SECRET CLOUDFLARE WORKER (worker-rust/)
+   cd ~/arsip-project/asj-lab-studio/worker-rust
+   npx wrangler secret list
+   npx wrangler secret put GURU_KEY
+   # (Ketik password baru lalu Enter; karakter tidak terlihat saat diketik)
+   # Deploy manual (HANYA setelah P0 selesai):
    npx wrangler deploy
 
-2. GANTI PASSWORD LOGIN GURU (GURU_KEY)
-   cd ~/arsip-project/asj-lab-studio/worker
-   npx wrangler secret put GURU_KEY
-   (Ketik password baru lalu Enter; karakter tidak terlihat saat diketik)
-
-3. CEK DAFTAR SECRET WORKER
-   cd ~/arsip-project/asj-lab-studio/worker
-   npx wrangler secret list
-
-4. TES CEPAT ENDPOINT API
+4. TES CEPAT ENDPOINT API & SUB-RUTE GITHUB PAGES
+   # Endpoint API publik
+   curl -i "https://asj-lab-api.mapel-asj.workers.dev/api/health"
+   curl "https://asj-lab-api.mapel-asj.workers.dev/api/students?kelas=XI%20TJKT%201"
    curl "https://asj-lab-api.mapel-asj.workers.dev/api/modules?kelas=XI%20TJKT%201"
    curl "https://asj-lab-api.mapel-asj.workers.dev/api/quiz/ATP-01"
+   curl "https://asj-lab-api.mapel-asj.workers.dev/api/student/progress?nisn=ISI_NISN"
 
-5. PUSH PERUBAHAN KE GITHUB (Otomatis migrasi Neon + deploy GitHub Pages)
+   # Uji hard-refresh sub-rute GitHub Pages (target HTTP 200 setelah 404.html dipasang)
+   for r in "" "guru" "guru/penilaian" "modul/atp-01" "modul/atp-02"; do
+     echo -n "/$r -> "
+     curl -s -o /dev/null -w "%{http_code}\n" "https://galih-arno.github.io/mapel-asj/$r"
+   done
+
+5. CEK PENYEBAB 'LAB (35%): NaN (1)' PADA API LIVE (TANPA MENCETAK NISN)
+   - Cara 1: Buka DevTools (F12) -> Network -> muat /guru/penilaian -> klik
+     request 'dashboard?kelas=...' -> periksa nama key nilai di labLogs[0]
+     (apakah 'skor' atau 'skor_lab').
+   - Cara 2: Jalankan ulang Bagian D skrip audit Python secara interaktif dan
+     masukkan password guru saat prompt getpass muncul.
+
+6. CHECKLIST PENAMBAHAN MODUL BARU v3.0 (ATP-XX)
+   a. Sinkronkan judul, tp_kode (unik XI/XII), dan lingkup_materi pada
+      migrations/ & tabel 'modules' Neon DB + frontend/src/data/modules/catalog.ts.
+   b. Tambah 5 soal server-side grading di worker-rust/ untuk kode_modul 'ATP-XX'.
+   c. Tambah misi lab di frontend/src/components/terminal/TerminalSim.tsx
+      (gunakan activeStudent.no_absen untuk IP/domain unik).
+   d. Pastikan konten modul di frontend/src/pages/ModulePage.tsx (dengan access
+      guard is_unlocked & ready) lalu ubah ready: true di catalog.ts.
+   e. Pastikan contracts/api-spec.md & docs/03_log_progress_sprint.txt diperbarui.
+
+7. ALUR GIT & CI/CD (deploy-v3.yml)
    cd ~/arsip-project/asj-lab-studio
    git status
-   git add .
+   git add <file-yang-diubah>
    git commit -m "pesan perubahan"
    git push
+   (Push ke main memicu validasi frontend, Rust WASM, dan deploy GitHub Pages.
+    Catatan: migrasi DB di deploy-v3.yml belum otomatis -> migrations=False.)
 
-6. TAUTAN PENTING
-   - Portal Siswa   : https://galih-arno.github.io/mapel-asj/
-   - Modul ATP-01   : https://galih-arno.github.io/mapel-asj/modul/atp-01/
-   - Dashboard Guru : https://galih-arno.github.io/mapel-asj/guru/
-   - API Worker     : https://asj-lab-api.mapel-asj.workers.dev
+8. TAUTAN PENTING
+   - Portal Siswa       : https://galih-arno.github.io/mapel-asj/
+   - Modul ATP-01       : https://galih-arno.github.io/mapel-asj/modul/atp-01
+   - Modul ATP-02       : https://galih-arno.github.io/mapel-asj/modul/atp-02
+   - Kontrol Akses Guru : https://galih-arno.github.io/mapel-asj/guru
+   - Penilaian Utama    : https://galih-arno.github.io/mapel-asj/guru/penilaian
+   - API Worker         : https://asj-lab-api.mapel-asj.workers.dev
+
+9. FILE KONTEKS SAAT MEMBUKA PERCAKAPAN BARU
+   - Wajib lampirkan : docs/01_arsitektur_sistem.txt & docs/03_log_progress_sprint.txt
+   - Sesuai kebutuhan: docs/02_silabus_pjbl_asj.txt (saat bahas kurikulum/modul baru),
+                       docs/05_audit_dan_evaluasi_v3.txt (saat eksekusi perbaikan P0-P2),
+                       docs/04_panduan_operasional.txt (rujukan perintah lokal).

@@ -1,6 +1,6 @@
 ============================================================
 LOG PROGRESS PENGEMBANGAN — ASJ LAB STUDIO
-Terakhir diperbarui: 18 Desember 2026
+Terakhir diperbarui: 19 Desember 2026
 ============================================================
 
 [SELESAI] Sprint 1 — Migrasi Database Neon Otomatis
@@ -16,7 +16,7 @@ Terakhir diperbarui: 18 Desember 2026
                 GET /api/quiz/:kode_modul (tanpa answer), dan seluruh endpoint
                 guru (/api/guru/login, /module-access, /dashboard,
                 /manual-grade, /reset-attempt, /export-csv).
-- Status      : Sudah di-deploy ke Cloudflare Workers & di-push ke main.
+- Status      : Sudah di-deploy ke Cloudflare Workers & di-push ke main (5c31227).
 
 [SELESAI] Sprint 3 — Upgrade Portal Siswa & Integrasi Identitas
 - File diubah : src/components/interactive/StudentIdentityBar.tsx (baru),
@@ -75,8 +75,8 @@ Terakhir diperbarui: 18 Desember 2026
                 src/components/interactive/QuizEngine.tsx (fix deklarasi
                 KODE_MODUL_AKTIF),
                 src/pages/modul/atp-01.astro (prop kodeModul="ATP-01" eksplisit).
-- Status      : Terverifikasi penuh di Dashboard Guru (contoh: ADINDA RAHMATILAH
-                Kuis 70, Lab 100 -> Akhir 88, Predikat B).
+- Status      : Terverifikasi penuh di Dashboard Guru pada v2.x (contoh historis:
+                ADINDA RAHMATILAH Kuis 70, Lab 100 -> Akhir 88, Predikat B).
 
 [SELESAI] Sprint 10 — Progres Siswa Hijau Emerald & Mode Latihan (Sandbox)
 - File diubah : worker/index.js (GET /api/student/progress?nisn=...),
@@ -87,24 +87,6 @@ Terakhir diperbarui: 18 Desember 2026
 - Status      : Worker Version ID 768fdaac-ff65-49b9-a2cb-b891d0f8d6b5,
                 GitHub Pages commit 8cc8e90.
 
-------------------------------------------------------------
-[ATURAN BAKU PENGEMBANGAN]
-------------------------------------------------------------
-1. Prop eksplisit wajib (kodeModul="ATP-XX") — hindari hardcode 'ATP-01'.
-2. Setiap tabel nilai baru wajib terhubung 1 paket: DB -> POST -> dashboard -> CSV -> UI.
-3. Rumus Nilai Akhir baku: (25% Kuis) + (35% Lab) + (20% STS) + (20% SAS), KKTP 75.
-4. Checklist modul baru: QUIZ_BANK (worker) + src/pages/modul/atp-xx.astro + READY_MODULES.
-
-------------------------------------------------------------
-[BERIKUTNYA / BACKLOG]
-------------------------------------------------------------
-1. Verifikasi visual Node Hijau Emerald (RoadmapBoard) & Mode Latihan (Sandbox)
-   di TerminalSim dengan akun siswa aktif (mis. ADINDA RAHMATILAH).
-2. Tes input nilai manual STS & SAS di Dashboard Guru serta verifikasi file Ekspor CSV.
-3. Bangun modul ATP-03 (1.4-1.5 Debian 12 LVM, IP Statis & Repo) beserta animasi
-   interaktif & misi labnya.
-4. Kembangkan Mode Presentasi Guru (tampilan layar penuh / proyektor kelas).
-
 [SELESAI] Sprint 11 (v3.0) — Frontend React + Vite SPA Modular & Dashboard Penilaian Terpisah (2026-12-18 15:20)
 - File dibuat : frontend/src/lib/api.ts, store/useStudentStore.ts, store/useGuruStore.ts,
                 data/modules/catalog.ts, components/layout/TopNav.tsx,
@@ -113,7 +95,6 @@ Terakhir diperbarui: 18 Desember 2026
                 pages/GuruGradesPage.tsx.
 - Perbaikan   : State terpusat Zustand (tanpa Astro islands/CustomEvent), navigasi 1 baris
                 bersih, penguncian kuis tanpa tombol ulangi, pemisahan /guru & /guru/penilaian.
-- Status      : Siap verifikasi build (npx tsc --noEmit && npm run build).
 
 [SELESAI] Sprint 12 (v3.0) — Widget IpMapper & TerminalSim Berbasis Misi (2026-12-18 15:22)
 - File dibuat : frontend/src/components/widgets/IpMapper.tsx,
@@ -149,3 +130,83 @@ Terakhir diperbarui: 18 Desember 2026
 - File diubah : .github/workflows/deploy-v3.yml.
 - Penyebab    : HEAD sebelumnya masih memuat defaults.run.working-directory: worker-rust
                 di job verify-rust-wasm.
+
+[CATATAN GAP] Transisi Repo ke v3.0 (HEAD: main @ 9b83431)
+- Belum tercatat kronologis di log sebelumnya: pembersihan file Astro/worker JS lama,
+  pelacakan penuh worker-rust/, migrations/ di root, serta penghapusan deploy.yml.
+
+[AUDIT] Audit Menyeluruh v3.0 Lintas Divisi — main @ 9b83431 (2026-12-19)
+- Cakupan     : DevOps/Git, Static Frontend (15 TS/TSX), Backend Rust WASM (13 .rs),
+                Skema SQL & Kontrak API, serta Live Probe GitHub Pages & API produksi.
+- Laporan     : Disimpan lengkap di docs/05_audit_dan_evaluasi_v3.txt.
+- Temuan P0   : (1) Bom waktu SQL worker-rust 'skor' vs kolom DB 'skor_lab' + regresi
+                    LAB: NaN (1) / AKHIR: NaN (D) di /guru/penilaian.
+                (2) Split-brain 14/14 modul Live DB vs catalog.ts + tabrakan TP-1..4 XI/XII.
+                (3) Sub-rute GitHub Pages (/guru, /guru/penilaian, /modul/*) HTTP 404
+                    karena tidak ada frontend/public/404.html.
+                (4) Rumus Nilai Akhir mengisi STS/SAS kosong sebagai 0 (bukan normalisasi
+                    bobot aktif) & mencampur nilai semester ke hitungan per-TP.
+- Status      : JANGAN aktifkan vars.DEPLOY_RUST_WORKER=true sebelum P0 selesai!
+
+[PERAPIHAN] Konsolidasi Direktori docs/ & Hapus Duplikat docs/docs/ (2026-12-19)
+- Aksi        : git rm -r docs/docs (3 file duplikat dihapus dari Git).
+- Merge       : Menyatukan detail terbaru dari docs/docs/{01,04} (2026-12-18 15:02)
+                ke docs/{01,04}, mempertahankan riwayat utuh Sprint 1-15 di docs/03,
+                dan menambahkan docs/05_audit_dan_evaluasi_v3.txt.
+
+------------------------------------------------------------
+[ATURAN BAKU PENGEMBANGAN]
+------------------------------------------------------------
+1. Prop eksplisit wajib (kodeModul="ATP-XX") — hindari fallback diam-diam ke ATP-01.
+2. Setiap tabel/kolom nilai baru wajib sinkron 1 paket:
+   migrations/*.sql -> worker-rust/src/db -> handlers -> api.ts -> CSV -> UI.
+3. Rumus Nilai Akhir baku: (25% Kuis) + (35% Lab) + (20% STS) + (20% SAS), KKTP 75.
+   Komponen kosong wajib dinormalisasi (tidak dianggap 0), dan Skor TP dipisah
+   dari Nilai Rapor Semester.
+4. Checklist modul baru v3.0: bank soal server-side (worker-rust/) + misi lab
+   TerminalSim (sinkron no_absen) + entry catalog.ts (ready: true) + seed DB/migrasi.
+5. Jangan pernah mengaktifkan DEPLOY_RUST_WORKER=true sebelum skema SQL & tes lolos.
+
+------------------------------------------------------------
+[BERIKUTNYA / PETA PERBAIKAN TERURUT (P0 -> P1 -> P2)]
+------------------------------------------------------------
+P0 — Stabilitas & Kebenaran Data (Blocker):
+  1. Konfirmasi nama field exact 'labLogs' dari API live (/api/guru/dashboard via
+     Bagian D audit atau DevTools Network) dan perbaiki worker-rust/src/db/grades.rs
+     agar memakai 'skor_lab' (atau alias 'skor_lab AS skor' konsisten di semua query).
+  2. Tetapkan Single Source of Truth 14 ATP (pilih: Live DB vs catalog.ts), buat
+     migrasi 004_*.sql + kode TP unik XI/XII + tampilkan semua LM pada TP multi-LM.
+  3. Perbaiki rumus NA: guard toFiniteScore(), normalisasi bobot aktif saat STS/SAS
+     kosong, samakan rumus FE/BE/CSV, pisahkan Skor TP vs Nilai Rapor Semester.
+  4. Perbaiki routing SPA GitHub Pages (tambah frontend/public/404.html + parser
+     di index.html, atau beralih ke HashRouter) agar refresh F5 tidak 404.
+
+P1 — Keamanan & Integritas Alur:
+  5. Hapus token ?key= dari exportCsvUrl (api.ts:137) & handlers/guru.rs:23; ganti
+     unduhan CSV menjadi fetch() + Authorization Bearer + Blob.
+  6. Kunci CORS ke https://galih-arno.github.io (lib.rs:21) & hapus teks 'GURU_KEY'
+     di GuruAccessPage.tsx:33; sanitasi CSV formula injection (=, +, -, @).
+  7. Rencanakan proteksi privasi NISN (jangan publikasikan NISN asli di /api/students)
+     serta validasi ulang skor lab di server (/api/lab-submit) & penguatan token sesi.
+  8. Tambah access guard is_unlocked/ready & state 404 pada ModulePage.tsx (jangan
+     fallback ke ATP-01 untuk slug invalid).
+  9. Tambah endpoint & tombol Reset Lab (remedial), ganti confirm() dengan modal UI.
+ 10. Rapikan tipe api.ts (hapus 'as unknown as'), lengkapi migrasi baseline 000 untuk
+     students & quiz_logs, tambah FK lab_logs.kode_modul.
+ 11. Sinkronkan TerminalSim dengan activeStudent.no_absen.
+
+P2 — UI/UX, Konten & Dokumentasi:
+ 12. Perbaiki filter "Hanya Tuntas Roadmap TP" menjadi 3-4 pill tegas (Semua, Ada
+     Progres, Selesai, Tuntas KKTP).
+ 13. Ubah input STS/SAS dari defaultValue ke controlled cell dengan key unik
+     (nisn, kelas, kode_tp), support Enter, validasi 0..100 & kontras border jelas.
+ 14. Tambah tombol Keluar di /guru/penilaian, hapus duplikasi tombol navigasi /guru,
+     bungkus navigator.clipboard.writeText di IpMapper.tsx dengan try/catch.
+ 15. Perbarui contracts/api-spec.md (/api/health, schema /api/students & /api/modules).
+ 16. Tinjau compatibility_date worker-rust/wrangler.toml (2024-09-23) & sebaran JP
+     XII Sem 2 (catalog.ts).
+
+Backlog Fitur (Setelah P0-P1 Stabil):
+ 17. Bangun konten, bank soal & misi lab ATP-03..ATP-14 secara bertahap.
+ 18. Tes end-to-end input STS/SAS & unduhan Ekspor CSV.
+ 19. Kembangkan Mode Presentasi Guru (tampilan proyektor layar penuh).

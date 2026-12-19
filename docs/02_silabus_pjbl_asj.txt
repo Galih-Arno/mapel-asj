@@ -2,6 +2,7 @@
 SILABUS PROJECT-BASED LEARNING (PjBL) — ASJ FASE F (XI & XII)
 Acuan: Kurikulum Merdeka (Pembelajaran Mendalam: Memahami -
        Mengaplikasi - Merefleksi) & Peta ala roadmap.sh
+Terakhir diperbarui: 19 Desember 2026 (Audit Sinkronisasi ATP)
 ============================================================
 
 RITME PERTEMUAN TATAP MUKA (90 MENIT = 3 x 30 MENIT)
@@ -46,3 +47,50 @@ Semester 2 (Genap) — Capstone Project / Simulasi UKK
   7.2 Auto-Backup & DRP (Full/Incremental/Differential, 3-2-1, cron, SOP restore)
   7.3 Audit Log Terpadu (/var/log/, journalctl, pelacakan lintas layanan)
   7.4 Proyek Akhir Terpadu / Simulasi UKK (RFP, topologi, Red vs Blue Team, sidang)
+
+============================================================
+AUDIT SINKRONISASI KURIKULUM (19 DESEMBER 2026) — STATUS: [P0]
+============================================================
+Terdapat TIGA versi kurikulum berbeda di proyek (14/14 MISMATCH Live DB vs catalog.ts):
+
+Kode   | 001_sprint1_schema.sql               | Live DB (/api/modules)                   | Frontend (catalog.ts)
+-------+--------------------------------------+------------------------------------------+---------------------------------------
+ATP-01 | Pra-ASJ: Komp & Jaringan [TP-1]      | 1.1 Pra-ASJ & Arsitektur NOS [TP-1]      | Pra-ASJ: Komp & Jaringan Dasar [TP-1]
+ATP-02 | Virtualisasi & Debian 12 [TP-1]      | 1.2-1.3 Fundamental Linux I & II [TP-1]  | Virtualisasi & Instalasi Debian 12 [TP-1]
+ATP-03 | User, Grup & Hak Akses [TP-2]        | 1.4-1.5 Debian 12 LVM, IP & Repo [TP-2]  | Terminal, IP Statis & Repositori [TP-1]
+ATP-04 | Remote Server (OpenSSH) [TP-3]       | 1.6-1.7 User, SSH & Backup [TP-2]        | User, Grup & Hak Akses [TP-2]
+ATP-05 | DHCP Server [TP-3]                   | 2.1-2.2 DHCP Server [TP-3]               | Remote Server & SSH Hardening [TP-2]
+ATP-06 | DNS Server (BIND9) [TP-3]            | 2.3-2.4 DNS Server (BIND9) [TP-3]        | DHCP Server (DORA & Binding) [TP-3]
+ATP-07 | File Server (SFTP/Samba) [TP-4]      | 3.1-3.2 File Server (SFTP/Samba) [TP-4]  | DNS Server (BIND9 Fwd/Rev) [TP-3]
+ATP-08 | Web Server & SSL [TP-5]              | 3.3-3.4 Web Server, VHost & SSL [TP-5]   | File Server (SFTP & Samba) [TP-4]
+ATP-09 | Database Server (MariaDB) [TP-5]     | 3.5 Database Server (MariaDB) [TP-5]     | Web Server, VHost & MariaDB [TP-5]
+ATP-10 | Mail Server & Webmail [TP-6]         | 4.1-4.2 Mail Server & Webmail [TP-6]     | Mail Server & Control Panel [TP-6]
+ATP-11 | Control Panel (XII) [TP-1]           | 5.1-5.2 Control Panel & Hosting [TP-1]   | Virtualisasi Proxmox & Docker [TP-7]
+ATP-12 | Proxmox VE & Docker (XII) [TP-2]     | 5.3-5.4 VPS, Proxmox & Docker [TP-2]     | VPN Server (WireGuard/OpenVPN) [TP-8]
+ATP-13 | VPN & Firewall (XII) [TP-3]          | 6.1-6.4 VPN & Firewall Hardening [TP-3]  | Firewall, Backup 3-2-1 & Mon [TP-9]
+ATP-14 | Monitoring & UKK (XII) [TP-4]        | 7.1-7.4 Monitoring, DRP, Log & UKK [TP-4]| Audit Log & Proyek Terpadu UKK [TP-10]
+
+Temuan Tambahan Silabus & Kesiapan Modul:
+1. Tabrakan Kode TP di DB:
+   Live DB dan 001 menggunakan ulang TP-1..TP-4 untuk kelas XI dan XII sekaligus,
+   padahal teacher_grades memiliki UNIQUE (nisn, kode_tp) tanpa kolom tingkat.
+   Rekomendasi: gunakan kode unik (mis. XI-TP-1..6 & XII-TP-1..4 atau TP-01..10).
+2. Lingkup Materi (LM) Terpotong di UI (/guru/penilaian):
+   Dalam catalog.ts, TP-1 punya 3 LM ('Fondasi Perangkat & IP Lokal',
+   'Jaringan Dasar Server', 'OS Server & Partisi Disk'), TP-2 punya 2 LM
+   ('Akses Jarak Jauh Aman', 'Keamanan Akun & File'), dan TP-3 punya 2 LM
+   ('Pengalamatan Dinamis', 'Resolusi Nama Domain'), namun GuruGradesPage.tsx
+   hanya menampilkan LM dari modul pertama.
+3. Keseimbangan Alokasi JP (catalog.ts = 396 JP vs draf awal = 432 JP):
+   Sebaran catalog.ts: XI Sem 1 = 108 JP, XI Sem 2 = 108 JP,
+   XII Sem 1 = 72 JP, XII Sem 2 = 108 JP. Beban XII Sem 2 lebih besar dari
+   XII Sem 1 — kurang realistis untuk kalender SMK yang padat UKK/PKL/ujian.
+4. Kesenjangan Kesiapan Konten (2/14 ready):
+   Hanya ATP-01 dan ATP-02 yang berstatus ready=true dan memiliki misi di
+   TerminalSim (ATP-03..14 jatuh ke misi ATP-01). TerminalSim juga belum
+   menggunakan activeStudent.no_absen.
+
+KEPUTUSAN MENUNGGU KONFIRMASI (SEBELUM MIGRASI 004_*.sql):
+Pilih satu Single Source of Truth untuk 14 ATP:
+  [Opsi A] Ikuti Live DB saat ini (selaras dengan struktur PjBL 1.1 - 7.4 di atas)
+  [Opsi B] Ikuti catalog.ts terbaru (ATP-02=Debian 12, ATP-03=Terminal, ATP-05=SSH)

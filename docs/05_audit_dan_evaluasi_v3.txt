@@ -1,0 +1,161 @@
+============================================================
+LAPORAN AUDIT & EVALUASI MENYELURUH — ASJ LAB STUDIO v3.0
+Tanggal Audit : 19 Desember 2026
+Branch / HEAD : main @ 9b83431
+Status Aksi   : DOKUMENTASI BASELINE (PERBAIKAN BELUM DIEKSEKUSI)
+============================================================
+
+[1] RINGKASAN KESEHATAN SISTEM
+Lapisan                      | Status         | Evaluasi Inti
+-----------------------------+----------------+---------------------------------------------
+DevOps & Git Hygiene         | Sehat          | Working tree CLEAN, 1 workflow aktif
+                             |                | (deploy-v3.yml), artefak berat (target/,
+                             |                | node_modules/, dist/, .venv, .env) ter-ignore.
+                             |                | Migrasi DB (migrations=False) & log tertinggal.
+Routing & Deployment Pages   | Kritis (P0)    | frontend/public/404.html tidak ada. Semua
+                             |                | sub-rute (/guru, /guru/penilaian, /modul/*)
+                             |                | mengembalikan HTTP 404 saat F5 / akses langsung.
+Database & Kurikulum         | Kritis (P0)    | 14/14 modul mismatch Live DB vs catalog.ts.
+                             |                | TP-1..TP-4 tabrakan antara XI dan XII di DB.
+                             |                | Tabel lab_logs pakai 'skor_lab', bukan 'skor'.
+Backend Rust (worker-rust/)  | Waspada Tinggi | 0 SQL format!, 0 unwrap()/expect(). Namun
+                             |                | query lab_logs salah nama kolom ('skor'),
+                             |                | CORS '*', ?key= aktif, tanpa validasi skor lab.
+Frontend Logika Penilaian    | Kritis (P0)    | LAB tampil NaN (1) & AKHIR NaN (D). Rumus NA
+                             |                | menghukum STS/SAS kosong sebagai 0. Filter
+                             |                | "Hanya Tuntas" salah logika. defaultValue stale.
+UI/UX & Pedagogis            | Perlu Perbaikan| TerminalSim tanpa no_absen & hanya ATP-01/02.
+                             |                | Tidak ada guard is_unlocked di ModulePage dan
+                             |                | tidak ada tombol Reset Lab.
+Keamanan & Privasi           | Tinggi (P1)    | answer_leak=[] & 0 XSS innerHTML. Namun
+                             |                | /api/students membuka NISN 34 siswa ke publik,
+                             |                | token guru di ?key=, UI bocorkan 'GURU_KEY'.
+
+[2] EMPAT TEMUAN KRITIS (P0)
+A. Akar 'LAB (35%): NaN (1)' & Bom Waktu SQL di worker-rust/
+   - migrations/003_lab_logs.sql mendefinisikan kolom 'skor_lab' (INT 0..100).
+   - worker-rust/src/db/grades.rs membaca SELECT kode_modul, skor, created_at
+     FROM lab_logs (get_student_progress & has_lab_attempt). Jika DEPLOY_RUST_WORKER
+     diaktifkan sebelum diperbaiki -> error PostgreSQL: column "skor" does not exist.
+   - API produksi live masih berperilaku seperti Worker JS lama (/api/students tanpa
+     'kelas', /api/modules ada 'unlocked_at'). Di GuruGradesPage.tsx:73-74,
+     lTp.reduce((a, b) => a + b.skor, 0) menghasilkan NaN bila labLogs mengirim
+     'skor_lab' (undefined). (NaN ?? 0) tetap NaN -> predikat(NaN) jatuh ke 'D'.
+   - Verifikasi lanjutan: cek key exact labLogs[0] via DevTools Network atau Bagian D
+     skrip audit interaktif.
+
+B. Split-Brain Kurikulum 14/14 Modul & Tabrakan Kode TP
+   - Tiga versi berbeda: 001_sprint1_schema.sql, Live DB (/api/modules), dan
+     frontend/src/data/modules/catalog.ts (rincian tabel di docs/02_silabus_pjbl_asj.txt).
+   - Dampak: guru membuka ATP-05 (mengira DHCP) tetapi siswa melihat SSH Hardening.
+   - Tabrakan TP-1..TP-4 antara XI & XII pada UNIQUE (nisn, kode_tp).
+   - LM terpotong di /guru/penilaian (TP-1 punya 3 LM, TP-2 & TP-3 punya 2 LM,
+     tetapi hanya LM modul pertama yang ditampilkan).
+
+C. Semua Sub-Rute HTTP 404 di GitHub Pages (Live Probe)
+   - /                -> HTTP 200 (8952 ms — pantau latensi)
+   - /guru            -> HTTP 404 (582 ms)
+   - /guru/penilaian  -> HTTP 404 (619 ms)
+   - /modul/atp-01    -> HTTP 404 (2273 ms)
+   - /modul/atp-02    -> HTTP 404 (1880 ms)
+   - Penyebab: BrowserRouter (basename '/mapel-asj/') tanpa frontend/public/404.html.
+   - Solusi: tambah 404.html + redirect parser di index.html, atau beralih ke HashRouter.
+
+D. Rumus Nilai Akhir Menghukum Komponen Kosong
+   - GuruGradesPage.tsx:80 & worker-rust/src/domain/grading.rs memakai:
+     round(0.25*(avgQ ?? 0) + 0.35*(avgL ?? 0) + 0.20*(sts ?? 0) + 0.20*(sas ?? 0))
+   - Kuis 70 & Lab 100 saat STS/SAS kosong:
+     * Rumus saat ini (nol-fill)      : 52.5 -> 53 (D - Tidak Tuntas)
+     * Rumus normalisasi bobot aktif  : 52.5 / 0.60 = 87.5 -> 88 (B)
+   - STS/SAS (level semester) juga tercampur ke hitungan Akhir per-TP.
+     Solusi: pisahkan Ketercapaian TP dan Nilai Rapor Semester.
+
+[3] EVALUASI MENDALAM PER ALUR & FITUR
+A. Alur Siswa (HomePage -> StudentBar -> ModulePage -> IpMapper -> TerminalSim -> QuizPanel)
+   - Pemilih kelas di hero banner terpisah dari dropdown di StudentBar; localStorage
+     tidak di-reverify bila daftar kelas/absen berubah.
+   - ModulePage tidak memiliki access guard is_unlocked/ready; slug tidak dikenal
+     jatuh diam-diam ke MODULE_CATALOG[0] (ATP-01).
+   - IpMapper.tsx:20 memanggil navigator.clipboard.writeText tanpa try/catch.
+   - TerminalSim.tsx tidak memakai activeStudent.no_absen (False) & hanya punya misi
+     untuk ATP-01 dan ATP-02 (ATP-03..14 jatuh kembali ke misi ATP-01).
+   - Ketimpangan materi: hanya 2/14 modul berstatus ready=true.
+   - Sebaran JP catalog.ts (396 JP): XI Sem 1 (108), XI Sem 2 (108), XII Sem 1 (72),
+     XII Sem 2 (108) — perlu ditinjau agar sesuai kalender SMK (UKK/PKL di Sem 2).
+
+B. Alur Guru (Login -> /guru -> /guru/penilaian -> Modal Detail -> Ekspor CSV)
+   - GuruAccessPage.tsx:33 membocorkan teks "Masuk menggunakan GURU_KEY.".
+   - GuruAccessPage.tsx:55 memakai type escape 'as unknown as' karena tipe
+     GuruDashboardData di api.ts belum mendeklarasikan field 'modules'.
+   - Duplikasi navigasi: tombol hijau 'Dashboard Penilaian ->' di /guru sama dengan
+     menu 'Penilaian' di navbar.
+   - Filter "Hanya Tuntas Roadmap TP" memakai r.completedCount > 0 (bukan n/n selesai
+     atau >= KKTP 75). Perlu 3-4 pill tegas: Semua, Ada Progres, Selesai, Tuntas KKTP.
+   - Input STS/SAS (GuruGradesPage.tsx:251) memakai defaultValue tanpa key unik
+     (risiko stale data saat ganti kelas/TP), tanpa validasi error 0..100, tanpa
+     Enter trigger, dan kontras border terlalu gelap untuk proyektor.
+   - Modal detail siswa tidak memiliki tombol Reset Lab (hanya Reset Kuis) dan masih
+     memakai native confirm() (GuruGradesPage.tsx:308).
+   - Tombol Keluar hanya ada di /guru, tidak ada di /guru/penilaian.
+   - Ekspor CSV dihitung backend (rumus nol-fill), rawan berbeda dengan angka UI bila
+     UI dinormalisasi atau difilter per TP.
+
+[4] DATABASE, MIGRASI & KONTRAK API
+- Bootstrap gap: migrations/ tidak memuat CREATE TABLE students maupun CREATE TABLE
+  quiz_logs awal (hanya ALTER TABLE quiz_logs di 001).
+- lab_logs (003_lab_logs.sql) tidak memiliki FK pada kolom kode_modul.
+- deploy-v3.yml memiliki migrations=False; 001 & 002 memakai ON CONFLICT DO UPDATE
+  yang berisiko menimpa ulang judul/TP bila dijalankan tidak berurutan.
+- Drift kontrak:
+  * router.rs memiliki 13 endpoint (+ /api/health); api.ts & api-spec.md hanya 12.
+  * Live GET /api/students mengembalikan { students: [{ nisn, no_absen, nama }] }
+    tanpa 'kelas'; api.ts mengharapkan 'kelas' wajib.
+  * Live GET /api/modules mengembalikan 'unlocked_at'; api.ts belum mendeklarasikannya.
+  * GuruDashboardData di api.ts belum memuat 'modules'.
+- worker-rust/wrangler.toml memakai compatibility_date = "2024-09-23" (perlu tinjau).
+- QuizPanel.tsx:45 menggunakan fallback 'resultMsg?.skor ?? locked?.skor ?? 0'.
+
+[5] KEAMANAN & PRIVASI
+Hasil Positif:
+- worker-rust/src: 0 SQL format!/concat, 0 .unwrap()/.expect().
+- frontend/src: 0 dangerouslySetInnerHTML/innerHTML.
+- Live GET /api/quiz/ATP-01: answer_leak=[] (hanya id, q, options).
+
+Celah & Rekomendasi:
+1. [P1] Token guru di query URL (?key=): api.ts:137 & handlers/guru.rs:23.
+        Ganti ke fetch() + Authorization: Bearer <token> + unduh Blob; hapus ?key=.
+2. [P1] CORS wildcard '*': worker-rust/src/lib.rs:21 & respons API live (ACAO=*).
+        Kunci ke https://galih-arno.github.io (+ localhost:5173 khusus dev lokal).
+3. [P1] Privasi NISN & impersonasi siswa: GET /api/students mempublikasikan NISN asli
+        34 siswa/kelas tanpa auth. Endpoint submit/progress mempercayai NISN mentah.
+        Gunakan ID opaque + PIN/kode kelas atau autentikasi ringan siswa.
+4. [P1] Validasi skor lab sisi server: hitung ulang skor dari bukti perintah/misi
+        pada /api/lab-submit, jangan percaya angka skor mentah dari client.
+5. [P1] Penguatan auth guru: pisahkan GURU_KEY dari token sesi bertanda tangan
+        dengan masa kedaluwarsa, tambah rate limit/backoff, hapus label 'GURU_KEY'.
+6. [P1] CSV Formula Injection: sanitasi sel teks berawalan =, +, -, @ di export_csv.
+
+[6] PETA PERBAIKAN TERURUT (EKSEKUSI BERTAHAP)
+Tahap P0 (Wajib Sebelum DEPLOY_RUST_WORKER=true):
+  1. Verifikasi key exact labLogs dari API live & perbaiki query skor_lab di worker-rust.
+  2. Putuskan Single Source of Truth 14 ATP (Live DB vs catalog.ts) -> migrasi 004,
+     kode TP unik XI/XII, tampilkan seluruh LM pada TP multi-LM.
+  3. Perbaiki rumus NA (guard toFiniteScore, normalisasi bobot aktif, samakan FE/BE/CSV,
+     pisahkan Skor TP vs Nilai Rapor Semester).
+  4. Tambah frontend/public/404.html (+ parser index.html) atau beralih ke HashRouter.
+
+Tahap P1 (Keamanan & Integritas Alur):
+  5. Hapus ?key= pada export CSV, kunci CORS, hapus teks 'GURU_KEY', sanitasi CSV.
+  6. Tambah access guard & 404 state pada ModulePage.tsx.
+  7. Tambah endpoint & tombol Reset Lab; ganti confirm() dengan modal konfirmasi UI.
+  8. Perbaiki tipe api.ts (hapus 'as unknown as'), lengkapi migrasi baseline 000,
+     tambah FK lab_logs.kode_modul.
+  9. Sinkronkan TerminalSim dengan activeStudent.no_absen.
+ 10. Rencanakan proteksi NISN, validasi skor lab sisi server, dan session token guru.
+
+Tahap P2 (UI/UX & Dokumentasi):
+ 11. Revisi filter "Hanya Tuntas Roadmap TP" menjadi pill status tegas.
+ 12. Ubah input STS/SAS jadi controlled cell (key unik, Enter, validasi, kontras).
+ 13. Tambah tombol Keluar di /guru/penilaian, hapus tombol duplikat di /guru,
+     bungkus clipboard.writeText dengan try/catch.
+ 14. Sinkronkan contracts/api-spec.md, tinjau wrangler.toml compatibility_date & JP.
