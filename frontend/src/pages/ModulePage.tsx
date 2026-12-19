@@ -1,16 +1,76 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Copy, Lock, MessageSquareText } from 'lucide-react';
 import { MODULE_CATALOG } from '../data/modules/catalog';
+import { ROADMAP_NODES } from '../data/modules/roadmap';
 import { LESSON_CONTENT } from '../data/modules/lessons';
+import { useStudentStore } from '../store/useStudentStore';
 import StudentBar from '../components/ui/StudentBar';
 import IpMapper from '../components/widgets/IpMapper';
 import TerminalSim from '../components/terminal/TerminalSim';
 import QuizPanel from '../components/quiz/QuizPanel';
+import {
+  KonsepIntiModul01,
+  PemantikServerAnim,
+} from '../components/widgets/Module01Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
+  const activeStudent = useStudentStore((s) => s.activeStudent);
   const meta = MODULE_CATALOG.find((m) => m.slug === slug);
+
+  // Sinkronkan judul & nomor modul dari roadmap siswa (bila tersedia)
+  const roadmapMatch = ROADMAP_NODES.find((n) => n.slug === slug);
+  const displayNomor = roadmapMatch ? `Modul ${roadmapMatch.nomor}` : meta?.kode || '';
+  const displayJudul = roadmapMatch ? roadmapMatch.judul : meta?.judul || '';
+  const displayRingkasan = roadmapMatch ? roadmapMatch.ringkasan : meta?.ringkasan || '';
+
+  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+
+  // State Exit Ticket / Refleksi (lokal di Tahap M1, terhubung ke Neon di Tahap M2)
+  const storageKey =
+    activeStudent && meta
+      ? `asj_reflection_${activeStudent.nisn}_${meta.kode.toUpperCase()}`
+      : '';
+  const [reflectionText, setReflectionText] = useState('');
+  const [reflectionSaved, setReflectionSaved] = useState(false);
+
+  useEffect(() => {
+    if (!storageKey) {
+      setReflectionText('');
+      setReflectionSaved(false);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        setReflectionText(raw);
+        setReflectionSaved(true);
+      } else {
+        setReflectionText('');
+        setReflectionSaved(false);
+      }
+    } catch {
+      setReflectionText('');
+      setReflectionSaved(false);
+    }
+  }, [storageKey]);
+
+  const handleSaveReflection = () => {
+    if (!storageKey || reflectionText.trim().length < 10) return;
+    try {
+      localStorage.setItem(storageKey, reflectionText.trim());
+    } catch {
+      // Abaikan bila storage penuh
+    }
+    setReflectionSaved(true);
+  };
+
+  const handleCopy = (cmd: string) => {
+    void navigator.clipboard?.writeText(cmd);
+    setCopiedCmd(cmd);
+    setTimeout(() => setCopiedCmd(null), 1500);
+  };
 
   if (!meta) {
     return (
@@ -20,7 +80,7 @@ export default function ModulePage() {
         </div>
         <h1 className="text-2xl font-bold text-white">Modul "{slug}" tidak tersedia</h1>
         <p className="text-sm text-slate-400">
-          Pastikan tautan modul sesuai dengan daftar Peta Belajar 14 ATP.
+          Pastikan tautan modul sesuai dengan daftar Peta Belajar.
         </p>
         <Link
           to="/"
@@ -32,10 +92,12 @@ export default function ModulePage() {
     );
   }
 
-  const lesson = LESSON_CONTENT[meta.kode.toUpperCase()];
+  const kodeUpper = meta.kode.toUpperCase();
+  const lesson = LESSON_CONTENT[kodeUpper];
+  const isModul01 = kodeUpper === 'ATP-01';
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Navigasi 1 baris */}
       <div className="flex items-center justify-between gap-3">
         <div className="text-xs text-slate-400">
@@ -43,7 +105,7 @@ export default function ModulePage() {
             Peta Belajar
           </Link>
           <span className="mx-2 text-slate-600">/</span>
-          <span className="text-white font-semibold">{meta.kode}</span>
+          <span className="text-white font-semibold">{displayNomor}</span>
         </div>
         <Link
           to="/"
@@ -53,100 +115,224 @@ export default function ModulePage() {
         </Link>
       </div>
 
-      {/* Hero Modul */}
-      <div className="rounded-2xl border border-cyan-500/30 bg-slate-900/60 p-6 space-y-2">
+      {/* Hero Modul (Judul Sinkron dengan Peta Siswa) */}
+      <header className="rounded-3xl border border-cyan-500/35 bg-slate-900/75 p-6 sm:p-8 space-y-2">
         <div className="text-[11px] font-mono text-cyan-300">
-          {meta.kode} • Kelas {meta.tingkat} • {meta.jp} JP
+          {displayNomor} • Kelas {meta.tingkat === 'XI' ? '11' : '12'} TKJ • {meta.jp} JP
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white">{meta.judul}</h1>
-        <p className="text-sm text-slate-300">{meta.ringkasan}</p>
-      </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          {displayJudul}
+        </h1>
+        <p className="text-sm text-slate-300 leading-relaxed">{displayRingkasan}</p>
+      </header>
 
-      {/* 7 Poin Materi Pembelajaran Mendalam */}
+      {/* ================================================================= */}
+      {/* CARD 1: PEMANTIK MASALAH + ANIMASI                                */}
+      {/* ================================================================= */}
       {lesson && (
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6 space-y-5">
+        <section className="rounded-2xl border border-amber-500/35 bg-slate-900/60 p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">
+              1. Pemantik Masalah
+            </span>
+            <span className="text-[11px] text-slate-500">Memahami Konteks</span>
+          </div>
+          <p className="text-sm text-slate-200 leading-relaxed">{lesson.pemantik}</p>
+          {isModul01 && <PemantikServerAnim />}
+        </section>
+      )}
+
+      {/* ================================================================= */}
+      {/* CARD 2: TUJUAN PEMBELAJARAN                                       */}
+      {/* ================================================================= */}
+      {lesson && (
+        <section className="rounded-2xl border border-emerald-500/35 bg-slate-900/60 p-5 sm:p-6 space-y-3">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300 block">
+            2. Tujuan Pembelajaran
+          </span>
+          <ul className="space-y-2 text-sm text-slate-200 list-disc list-inside leading-relaxed">
+            {lesson.tujuan.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ================================================================= */}
+      {/* CARD 3: MEMAHAMI — KONSEP INTI MENDALAM                           */}
+      {/* ================================================================= */}
+      {lesson && (
+        <section className="rounded-2xl border border-cyan-500/35 bg-slate-900/60 p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300">
-              Materi Pembelajaran Mendalam (7 Poin Pedagogis)
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
+              3. Memahami — Konsep Inti Mendalam
             </span>
             <span className="text-[11px] text-slate-400">
-              Memahami → Mengaplikasi → Merefleksi
+              Dijelaskan • Digambarkan • Dianalogikan • Dianimasikan
             </span>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="rounded-xl bg-slate-950/80 border border-amber-500/30 p-4 space-y-1.5">
-              <div className="text-xs font-bold text-amber-300">1. Pemantik Masalah</div>
-              <p className="text-xs text-slate-200 leading-relaxed">{lesson.pemantik}</p>
-            </div>
-            <div className="rounded-xl bg-slate-950/80 border border-emerald-500/30 p-4 space-y-1.5">
-              <div className="text-xs font-bold text-emerald-300">2. Tujuan Pembelajaran</div>
-              <ul className="text-xs text-slate-200 space-y-1 list-disc list-inside">
-                {lesson.tujuan.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-xs font-bold text-cyan-300">3. Memahami — Konsep Inti</div>
-            <div className="grid md:grid-cols-2 gap-3">
+          {isModul01 ? (
+            <KonsepIntiModul01 noAbsen={activeStudent?.no_absen || 1} />
+          ) : (
+            <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
-                <div key={k.judul} className="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-                  <div className="text-xs font-bold text-white mb-1">{k.judul}</div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{k.isi}</p>
+                <div
+                  key={k.judul}
+                  className="rounded-xl bg-slate-950/75 border border-slate-800 p-4 space-y-1"
+                >
+                  <div className="text-sm font-bold text-white">{k.judul}</div>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{k.isi}</p>
                 </div>
               ))}
             </div>
-          </div>
+          )}
+        </section>
+      )}
 
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-2">
-              <div className="text-xs font-bold text-sky-300">4. Mengaplikasi — Panduan CLI</div>
-              <div className="space-y-2">
-                {lesson.langkahCli.map((s) => (
-                  <div key={s.perintah} className="text-xs">
-                    <code className="px-2 py-0.5 rounded bg-slate-900 text-emerald-300 font-mono">
-                      {s.perintah}
-                    </code>
-                    <p className="text-slate-400 mt-1">{s.fungsi}</p>
-                  </div>
-                ))}
+      {/* ================================================================= */}
+      {/* CARD 4: MENGAPLIKASI — PANDUAN CLI                                */}
+      {/* ================================================================= */}
+      {lesson && (
+        <section className="rounded-2xl border border-sky-500/35 bg-slate-900/60 p-5 sm:p-6 space-y-4">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-300 block">
+            4. Mengaplikasi — Panduan CLI
+          </span>
+          <div className="space-y-3">
+            {lesson.langkahCli.map((s) => (
+              <div
+                key={s.perintah}
+                className="rounded-xl bg-slate-950/80 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <code className="px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono text-xs sm:text-sm inline-block">
+                    {s.perintah}
+                  </code>
+                  <p className="text-xs text-slate-400">{s.fungsi}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(s.perintah)}
+                  className="self-start sm:self-center px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 hover:border-cyan-400/60 inline-flex items-center gap-1.5 shrink-0 transition"
+                >
+                  <Copy size={12} />
+                  {copiedCmd === s.perintah ? 'Tersalin!' : 'Salin'}
+                </button>
               </div>
-            </div>
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-2">
-              <div className="text-xs font-bold text-rose-300">6. Klinik Troubleshooting</div>
-              <div className="space-y-2">
-                {lesson.troubleshooting.map((tr) => (
-                  <div key={tr.error} className="text-xs">
-                    <div className="font-mono text-rose-200">{tr.error}</div>
-                    <p className="text-slate-400 mt-0.5">{tr.solusi}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-1.5">
-            <div className="text-xs font-bold text-purple-300">7. Pertanyaan Refleksi (Exit Ticket)</div>
-            <ul className="text-xs text-slate-300 space-y-1 list-disc list-inside">
-              {lesson.refleksi.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-            <p className="text-[11px] text-slate-500 pt-1">
-              Lanjutkan ke <strong>poin 5 (Lab Simulasi)</strong> dan <strong>Kuis Cek Pemahaman</strong> di bawah.
-            </p>
+            ))}
           </div>
         </section>
       )}
 
-      {/* Identitas & Lab Interaktif */}
-      <StudentBar />
-      <IpMapper />
-      <TerminalSim kodeModul={meta.kode} />
-      <QuizPanel kodeModul={meta.kode} />
+      {/* ================================================================= */}
+      {/* CARD 5: LAB SIMULASI INTERAKTIF                                   */}
+      {/* ================================================================= */}
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 sm:p-6 space-y-5">
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300 block">
+          5. Lab Simulasi Interaktif
+        </span>
+        <StudentBar />
+        <IpMapper />
+        <TerminalSim kodeModul={meta.kode} />
+      </section>
+
+      {/* ================================================================= */}
+      {/* CARD 6: KLINIK TROUBLESHOOTING                                    */}
+      {/* ================================================================= */}
+      {lesson && (
+        <section className="rounded-2xl border border-rose-500/35 bg-slate-900/60 p-5 sm:p-6 space-y-4">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-rose-300 block">
+            6. Klinik Troubleshooting (Error &amp; Fix)
+          </span>
+          <div className="space-y-3">
+            {lesson.troubleshooting.map((tr) => (
+              <div
+                key={tr.error}
+                className="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-1"
+              >
+                <div className="font-mono text-xs sm:text-sm font-bold text-rose-200">
+                  {tr.error}
+                </div>
+                <p className="text-xs text-slate-300 leading-relaxed">{tr.solusi}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ================================================================= */}
+      {/* CARD 7: PERTANYAAN REFLEKSI (EXIT TICKET) — SEBELUM KUIS          */}
+      {/* ================================================================= */}
+      {lesson && (
+        <section className="rounded-2xl border border-purple-500/40 bg-slate-900/60 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-purple-300 inline-flex items-center gap-1.5">
+              <MessageSquareText size={14} /> 7. Pertanyaan Refleksi (Exit Ticket)
+            </span>
+            {reflectionSaved && (
+              <span className="text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1">
+                <CheckCircle2 size={13} /> Tersimpan
+              </span>
+            )}
+          </div>
+
+          <ul className="space-y-1.5 text-sm text-slate-200 list-disc list-inside leading-relaxed">
+            {lesson.refleksi.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+
+          {!activeStudent ? (
+            <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-4 py-3 text-xs text-slate-400">
+              Pilih identitas siswa terlebih dahulu di <strong>Card 5 (Lab Simulasi)</strong> untuk mengisi jawaban refleksi.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <textarea
+                rows={4}
+                value={reflectionText}
+                disabled={reflectionSaved}
+                onChange={(e) => setReflectionText(e.target.value)}
+                placeholder="Tuliskan jawaban dan pemikiranmu sendiri untuk pertanyaan refleksi di atas (minimal 10 karakter)..."
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 p-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-400 disabled:opacity-75"
+              />
+              {!reflectionSaved ? (
+                <button
+                  type="button"
+                  disabled={reflectionText.trim().length < 10}
+                  onClick={handleSaveReflection}
+                  className="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-extrabold text-xs transition disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Simpan Jawaban Refleksi
+                </button>
+              ) : (
+                <p className="text-[11px] text-slate-400">
+                  Jawaban refleksi sudah tersimpan dan terkunci untuk sesi ini. Lanjutkan ke <strong>Card 8 (Kuis Cek Pemahaman)</strong> di bawah.
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ================================================================= */}
+      {/* CARD 8: KUIS CEK PEMAHAMAN (TERBUKA SETELAH EXIT TICKET)          */}
+      {/* ================================================================= */}
+      <section className="space-y-3">
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-300 block px-1">
+          8. Kuis Cek Pemahaman (1× Kesempatan)
+        </span>
+        {activeStudent && lesson && !reflectionSaved ? (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 flex items-center gap-3 text-sm text-slate-300">
+            <Lock size={18} className="text-purple-300 shrink-0" />
+            <span>
+              Selesaikan dan simpan <strong>Pertanyaan Refleksi (Card 7)</strong> terlebih dahulu untuk membuka Kuis Cek Pemahaman.
+            </span>
+          </div>
+        ) : (
+          <QuizPanel kodeModul={meta.kode} />
+        )}
+      </section>
     </div>
   );
 }

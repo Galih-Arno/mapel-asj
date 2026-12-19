@@ -421,3 +421,5 @@ Tahapan Eksekusi:
 [SEDANG DIKERJAKAN]
 - Tahap M1: Frontend Modul 01 Kelas XI (judul sinkron, kartu vertikal, animasi pemantik + 6 aspek TP, UI Exit Ticket).
 - Tahap M2: Backend Rust + Neon tabel `reflections` + tampilkan jawaban refleksi di Dashboard Guru.
+
+[SELESAI] Tahap M1 (2026-12-19 22:54) — Frontend Modul 01 Kelas XI (judul sinkron roadmap, 8 kartu vertikal, Module01Animations.tsx + Exit Ticket wajib sebelum kuis)
