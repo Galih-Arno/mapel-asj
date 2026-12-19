@@ -64,6 +64,7 @@ pub async fn dashboard(req: Request, env: Env) -> Result<Response> {
     let db_url = get_database_url(&env)?;
     let (students, quiz_logs, lab_logs, manual_grades) =
         db::grades::get_dashboard_data(&db_url, &kelas).await?;
+    let reflections = db::grades::get_reflections_by_kelas(&db_url, &kelas).await?;
 
     Response::from_json(&json!({
         "kelas": kelas,
@@ -71,6 +72,7 @@ pub async fn dashboard(req: Request, env: Env) -> Result<Response> {
         "quizLogs": quiz_logs,
         "labLogs": lab_logs,
         "manualGrades": manual_grades,
+        "reflections": reflections,
     }))
 }
 

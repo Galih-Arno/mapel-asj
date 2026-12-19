@@ -26,6 +26,13 @@ export interface QuizQuestionPublic {
   options: string[];
 }
 
+export interface ReflectionLog {
+  nisn?: string;
+  kode_modul: string;
+  jawaban_esai: string;
+  created_at?: string;
+}
+
 export interface ProgressLog {
   kode_modul: string;
   skor: number;
@@ -39,6 +46,7 @@ export interface GuruDashboardData {
   quizLogs: { nisn: string; kode_modul: string; skor: number; durasi_detik?: number; pindah_tab?: number }[];
   labLogs: { nisn: string; kode_modul: string; skor: number }[];
   manualGrades: { nisn: string; kode_tp: string; nilai: number }[];
+  reflections?: ReflectionLog[];
 }
 
 async function reqJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -64,7 +72,7 @@ export const api = {
     reqJson<{ kelas: string; modules: ModuleItem[] }>(`/api/modules?kelas=${encodeURIComponent(kelas)}`),
 
   getProgress: (nisn: string) =>
-    reqJson<{ nisn: string; quizzes: ProgressLog[]; labs: ProgressLog[] }>(
+    reqJson<{ nisn: string; quizzes: ProgressLog[]; labs: ProgressLog[]; reflections?: ReflectionLog[] }>(
       `/api/student/progress?nisn=${encodeURIComponent(nisn)}`,
     ),
 
@@ -81,6 +89,16 @@ export const api = {
     pindah_tab: number;
   }) =>
     reqJson<{ status: 'saved' | 'duplicate'; skor: number; message: string }>('/api/submit', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  submitReflection: (payload: {
+    nisn: string;
+    kode_modul: string;
+    jawaban_esai: string;
+  }) =>
+    reqJson<{ status: string; message: string }>('/api/reflection-submit', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

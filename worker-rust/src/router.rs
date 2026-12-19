@@ -18,6 +18,7 @@ pub async fn dispatch(req: Request, env: Env) -> Result<Response> {
         (Method::Get, "/api/student/progress") => handlers::public::get_student_progress(req, env).await,
         (Method::Post, "/api/submit") => handlers::public::submit_quiz(req, env).await,
         (Method::Post, "/api/lab-submit") => handlers::public::submit_lab(req, env).await,
+        (Method::Post, "/api/reflection-submit") => handlers::public::submit_reflection(req, env).await,
 
         (Method::Post, "/api/guru/login") => handlers::guru::login(req, env).await,
         (Method::Post, "/api/guru/module-access") => handlers::guru::set_module_access(req, env).await,

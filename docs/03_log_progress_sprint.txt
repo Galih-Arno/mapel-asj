@@ -425,3 +425,5 @@ Tahapan Eksekusi:
 [SELESAI] Tahap M1 (2026-12-19 22:54) — Frontend Modul 01 Kelas XI (judul sinkron roadmap, 8 kartu vertikal, Module01Animations.tsx + Exit Ticket wajib sebelum kuis)
 
 [SELESAI] Revisi UX Kemandirian Modul 01 (2026-12-19 23:17) — Hapus input identitas ulang, hapus tombol Salin/Copy & quick-tap chips, tambah instruksi tugas bernomor di atas TerminalSim.
+
+[SELESAI] Tahap M2 (2026-12-19 23:38) — Tabel reflections di Neon, endpoint POST /api/reflection-submit, sinkronisasi progress & dashboard guru.

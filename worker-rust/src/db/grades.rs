@@ -167,3 +167,36 @@ pub async fn get_dashboard_data(
 
     Ok((students, quiz_logs, lab_logs, manual_grades))
 }
+
+pub async fn get_reflections_by_nisn(db_url: &str, nisn: &str) -> Result<Vec<Value>> {
+    neon_query(
+        db_url,
+        "SELECT kode_modul, jawaban_esai, created_at FROM reflections WHERE nisn = $1",
+        vec![json!(nisn)],
+    )
+    .await
+}
+
+pub async fn get_reflections_by_kelas(db_url: &str, kelas: &str) -> Result<Vec<Value>> {
+    neon_query(
+        db_url,
+        "SELECT r.nisn, r.kode_modul, r.jawaban_esai, r.created_at          FROM reflections r JOIN students s ON s.nisn = r.nisn WHERE s.kelas = $1",
+        vec![json!(kelas)],
+    )
+    .await
+}
+
+pub async fn upsert_reflection(
+    db_url: &str,
+    nisn: &str,
+    kode_modul: &str,
+    jawaban_esai: &str,
+) -> Result<()> {
+    neon_query(
+        db_url,
+        "INSERT INTO reflections (nisn, kode_modul, jawaban_esai, updated_at)          VALUES ($1, $2, $3, NOW())          ON CONFLICT (nisn, kode_modul) DO UPDATE SET            jawaban_esai = EXCLUDED.jawaban_esai,            updated_at = NOW()",
+        vec![json!(nisn), json!(kode_modul), json!(jawaban_esai)],
+    )
+    .await?;
+    Ok(())
+}

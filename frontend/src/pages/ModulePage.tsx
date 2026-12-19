@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Lock, MessageSquareText, UserCheck } from 'luc
 import { MODULE_CATALOG } from '../data/modules/catalog';
 import { formatKelasUi, ROADMAP_NODES } from '../data/modules/roadmap';
 import { LESSON_CONTENT } from '../data/modules/lessons';
+import { api } from '../lib/api';
 import { useStudentStore } from '../store/useStudentStore';
 import IpMapper from '../components/widgets/IpMapper';
 import TerminalSim from '../components/terminal/TerminalSim';
@@ -53,10 +54,20 @@ export default function ModulePage() {
     }
   }, [storageKey]);
 
-  const handleSaveReflection = () => {
-    if (!storageKey || reflectionText.trim().length < 10) return;
+  const handleSaveReflection = async () => {
+    if (!activeStudent || !meta || reflectionText.trim().length < 10) return;
+    const text = reflectionText.trim();
     try {
-      localStorage.setItem(storageKey, reflectionText.trim());
+      await api.submitReflection({
+        nisn: activeStudent.nisn,
+        kode_modul: meta.kode.toUpperCase(),
+        jawaban_esai: text,
+      });
+    } catch {
+      // Tetap simpan lokal sebagai fallback jika API belum di-deploy
+    }
+    try {
+      if (storageKey) localStorage.setItem(storageKey, text);
     } catch {
       // Abaikan bila storage penuh
     }

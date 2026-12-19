@@ -47,11 +47,13 @@ pub async fn get_student_progress(req: Request, env: Env) -> Result<Response> {
 
     let db_url = get_database_url(&env)?;
     let (quizzes, labs) = db::grades::get_student_progress(&db_url, &nisn).await?;
+    let reflections = db::grades::get_reflections_by_nisn(&db_url, &nisn).await?;
 
     Response::from_json(&json!({
         "nisn": nisn,
         "quizzes": quizzes,
         "labs": labs,
+        "reflections": reflections,
     }))
 }
 
@@ -142,5 +144,32 @@ pub async fn submit_lab(mut req: Request, env: Env) -> Result<Response> {
         "status": "saved",
         "skor": skor,
         "message": "Skor lab berhasil tersimpan!",
+    }))
+}
+
+pub async fn submit_reflection(mut req: Request, env: Env) -> Result<Response> {
+    let body: Value = req.json().await?;
+    let nisn = body.get("nisn").and_then(|v| v.as_str()).unwrap_or("");
+    let kode_modul = body
+        .get("kode_modul")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_uppercase();
+    let jawaban_esai = body
+        .get("jawaban_esai")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim();
+
+    if nisn.is_empty() || kode_modul.is_empty() || jawaban_esai.len() < 10 {
+        return Response::error("Jawaban refleksi minimal 10 karakter.", 400);
+    }
+
+    let db_url = get_database_url(&env)?;
+    db::grades::upsert_reflection(&db_url, nisn, &kode_modul, jawaban_esai).await?;
+
+    Response::from_json(&json!({
+        "status": "saved",
+        "message": "Jawaban refleksi berhasil tersimpan!",
     }))
 }
