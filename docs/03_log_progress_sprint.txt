@@ -237,3 +237,26 @@ Backlog Fitur (Setelah P0-P1 Stabil):
 - Perbaikan   : (1) Tambah helper csv_safe() untuk mitigasi CSV Formula Injection.
                 (2) Hapus fallback diam-diam ke ATP-01 di ModulePage.tsx; tambah tampilan 404.
                 (3) Sinkronisasi log progres selesai hingga tahap P1.
+
+------------------------------------------------------------
+[AUDIT VISUAL & ROADMAP v3.1] (2026-12-19 18:28)
+------------------------------------------------------------
+Temuan Audit Lintas Divisi (dari 4 tangkapan layar produksi):
+- [SEHAT] Rumus NA & LAB di /guru/penilaian sudah normal (ADINDA RAHMATILAH:
+          Roadmap 2/2, Kuis 70, Lab 100 -> Akhir 88, Predikat B).
+- [P1] Header & pemilih kelas ganda di /guru & /guru/penilaian masih muncul
+       di dalam area konten (duplikat dengan Sidebar GuruLayout).
+- [P0] Bug filter TP: 'XI-TP-6' tampil saat kelas aktif 'XII TJKT 2' dan
+       hilang saat 'XI TJKT 1' aktif; activeTp belum auto-reset saat ganti kelas.
+- [P0] Blok 7 Poin Materi Mendalam belum tampil di halaman live /modul/atp-01
+       (perlu cek kecocokan key LESSON_CONTENT di ModulePage.tsx & hard refresh).
+
+Roadmap Pengembangan v3.1 (Kolaborasi Tim Developer & Akademik):
+- Sprint 16: Bersihkan header/kelas ganda area guru, fix filter TP XI/XII
+             (+ auto-reset activeTp), pastikan 7 poin materi tampil di ATP-01/02.
+- Sprint 17: Tambah tombol & endpoint Reset Lab (remedial), modal konfirmasi UI
+             (hapus confirm()), sinkronkan contracts/api-spec.md.
+- Sprint 18: Isi 7 poin materi + misi lab TerminalSim (no_absen + clue teka-teki)
+             + widget SVG animasi paten untuk ATP-03 s.d. ATP-14 secara bertahap.
+- Sprint 19: Bangun Mode Presentasi Guru (layar penuh proyektor) & uji E2E
+             Worker Rust sebelum mengaktifkan vars.DEPLOY_RUST_WORKER=true.
