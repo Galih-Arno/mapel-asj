@@ -408,3 +408,16 @@ Tahapan Eksekusi:
 
 [BERIKUTNYA / NEXT FASE]
 - Eksekusi pengisian isi materi mendalam per modul (dimulai dari Kelas 11 TKJ: Modul 01 s.d. Modul 14, lalu Kelas 12 TKJ: Modul 01 s.d. Modul 09) dengan alur Memahami -> Mengaplikasi -> Merefleksi.
+
+------------------------------------------------------------
+[LOCKED] Rancangan Modul Deep Learning v4.3 (2026-12-19 22:53)
+------------------------------------------------------------
+- [OK] Standar modul dikunci di docs/05_rancangan_modul_deep_learning.txt.
+- [OK] Layout baru: 1 kolom vertikal per kartu (8 card berurutan).
+- [OK] Wajib 4 elemen (Jelaskan, Gambarkan, Analogikan, Animasikan) per aspek TP.
+- [OK] Exit Ticket (Refleksi) wajib textarea sebelum kirim/kunci kuis & tampil di Dashboard Guru.
+- [OK] Urutan eksekusi: Kelas XI (Modul 01-14) dulu, lalu Kelas XII (Modul 01-09).
+
+[SEDANG DIKERJAKAN]
+- Tahap M1: Frontend Modul 01 Kelas XI (judul sinkron, kartu vertikal, animasi pemantik + 6 aspek TP, UI Exit Ticket).
+- Tahap M2: Backend Rust + Neon tabel `reflections` + tampilkan jawaban refleksi di Dashboard Guru.

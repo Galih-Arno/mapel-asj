@@ -1,0 +1,67 @@
+============================================================
+RANCANGAN BAKU MODUL PEMBELAJARAN MENDALAM (v4.3)
+ASJ Lab Studio — Kelas XI (14 Modul) & Kelas XII (9 Modul)
+Dikunci: 2026-12-19 22:53
+============================================================
+
+1. URUTAN PENGERJAAN
+- Selesaikan seluruh modul Kelas 11 TKJ (Modul 01 s.d. Modul 14) terlebih dahulu.
+- Setelah semua modul Kelas 11 tuntas & terverifikasi live, lanjut ke Kelas 12 TKJ (Modul 01 s.d. Modul 09).
+
+2. ATURAN JUDUL & SINKRONISASI
+- Judul di halaman modul (/modul/atp-xx) WAJIB 100% sama dengan judul di Peta Belajar Siswa dan Dashboard Guru (catalog.ts & roadmap.ts).
+- Tidak boleh ada judul lama/gabungan (contoh: Modul 01 = "Pra-ASJ: Perangkat Server & IP Lokal", bukan "1.1 Pra-ASJ & Arsitektur NOS").
+
+3. TATA LETAK KARTU VERTIKAL (ONE CARD, ONE FOCUS)
+Semua poin pedagogis disusun terpisah ke bawah (1 kolom penuh, nyaman di HP & proyektor kelas):
+
+  [Card 1] Pemantik Masalah + Animasi Analogi Riil
+           - Skenario masalah nyata sesuai bacaan siswa.
+           - Wajib disertai animasi interaktif ringan (SVG + CSS/React state) yang memvisualisasikan masalah secara konkret.
+           - Contoh Modul 01: 1 Server melayani banyak pengguna (tombol Mode GUI Desktop vs Mode CLI Server).
+
+  [Card 2] Tujuan Pembelajaran (TP)
+           - Daftar target belajar yang terhubung langsung ke sub-materi di Card 3.
+
+  [Card 3] Memahami — Konsep Inti Mendalam
+           - Setiap aspek pada Tujuan Pembelajaran wajib dibahas tuntas dengan 4 elemen:
+             1) Dijelaskan (definisi & fungsi teknis)
+             2) Digambarkan (ilustrasi SVG/visual skema)
+             3) Dianalogikan (perumpamaan kehidupan sehari-hari)
+             4) Dianimasikan (interaksi/animasi ringan yang bisa dimainkan siswa)
+           - Contoh Modul 01: CPU, RAM, Storage, NIC, GUI vs CLI, dan IP Lokal Unik (192.168.10.<absen>).
+
+  [Card 4] Mengaplikasi — Panduan CLI
+           - Blok perintah Debian 12 dengan penjelasan fungsi tiap perintah & tombol salin (one-click copy).
+
+  [Card 5] Lab Simulasi Interaktif
+           - Terikat identitas siswa aktif (StudentBar -> IpMapper -> TerminalSim ramah layar HP).
+
+  [Card 6] Klinik Troubleshooting (Error & Fix)
+           - Kartu diagnostik pesan galat umum beserta penyebab dan solusi praktis.
+
+  [Card 7] Pertanyaan Refleksi (Exit Ticket) — INPUT WAJIB SEBELUM KUNCI
+           - Ditempatkan SEBELUM tombol kirim/kunci kuis akhir.
+           - Menggunakan kotak textarea agar setiap siswa menuliskan pemikiran & daya tangkapnya sendiri.
+           - Tersimpan ke database Neon (tabel reflections) dan terkunci read-only setelah dikirim.
+           - Wajib tampil di Dashboard Guru (modal Buka Nilai 2 Rombel / detail siswa).
+
+  [Card 8] Kuis Cek Pemahaman & Kirim Final
+           - 1x kesempatan (server-side grading), tanpa tombol Ulangi Kuis dan tanpa Unduh CSV di sisi siswa.
+
+4. RENCANA EKSEKUSI BERTAHAP MODUL 01 (KELAS XI)
+- Tahap M1 (Frontend):
+  * Sinkronkan judul Modul 01 di halaman modul.
+  * Ubah layout 7 poin pedagogis menjadi 8 kartu vertikal penuh ke bawah.
+  * Bangun komponen animasi ringan `Module01Animations.tsx`:
+    - Animasi Pemantik (1 Server vs Banyak Pengguna: GUI vs CLI)
+    - Animasi & visual 6 aspek TP (CPU, RAM, Storage, NIC, GUI vs CLI, IP Lokal Unik & simulasi bentrok)
+  * Pasang Card 7 Pertanyaan Refleksi (textarea Exit Ticket) sebelum Kuis.
+  * Verifikasi build lokal: `npx tsc --noEmit && npm run build`.
+
+- Tahap M2 (Backend Rust + Neon + Dashboard Guru):
+  * Tambah migrasi tabel `reflections` (nisn, kode_modul, jawaban_esai, created_at, UNIQUE (nisn, kode_modul)).
+  * Tambah endpoint `POST /api/reflection-submit` di worker-rust.
+  * Sertakan data `reflections` pada `GET /api/student/progress` dan `GET /api/guru/dashboard`.
+  * Tampilkan jawaban refleksi siswa di modal Dashboard Guru.
+  * Deploy worker & verifikasi end-to-end.
