@@ -30,7 +30,7 @@ export default function GuruAccessPage() {
         <div className="text-center space-y-1">
           <ShieldCheck className="mx-auto text-cyan-300" size={28} />
           <h1 className="text-xl font-extrabold text-white">Kontrol Kelas Guru</h1>
-          <p className="text-xs text-slate-400">Masuk menggunakan GURU_KEY.</p>
+          <p className="text-xs text-slate-400">Masukkan kode akses guru untuk mengelola kelas.</p>
         </div>
         <input
           type="password"

@@ -6,27 +6,14 @@ use crate::db;
 use crate::domain::grading::{hitung_nilai_akhir, predikat_kktp};
 
 fn is_authorized(req: &Request, env: &Env) -> bool {
-    let expected = match get_guru_key(env) {
-        Ok(k) => k,
-        Err(_) => return false,
+    let Ok(guru_key) = get_guru_key(env) else {
+        return false;
     };
-
     if let Ok(Some(auth)) = req.headers().get("Authorization") {
         if let Some(token) = auth.strip_prefix("Bearer ") {
-            if token == expected {
-                return true;
-            }
+            return token.trim() == guru_key;
         }
     }
-
-    if let Ok(url) = req.url() {
-        if let Some((_, key)) = url.query_pairs().find(|(k, _)| k == "key") {
-            if key == expected {
-                return true;
-            }
-        }
-    }
-
     false
 }
 

@@ -35,6 +35,7 @@ export interface ProgressLog {
 export interface GuruDashboardData {
   kelas: string;
   students: Student[];
+  modules?: ModuleItem[];
   quizLogs: { nisn: string; kode_modul: string; skor: number; durasi_detik?: number; pindah_tab?: number }[];
   labLogs: { nisn: string; kode_modul: string; skor: number }[];
   manualGrades: { nisn: string; kode_tp: string; nilai: number }[];
@@ -133,6 +134,19 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  exportCsvUrl: (kelas: string, token: string) =>
-    `${API_BASE}/api/export-csv?kelas=${encodeURIComponent(kelas)}&key=${encodeURIComponent(token)}`,
+  exportCsv: async (kelas: string, token: string): Promise<void> => {
+    const res = await fetch(`${API_BASE}/api/export-csv?kelas=${encodeURIComponent(kelas)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error(`Gagal ekspor CSV (HTTP ${res.status})`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jurnal-nilai-${kelas.toLowerCase().replace(/\s+/g, '-')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
 };

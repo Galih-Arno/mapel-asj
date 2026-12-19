@@ -17,7 +17,7 @@ export default function IpMapper() {
   const domain = `siswa${String(absen).padStart(2, '0')}.lab.local`;
 
   const copyValue = (key: string, val: string) => {
-    navigator.clipboard.writeText(val);
+    try { void navigator.clipboard.writeText(val); } catch { /* abaikan bila tidak didukung */ }
     setCopied(key);
     setTimeout(() => setCopied(null), 1500);
   };

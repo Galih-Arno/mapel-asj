@@ -18,7 +18,7 @@ pub async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
 
 fn with_cors(mut res: Response) -> Response {
     let headers = res.headers_mut();
-    let _ = headers.set("Access-Control-Allow-Origin", "*");
+    let _ = headers.set("Access-Control-Allow-Origin", "https://galih-arno.github.io");
     let _ = headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
     let _ = headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
     res

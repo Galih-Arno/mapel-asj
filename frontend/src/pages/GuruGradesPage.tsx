@@ -142,14 +142,20 @@ export default function GuruGradesPage() {
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
           </button>
-          <a
-            href={api.exportCsvUrl(kelas, token)}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await api.exportCsv(kelas, token);
+                notify('CSV berhasil diunduh.');
+              } catch (e) {
+                notify((e as Error).message || 'Gagal ekspor CSV.');
+              }
+            }}
             className="px-3.5 py-2 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5"
           >
             <Download size={14} /> Ekspor CSV
-          </a>
+          </button>
         </div>
       </div>
 
