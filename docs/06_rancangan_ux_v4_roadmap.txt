@@ -48,3 +48,20 @@ Total Kurikulum: 23 Modul (14 Kelas 11 + 9 Kelas 12)
    - /guru/penilaian mengagregasi nilai modul mikro ke TP induk tanpa tabrakan
      kode lintas jenjang (XI-TP1..TP6 vs XII-TP1..TP4).
    - Standar tiap modul: 7 poin materi + 1 visual SVG animatif + Lab + Kuis/Esai.
+
+5. REDESIGN DASHBOARD GURU v4.2 (2026-12-19 22:11)
+   Navigasi: Top Navbar (tanpa sidebar)
+   Menu: [ Modul ] [ Penilaian ] [ Peta Belajar Siswa ] [ Keluar ]
+
+   A. Menu Modul (/guru)
+      - Switcher 2 jenjang: Kelas 11 TKJ (14 Modul) | Kelas 12 TKJ (9 Modul).
+      - Daftar kartu modul mengacu pada roadmap.ts (sinkron dengan siswa).
+      - Klik 1 modul -> Panel/Modal berisi:
+        1) Kontrol Akses: Buka Kunci / Kunci per rombel (TKJ 1 & TKJ 2) + tombol cepat keduanya.
+        2) Buka Nilai: Tampilan nilai 2 rombel berdampingan/tab (No, Nama, Status
+           Mengerjakan, Kuis, Lab, Reset Remedial) per modul.
+
+   B. Menu Penilaian (/guru/penilaian)
+      - Filter 4 rombel: 11 TKJ 1 | 11 TKJ 2 | 12 TKJ 1 | 12 TKJ 2.
+      - Tab TP sesuai jenjang (XI-TP1..TP6 atau XII-TP1..TP4).
+      - Tabel leger ringkas (Kuis 25%, Lab 35%, STS 20%, SAS 20%, Akhir, Pred) + Ekspor CSV.

@@ -361,3 +361,32 @@ Keputusan Disepakati:
    - Rumus nilai akhir tetap: 25% Kuis + 35% Lab + 20% STS + 20% SAS (KKTP 75).
 
 [SELESAI] Sinkronisasi 23 Modul roadmap.ts & catalog.ts (2026-12-19 21:44) — TP unik XI-TP1..TP6 & XII-TP1..TP4, Mail Server pindah ke XI Sem 2, Kelas XII ditambah Refresh CLI & Proyek Mandiri.
+
+------------------------------------------------------------
+[UPDATE STATUS SISWA & RANCANGAN REDESIGN DASHBOARD GURU v4.2] (2026-12-19 22:11)
+------------------------------------------------------------
+Status Sisi Siswa:
+- [OK] Alur Home (2 Card Kelas 11/12 TKJ) -> Modal Identitas -> Peta 23 Modul
+       Vertikal (14 XI + 9 XII) sudah sesuai & diterima.
+- [NEXT] Pengisian materi mendalam per modul dilanjutkan setelah Dashboard Guru rapi.
+
+Rancangan Redesign Dashboard Guru (Ganti Sidebar -> Top Navbar 4 Menu):
+- Masalah lama: Redundansi kontrol kelas & tombol Keluar/Penilaian di sidebar,
+  header kartu, dan pill kelas; 14 ATP bercampur tanpa pemisah kelas 11/12.
+- Desain baru (Top Navbar):
+  1. Menu "Modul" (/guru):
+     - Pilihan 2 jenjang: Kelas 11 TKJ (14 Modul) & Kelas 12 TKJ (9 Modul).
+     - Klik kartu modul -> Modal/Panel dengan 2 aksi utama:
+       (a) Buka Kunci / Kunci (saklar per rombel + opsi kedua rombel sekaligus).
+       (b) Buka Nilai (daftar nilai 2 rombel: TKJ 1 & TKJ 2, daftar nama siswa,
+           skor kuis/lab, & status Sudah/Belum Mengerjakan).
+  2. Menu "Penilaian" (/guru/penilaian):
+     - Rekap nilai berbasis TP (XI-TP1..TP6 / XII-TP1..TP4).
+     - Filter 4 rombel (11 TKJ 1, 11 TKJ 2, 12 TKJ 1, 12 TKJ 2) + Ekspor CSV.
+  3. Menu "Peta Belajar Siswa" (/).
+  4. Menu "Keluar" (logout sesi guru).
+
+Tahapan Eksekusi:
+- Tahap G1: Refactor GuruLayout.tsx (Sidebar -> Top Navbar 4 menu).
+- Tahap G2: Rombak GuruAccessPage.tsx (2 jenjang, kartu modul, modal Kunci & Nilai 2 rombel).
+- Tahap G3: Rapikan GuruGradesPage.tsx (hapus header ganda, filter 4 rombel & TP).
