@@ -6,6 +6,7 @@ import {
   Lock,
   LockOpen,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -146,6 +147,21 @@ export default function GuruAccessPage() {
       setToast(`${kodeAtp} ${unlock ? 'dibuka' : 'dikunci'} untuk kedua rombel`);
     } catch (e) {
       setToast((e as Error).message || 'Gagal mengubah akses kedua rombel.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleResetStudent = async (nisn: string, nama: string, kodeAtp: string) => {
+    if (!token) return;
+    if (!window.confirm(`Hapus/reset nilai uji coba ${kodeAtp} untuk ${nama}?`)) return;
+    setActionBusy(true);
+    try {
+      await api.guruResetAttempt({ nisn, kode_modul: kodeAtp }, token);
+      await loadBothRombel();
+      setToast(`Nilai ${kodeAtp} milik ${nama} berhasil direset.`);
+    } catch (e) {
+      setToast((e as Error).message || 'Gagal mereset nilai siswa.');
     } finally {
       setActionBusy(false);
     }
@@ -536,12 +552,13 @@ export default function GuruAccessPage() {
                             <th className="py-3 px-4">Status</th>
                             <th className="py-3 px-4 text-center">Kuis</th>
                             <th className="py-3 px-4 text-center">Lab</th>
+                            <th className="py-3 px-4 text-right">Aksi</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-800/70">
                           {filteredRows.length === 0 ? (
                             <tr>
-                              <td colSpan={5} className="py-8 text-center text-slate-500">
+                              <td colSpan={6} className="py-8 text-center text-slate-500">
                                 {fetching ? 'Memuat data siswa...' : 'Tidak ada data siswa pada filter ini.'}
                               </td>
                             </tr>
@@ -568,6 +585,20 @@ export default function GuruAccessPage() {
                                 </td>
                                 <td className="py-2.5 px-4 text-center font-mono text-emerald-200">
                                   {row.lab !== null ? row.lab : '—'}
+                                </td>
+                                <td className="py-2.5 px-4 text-right">
+                                  {row.done ? (
+                                    <button
+                                      type="button"
+                                      disabled={actionBusy}
+                                      onClick={() => void handleResetStudent(row.nisn, row.nama, activeNode.kodeAtp)}
+                                      className="px-2.5 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200 hover:bg-amber-900/70 text-[11px] font-bold inline-flex items-center gap-1 transition disabled:opacity-50"
+                                    >
+                                      <RotateCcw size={11} /> Reset
+                                    </button>
+                                  ) : (
+                                    <span className="text-[11px] text-slate-600">—</span>
+                                  )}
                                 </td>
                               </tr>
                             ))

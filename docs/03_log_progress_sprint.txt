@@ -396,3 +396,15 @@ Tahapan Eksekusi:
 [SELESAI] Tahap G2 (2026-12-19 22:16) — Rombak GuruAccessPage.tsx (Menu Modul 2 jenjang XI/XII, modal Buka Kunci/Kunci & Buka Nilai 2 rombel)
 
 [SELESAI] Tahap G3 (2026-12-19 22:20) — Rapikan GuruGradesPage.tsx (GuruLayout navbar, filter 4 rombel & TP jenjang, fix NaN skor_lab, normalisasi bobot akhir, key anti-stale STS/SAS)
+
+------------------------------------------------------------
+[SELESAI] Dashboard Guru v4.2 Lengkap (2026-12-19 22:33)
+------------------------------------------------------------
+- [OK] G1: Top Navbar 4 menu (Modul, Penilaian, Peta Belajar Siswa, Keluar) di GuruLayout.tsx.
+- [OK] G2: Menu Modul 2 jenjang (14 Modul XI & 9 Modul XII) + Modal Buka Kunci/Kunci & Buka Nilai 2 rombel di GuruAccessPage.tsx.
+- [OK] G3: Menu Penilaian filter 4 rombel, tab TP jenjang, fix NaN lab, normalisasi bobot 25/35/20/20 & api.exportCsv di GuruGradesPage.tsx.
+- [OK] Tombol Reset nilai uji coba/remedial ditambahkan di kolom Aksi modal Buka Nilai (2 Rombel).
+- [OK] Console browser bersih (0 error) di /guru, /guru/penilaian, dan modal Buka Nilai.
+
+[BERIKUTNYA / NEXT FASE]
+- Eksekusi pengisian isi materi mendalam per modul (dimulai dari Kelas 11 TKJ: Modul 01 s.d. Modul 14, lalu Kelas 12 TKJ: Modul 01 s.d. Modul 09) dengan alur Memahami -> Mengaplikasi -> Merefleksi.
