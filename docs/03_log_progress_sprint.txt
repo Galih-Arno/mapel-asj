@@ -359,3 +359,5 @@ Keputusan Disepakati:
    - Seluruh 23 modul wajib sinkron antara Peta Siswa, /guru, dan /guru/penilaian.
    - Pisahkan kode TP lintas jenjang (XI-TP1..TP6 vs XII-TP1..TP4) agar tidak bentrok.
    - Rumus nilai akhir tetap: 25% Kuis + 35% Lab + 20% STS + 20% SAS (KKTP 75).
+
+[SELESAI] Sinkronisasi 23 Modul roadmap.ts & catalog.ts (2026-12-19 21:44) — TP unik XI-TP1..TP6 & XII-TP1..TP4, Mail Server pindah ke XI Sem 2, Kelas XII ditambah Refresh CLI & Proyek Mandiri.
