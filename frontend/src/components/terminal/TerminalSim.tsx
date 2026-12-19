@@ -37,7 +37,7 @@ export default function TerminalSim({ kodeModul }: { kodeModul: string }) {
   const [logs, setLogs] = useState<{ cmd: string; out: string }[]>([
     {
       cmd: 'init',
-      out: `Lab ${kodeModul} siap. Selesaikan misi di bawah lalu simpan skor lab (Mode Latihan tetap aktif setelah terkunci).`,
+      out: `Lab ${kodeModul} siap. Baca instruksi tugas di atas terminal, lalu ketik perintah Linux secara mandiri dan tekan Enter. Setelah semua tugas selesai, klik Simpan Lab.`,
     },
   ]);
 
@@ -177,18 +177,6 @@ export default function TerminalSim({ kodeModul }: { kodeModul: string }) {
       </div>
 
       {/* Tombol Cepat HP */}
-      <div className="px-3 py-2 bg-slate-950/70 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto">
-        {QUICK_CMDS.map((c) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => runCmd(c)}
-            className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-cyan-300 hover:border-cyan-400 shrink-0"
-          >
-            {c}
-          </button>
-        ))}
-      </div>
 
       <div className="p-4 bg-[#060711] font-mono text-xs sm:text-sm h-52 overflow-y-auto space-y-2.5">
         {logs.map((l, i) => (

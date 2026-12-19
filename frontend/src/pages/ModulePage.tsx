@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Copy, Lock, MessageSquareText } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Lock, MessageSquareText, UserCheck } from 'lucide-react';
 import { MODULE_CATALOG } from '../data/modules/catalog';
-import { ROADMAP_NODES } from '../data/modules/roadmap';
+import { formatKelasUi, ROADMAP_NODES } from '../data/modules/roadmap';
 import { LESSON_CONTENT } from '../data/modules/lessons';
 import { useStudentStore } from '../store/useStudentStore';
-import StudentBar from '../components/ui/StudentBar';
 import IpMapper from '../components/widgets/IpMapper';
 import TerminalSim from '../components/terminal/TerminalSim';
 import QuizPanel from '../components/quiz/QuizPanel';
@@ -24,8 +23,6 @@ export default function ModulePage() {
   const displayNomor = roadmapMatch ? `Modul ${roadmapMatch.nomor}` : meta?.kode || '';
   const displayJudul = roadmapMatch ? roadmapMatch.judul : meta?.judul || '';
   const displayRingkasan = roadmapMatch ? roadmapMatch.ringkasan : meta?.ringkasan || '';
-
-  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
 
   // State Exit Ticket / Refleksi (lokal di Tahap M1, terhubung ke Neon di Tahap M2)
   const storageKey =
@@ -64,12 +61,6 @@ export default function ModulePage() {
       // Abaikan bila storage penuh
     }
     setReflectionSaved(true);
-  };
-
-  const handleCopy = (cmd: string) => {
-    void navigator.clipboard?.writeText(cmd);
-    setCopiedCmd(cmd);
-    setTimeout(() => setCopiedCmd(null), 1500);
   };
 
   if (!meta) {
@@ -210,14 +201,6 @@ export default function ModulePage() {
                   </code>
                   <p className="text-xs text-slate-400">{s.fungsi}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(s.perintah)}
-                  className="self-start sm:self-center px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 hover:border-cyan-400/60 inline-flex items-center gap-1.5 shrink-0 transition"
-                >
-                  <Copy size={12} />
-                  {copiedCmd === s.perintah ? 'Tersalin!' : 'Salin'}
-                </button>
               </div>
             ))}
           </div>
@@ -231,8 +214,55 @@ export default function ModulePage() {
         <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-300 block">
           5. Lab Simulasi Interaktif
         </span>
-        <StudentBar />
+        {activeStudent ? (
+          <div className="rounded-xl border border-emerald-500/30 bg-slate-950/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <UserCheck size={16} className="text-emerald-300 shrink-0" />
+              <div className="text-xs sm:text-sm">
+                <span className="font-mono font-bold text-cyan-300">
+                  {formatKelasUi(activeStudent.kelas)} • Absen #{String(activeStudent.no_absen).padStart(2, '0')}
+                </span>
+                <span className="mx-2 text-slate-600">|</span>
+                <span className="font-extrabold text-white">{activeStudent.nama}</span>
+              </div>
+            </div>
+            <Link
+              to="/"
+              className="text-[11px] font-bold text-slate-400 hover:text-cyan-300 transition"
+            >
+              Ganti di Peta Belajar →
+            </Link>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+            <span>Identitas siswa belum dipilih. Kembali ke Peta Belajar untuk memilih kelas dan namamu.</span>
+            <Link to="/" className="font-bold underline hover:text-white">
+              Pilih Identitas →
+            </Link>
+          </div>
+        )}
         <IpMapper />
+        {isModul01 && (
+          <div className="rounded-xl border border-sky-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-mono font-bold uppercase tracking-wider text-sky-300">
+              Instruksi Tugas Praktikum (Kerjakan Secara Mandiri)
+            </div>
+            <p className="text-xs text-slate-400">
+              Ketik sendiri perintah yang sesuai di terminal di bawah (tanpa tombol bantuan). Rujuk kembali <strong>Card 4: Panduan CLI</strong> jika lupa perintahnya.
+            </p>
+            <ol className="text-xs text-slate-200 list-decimal list-inside space-y-1.5 leading-relaxed">
+              <li>
+                <strong>Periksa antarmuka jaringan &amp; alamat IP aktif</strong> yang sedang digunakan oleh server lab.
+              </li>
+              <li>
+                <strong>Buat satu direktori (folder) kerja baru</strong> bernama <code className="text-emerald-300 font-mono">asj</code> untuk menyimpan berkas praktikum.
+              </li>
+              <li>
+                <strong>Uji konektivitas jaringan</strong> dari server menuju alamat <strong>gateway lokal</strong> yang tertera pada kartu Alokasi IP di atas.
+              </li>
+            </ol>
+          </div>
+        )}
         <TerminalSim kodeModul={meta.kode} />
       </section>
 
