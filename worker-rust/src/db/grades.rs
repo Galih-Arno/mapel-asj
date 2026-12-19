@@ -13,7 +13,7 @@ pub async fn get_student_progress(db_url: &str, nisn: &str) -> Result<(Vec<Value
 
     let labs = neon_query(
         db_url,
-        "SELECT kode_modul, skor, created_at FROM lab_logs WHERE nisn = $1",
+        "SELECT kode_modul, skor_lab AS skor, created_at FROM lab_logs WHERE nisn = $1",
         vec![json!(nisn)],
     )
     .await?;

@@ -5,6 +5,35 @@ import { api, KELAS_LIST, Student } from '../lib/api';
 import { MODULE_CATALOG } from '../data/modules/catalog';
 import { useGuruStore } from '../store/useGuruStore';
 
+const toFiniteScore = (obj: unknown, ...keys: string[]): number | null => {
+  if (!obj || typeof obj !== 'object') return null;
+  const rec = obj as Record<string, unknown>;
+  for (const k of keys) {
+    const v = rec[k];
+    if (v !== undefined && v !== null && v !== '') {
+      const n = Number(v);
+      if (Number.isFinite(n)) return n;
+    }
+  }
+  return null;
+};
+
+const calcNormalizedFinal = (
+  avgQ: number | null,
+  avgL: number | null,
+  sts: number | null,
+  sas: number | null
+): number | null => {
+  let weighted = 0;
+  let totalWeight = 0;
+  if (avgQ !== null && Number.isFinite(avgQ)) { weighted += avgQ * 0.25; totalWeight += 0.25; }
+  if (avgL !== null && Number.isFinite(avgL)) { weighted += avgL * 0.35; totalWeight += 0.35; }
+  if (sts !== null && Number.isFinite(sts))   { weighted += sts * 0.20;  totalWeight += 0.20; }
+  if (sas !== null && Number.isFinite(sas))   { weighted += sas * 0.20;  totalWeight += 0.20; }
+  return totalWeight > 0 ? Math.round(weighted / totalWeight) : null;
+};
+
+
 const KKTP = 75;
 
 function predikat(n: number | null) {
@@ -71,13 +100,13 @@ export default function GuruGradesPage() {
       const completedCount = completedCodes.size;
 
       const avgQ = qTp.length ? Math.round(qTp.reduce((a, b) => a + b.skor, 0) / qTp.length) : null;
-      const avgL = lTp.length ? Math.round(lTp.reduce((a, b) => a + b.skor, 0) / lTp.length) : null;
+      const avgL = lTp.length ? Math.round(lTp.reduce((a, b) => a + (toFiniteScore(b, 'skor_lab', 'skor') ?? 0), 0) / lTp.length) : null;
       const sts = manualGrades.find((g) => g.nisn === s.nisn && g.kode_tp === 'STS')?.nilai ?? null;
       const sas = manualGrades.find((g) => g.nisn === s.nisn && g.kode_tp === 'SAS')?.nilai ?? null;
 
       const hasAny = avgQ !== null || avgL !== null || sts !== null || sas !== null;
       const akhir = hasAny
-        ? Math.round(0.25 * (avgQ ?? 0) + 0.35 * (avgL ?? 0) + 0.2 * (sts ?? 0) + 0.2 * (sas ?? 0))
+        ? calcNormalizedFinal(avgQ, avgL, sts, sas)
         : null;
 
       return { student: s, qTp, lTp, completedCount, avgQ, avgL, sts, sas, akhir };
