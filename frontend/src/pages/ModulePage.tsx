@@ -32,7 +32,7 @@ export default function ModulePage() {
     );
   }
 
-  const lesson = LESSON_CONTENT[meta.kode];
+  const lesson = LESSON_CONTENT[meta.kode.toUpperCase()];
 
   return (
     <div className="space-y-6">
