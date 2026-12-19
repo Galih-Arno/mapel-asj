@@ -363,7 +363,6 @@ export default function GuruGradesPage() {
         </div>
       )}
     </div>
-      </div>
     </GuruLayout>
   );
 }

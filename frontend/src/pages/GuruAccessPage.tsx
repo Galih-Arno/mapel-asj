@@ -135,7 +135,6 @@ export default function GuruAccessPage() {
         ))}
       </div>
     </div>
-      </div>
     </GuruLayout>
   );
 }
