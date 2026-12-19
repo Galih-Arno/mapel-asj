@@ -9,7 +9,27 @@ import QuizPanel from '../components/quiz/QuizPanel';
 
 export default function ModulePage() {
   const { slug } = useParams();
-  const meta = MODULE_CATALOG.find((m) => m.slug === slug) || MODULE_CATALOG[0];
+  const meta = MODULE_CATALOG.find((m) => m.slug === slug);
+
+  if (!meta) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="inline-flex items-center px-3 py-1 rounded-full bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs font-mono">
+          404 • Modul Tidak Ditemukan
+        </div>
+        <h1 className="text-2xl font-bold text-white">Modul "{slug}" tidak tersedia</h1>
+        <p className="text-sm text-slate-400">
+          Pastikan tautan modul sesuai dengan daftar Peta Belajar 14 ATP.
+        </p>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition"
+        >
+          <ArrowLeft size={16} /> Kembali ke Peta Belajar
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
