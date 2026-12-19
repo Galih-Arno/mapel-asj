@@ -260,3 +260,34 @@ Roadmap Pengembangan v3.1 (Kolaborasi Tim Developer & Akademik):
              + widget SVG animasi paten untuk ATP-03 s.d. ATP-14 secara bertahap.
 - Sprint 19: Bangun Mode Presentasi Guru (layar penuh proyektor) & uji E2E
              Worker Rust sebelum mengaktifkan vars.DEPLOY_RUST_WORKER=true.
+
+------------------------------------------------------------
+[EVALUASI & RANCANGAN TERSTRUKTUR v3.2] (2026-12-19 18:58)
+------------------------------------------------------------
+Status Live ATP-01:
+- [SEHAT] 7 Poin Materi Pembelajaran Mendalam sudah tayang utuh & rapi
+          di /modul/atp-01 bersama StudentBar, IpMapper, dan TerminalSim.
+
+Hasil Diskusi Lintas Tim (Developer + Akademik Kurikulum Merdeka):
+1. Sinkronisasi Kuis & Jawaban Esai / Refleksi (Exit Ticket):
+   - Rencana DB : migrations/005_essay_reflections.sql (tabel reflections:
+                  nisn, kode_modul, jawaban_esai, created_at, UNIQUE nisn+kode_modul).
+   - Rencana BE : POST /api/reflection-submit + sertakan reflections di
+                  GET /api/guru/dashboard & GET /api/student/progress.
+   - Rencana UI : Textarea jawaban esai di siswa (terkunci setelah kirim) &
+                  penampil jawaban esai di Modal Detail Siswa (/guru/penilaian).
+
+2. Standar Widget SVG Animatif & Aplikatif (14 ATP):
+   - Setiap modul wajib memiliki 1 komponen SVG animatif ringan di dalam
+     blok Poin 3 (Konsep Inti) agar menarik & aplikatif di proyektor/HP:
+     ATP-01 (GUI vs CLI meter), ATP-02 (FHS Tree & pipe), ATP-03 (Partisi LVM),
+     ATP-04 (chmod & Telnet vs SSH), ATP-05 (DHCP DORA), ATP-06 (DNS Resolver),
+     ATP-07 (FTP/SFTP/SMB), ATP-08 (HTTP/HTTPS VHost), ATP-09 (Web->MariaDB),
+     ATP-10 (SMTP/IMAP/POP3), ATP-11 (Shared/VPS/Dedicated), ATP-12 (VM vs Docker),
+     ATP-13 (VPN Tunnel & Firewall), ATP-14 (Backup 3-2-1 & Monitoring).
+
+Urutan Eksekusi Selanjutnya (Terstruktur per ATP):
+- Tahap A: Bangun skema 005_essay_reflections.sql + integrasi UI esai siswa & guru.
+- Tahap B: Lengkapi animasi SVG ATP-01 (Desktop vs Server CLI + aliran IP/Gateway).
+- Tahap C: Eksekusi bertahap 1 per 1 untuk ATP-02 s.d. ATP-14 (7 poin materi +
+           widget SVG animatif + misi lab TerminalSim + bank soal server-side).
