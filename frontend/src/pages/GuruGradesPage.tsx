@@ -47,9 +47,10 @@ function predikat(n: number | null) {
 
 export default function GuruGradesPage() {
   const { token, kelas, data, loading, setKelas, refresh } = useGuruStore();
+  const activeTingkat = kelas.startsWith('XII') ? 'XII' : 'XI';
   const tpList = useMemo(() => {
     const map = new Map<string, { tpKode: string; lingkupMateri: string; modules: typeof MODULE_CATALOG }>();
-    for (const m of MODULE_CATALOG) {
+    for (const m of MODULE_CATALOG.filter((item) => item.tingkat === activeTingkat)) {
       const cur = map.get(m.tpKode);
       if (!cur) {
         map.set(m.tpKode, { tpKode: m.tpKode, lingkupMateri: m.lingkupMateri, modules: [m] });
@@ -58,7 +59,7 @@ export default function GuruGradesPage() {
       }
     }
     return Array.from(map.values());
-  }, []);
+  }, [activeTingkat]);
 
   const [selectedTp, setSelectedTp] = useState<string>(tpList[0]?.tpKode || 'TP-1');
   const [onlyCompleted, setOnlyCompleted] = useState<boolean>(true);

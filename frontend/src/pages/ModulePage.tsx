@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { MODULE_CATALOG } from '../data/modules/catalog';
+import { LESSON_CONTENT } from '../data/modules/lessons';
 import StudentBar from '../components/ui/StudentBar';
 import IpMapper from '../components/widgets/IpMapper';
 import TerminalSim from '../components/terminal/TerminalSim';
@@ -30,6 +31,8 @@ export default function ModulePage() {
       </div>
     );
   }
+
+  const lesson = LESSON_CONTENT[meta.kode];
 
   return (
     <div className="space-y-6">
