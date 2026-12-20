@@ -343,4 +343,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Apa perbedaan fungsi antara snapshot VM dan backup konfigurasi menggunakan tar/rsync?',
     ],
   },
+  'XI-MODUL-09': {
+    kode: 'XI-MODUL-09',
+    pemantik:
+      'Bayangkan sebuah lab sekolah memiliki 36 komputer dan puluhan HP siswa. Mengatur alamat IP satu per satu secara manual sangat rawan bentrok dan membuang waktu—bagaimana DHCP Server membagikan alamat IP otomatis secara tertib?',
+    tujuan: [
+      'Menjelaskan urutan siklus paket DORA (Discover, Offer, Request, Acknowledge) pada DHCP.',
+      'Merancang rentang pool IP, gateway, DNS, dan default-lease-time pada konfigurasi DHCP.',
+      'Menerapkan Static IP Binding berbasis MAC Address untuk perangkat penting seperti printer jaringan.',
+      'Memantau daftar sewa IP aktif di dhcpd.leases dan mengidentifikasi bahaya Rogue DHCP Server.',
+    ],
+    konsepInti: [
+      {
+        judul: 'Siklus Paket DORA',
+        isi: 'Klien meminta IP lewat 4 langkah berurutan: Discover (broadcast), Offer (tawaran IP dari server), Request (pilihan klien), dan Acknowledge (konfirmasi akhir).',
+      },
+      {
+        judul: 'Pool Dinamis & Lease Time',
+        isi: 'Range/pool menentukan rentang IP yang tersedia bagi klien, sedangkan default-lease-time menentukan durasi peminjaman sebelum diperbarui.',
+      },
+      {
+        judul: 'Static IP Binding (MAC)',
+        isi: 'Mengikat MAC Address perangkat penting ke satu IP tetap (fixed-address) agar alamat printer, AP, atau server tidak berubah saat restart.',
+      },
+      {
+        judul: 'Berkas Leases & Keamanan',
+        isi: 'Seluruh sewa IP aktif tercatat di /var/lib/dhcp/dhcpd.leases. Rogue DHCP Server berbahaya karena dapat mengirim gateway atau DNS palsu ke klien.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'cat /etc/dhcp/dhcpd.conf', fungsi: 'Memeriksa konfigurasi subnet, range pool, gateway, dan static binding DHCP.' },
+      { perintah: 'systemctl status isc-dhcp-server', fungsi: 'Memastikan layanan ISC DHCP Server aktif berjalan pada UDP port 67.' },
+      { perintah: 'cat /var/lib/dhcp/dhcpd.leases', fungsi: 'Melihat daftar alamat IP yang sedang aktif disewa oleh perangkat klien.' },
+      { perintah: 'dhclient -v enp0s3', fungsi: 'Menguji permintaan alamat IP dinamis dari sisi klien beserta log siklus DORA.' },
+    ],
+    troubleshooting: [
+      { error: 'No subnet declaration for enp0s3', solusi: 'Pastikan alamat IP antarmuka server berada di segmen jaringan yang sama dengan blok subnet di dhcpd.conf.' },
+      { error: 'IP Conflict / Klien dapat gateway salah', solusi: 'Periksa apakah ada perangkat Rogue DHCP lain yang aktif membagikan IP di jaringan lokal.' },
+    ],
+    refleksi: [
+      'Mengapa printer jaringan atau server sebaiknya memakai Static IP Binding dibanding IP pool dinamis biasa?',
+      'Apa risiko keamanan yang terjadi jika sebuah Rogue DHCP Server menyala di jaringan sekolah?',
+    ],
+  },
 };
