@@ -84,6 +84,9 @@ export default function GuruGradesPage() {
   const [filterMode, setFilterMode] = useState<'all' | 'progress' | 'complete'>('all');
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [draftGrades, setDraftGrades] = useState<Record<string, string>>({});
+
+  useEffect(() => { setDraftGrades({}); }, [kelas, selectedTp]);
 
   // Sinkronkan selectedTp saat pindah jenjang kelas
   useEffect(() => {
@@ -354,7 +357,16 @@ export default function GuruGradesPage() {
                             key={`${s.nisn}-${kelas}-${tp}-${current ?? 'empty'}`}
                             type="text"
                             inputMode="numeric"
-                            defaultValue={current ?? ''}
+                            value={draftGrades[`${s.nisn}-${kelas}-${tp}`] ?? (current !== undefined && current !== null ? String(current) : '')}
+                            onChange={(e) => {
+                              const nextVal = e.target.value;
+                              if (nextVal === '' || /^\d{1,3}$/.test(nextVal)) {
+                                setDraftGrades((prev) => ({
+                                  ...prev,
+                                  [`${s.nisn}-${kelas}-${tp}`]: nextVal,
+                                }));
+                              }
+                            }}
                             placeholder="—"
                             onBlur={async (e) => {
                               const raw = e.target.value.trim();
@@ -456,6 +468,44 @@ export default function GuruGradesPage() {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Jawaban Esai / Refleksi (Exit Ticket) */}
+            <div className="rounded-xl border border-purple-500/30 bg-slate-950/70 p-3.5 space-y-2 max-h-44 overflow-y-auto">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-purple-300">
+                Refleksi / Exit Ticket Siswa
+              </div>
+              {(() => {
+                const atpSet = new Set(activeTpMeta.modules.map((m) => m.kode.toUpperCase()));
+                const allRefs =
+                  (data as { reflections?: { nisn?: string; kode_modul: string; jawaban_esai: string }[] } | null)
+                    ?.reflections || [];
+                const refs = allRefs.filter(
+                  (rf) =>
+                    rf.nisn === selectedStudent.nisn &&
+                    atpSet.has(rf.kode_modul.toUpperCase())
+                );
+                if (refs.length === 0) {
+                  return (
+                    <p className="text-xs text-slate-500 italic">
+                      Belum ada jawaban refleksi pada TP ini.
+                    </p>
+                  );
+                }
+                return refs.map((rf) => (
+                  <div
+                    key={rf.kode_modul}
+                    className="space-y-1 border-t border-slate-800/80 first:border-t-0 pt-2 first:pt-0"
+                  >
+                    <span className="text-[10px] font-mono font-bold text-purple-200">
+                      {rf.kode_modul}
+                    </span>
+                    <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
+                      {rf.jawaban_esai}
+                    </p>
+                  </div>
+                ));
+              })()}
             </div>
           </div>
         </div>

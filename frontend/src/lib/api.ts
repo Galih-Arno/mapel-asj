@@ -152,6 +152,13 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  guruResetLab: (payload: { nisn: string; kode_modul: string }, token: string) =>
+    reqJson<{ ok: boolean }>('/api/guru/reset-lab', {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    }),
+
   exportCsv: async (kelas: string, token: string): Promise<void> => {
     const res = await fetch(`${API_BASE}/api/export-csv?kelas=${encodeURIComponent(kelas)}`, {
       headers: { Authorization: `Bearer ${token}` },

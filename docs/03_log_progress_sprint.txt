@@ -572,3 +572,23 @@ ALUR PERBAIKAN TERSTRUKTUR:
 2. Tambah penampil Refleksi & controlled input STS/SAS di GuruGradesPage.
 3. Hubungkan calculate_final_score() di guru.rs agar rumus CSV 100% identik dengan UI.
 4. Uji transisi produksi ke worker-rust sebelum menyalakan DEPLOY_RUST_WORKER=true.
+
+------------------------------------------------------------
+[SELESAI] Prioritas 1, 2 & Persiapan Prioritas 3 (2026-12-20 21:19)
+------------------------------------------------------------
+- Prioritas 1 (Reset Remedial & Modal UI):
+  * Tambah delete_lab_attempt() di worker-rust/src/db/grades.rs.
+  * Tambah endpoint DELETE /api/guru/reset-lab di router.rs & handlers/guru.rs.
+  * Tambah api.guruResetLab() di frontend/src/lib/api.ts.
+  * Hapus window.confirm() di GuruAccessPage.tsx; ganti dengan Modal Konfirmasi UI
+    (Reset Kuis Saja, Reset Lab Saja, Reset Kuis & Lab Sekaligus).
+- Prioritas 2 (/guru/penilaian & Rumus CSV):
+  * Hubungkan calculate_final_score() di export_csv (handlers/guru.rs) agar rumus
+    CSV identik 100% dengan UI (normalisasi bobot aktif, tanpa zero-fill).
+  * Ubah input STS/SAS di GuruGradesPage.tsx ke controlled cell (draftGrades)
+    dengan auto-reset saat ganti kelas/TP.
+  * Tambah penampil Refleksi / Exit Ticket di Modal Detail per ATP GuruGradesPage.tsx.
+- Prioritas 3 (Audit Kesiapan Transisi worker-rust):
+  * Terkonfirmasi wrangler.toml menargetkan name="asj-lab-api" & deploy-v3.yml
+    siap diaktifkan via vars.DEPLOY_RUST_WORKER='true'.
+  * Build hijau: cargo test (2/2 ok), wasm32 check ok, tsc --noEmit & vite build ok.

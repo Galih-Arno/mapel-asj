@@ -200,3 +200,9 @@ pub async fn upsert_reflection(
     .await?;
     Ok(())
 }
+
+pub async fn delete_lab_attempt(db_url: &str, nisn: &str, kode_modul: &str) -> Result<()> {
+    let sql = "DELETE FROM lab_logs WHERE nisn = $1 AND kode_modul = $2";
+    neon_query(db_url, sql, vec![json!(nisn), json!(kode_modul)]).await?;
+    Ok(())
+}

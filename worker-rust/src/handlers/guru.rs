@@ -3,7 +3,7 @@ use worker::*;
 
 use crate::config::{get_database_url, get_guru_key};
 use crate::db;
-use crate::domain::grading::{hitung_nilai_akhir, predikat_kktp};
+use crate::domain::grading::{calculate_final_score, predikat_kktp};
 
 fn is_authorized(req: &Request, env: &Env) -> bool {
     let Ok(guru_key) = get_guru_key(env) else {
@@ -113,6 +113,25 @@ pub async fn reset_attempt(mut req: Request, env: Env) -> Result<Response> {
     Response::from_json(&json!({ "ok": true }))
 }
 
+pub async fn reset_lab(mut req: Request, env: Env) -> Result<Response> {
+    if !is_authorized(&req, &env) {
+        return Response::error("Unauthorized", 401);
+    }
+
+    let body: Value = req.json().await?;
+    let nisn = body.get("nisn").and_then(|v| v.as_str()).unwrap_or("");
+    let kode_modul = body.get("kode_modul").and_then(|v| v.as_str()).unwrap_or("");
+
+    if nisn.is_empty() || kode_modul.is_empty() {
+        return Response::error("nisn dan kode_modul wajib diisi", 400);
+    }
+
+    let db_url = get_database_url(&env)?;
+    db::grades::delete_lab_attempt(&db_url, nisn, kode_modul).await?;
+    Response::from_json(&json!({ "ok": true }))
+}
+
+
 pub async fn export_csv(req: Request, env: Env) -> Result<Response> {
     if !is_authorized(&req, &env) {
         return Response::error("Akses ditolak", 403);
@@ -141,33 +160,50 @@ pub async fn export_csv(req: Request, env: Env) -> Result<Response> {
             .filter(|q| q.get("nisn").and_then(|v| v.as_str()) == Some(nisn))
             .filter_map(|q| q.get("skor").and_then(|v| v.as_f64()))
             .collect();
-        let avg_q = if q_scores.is_empty() { 0.0 } else { q_scores.iter().sum::<f64>() / q_scores.len() as f64 };
+        let avg_q: Option<f64> = if q_scores.is_empty() {
+            None
+        } else {
+            Some(q_scores.iter().sum::<f64>() / q_scores.len() as f64)
+        };
 
         let l_scores: Vec<f64> = lab_logs
             .iter()
             .filter(|l| l.get("nisn").and_then(|v| v.as_str()) == Some(nisn))
             .filter_map(|l| l.get("skor").and_then(|v| v.as_f64()))
             .collect();
-        let avg_l = if l_scores.is_empty() { 0.0 } else { l_scores.iter().sum::<f64>() / l_scores.len() as f64 };
+        let avg_l: Option<f64> = if l_scores.is_empty() {
+            None
+        } else {
+            Some(l_scores.iter().sum::<f64>() / l_scores.len() as f64)
+        };
 
-        let sts = manual_grades
+        let sts: Option<f64> = manual_grades
             .iter()
             .find(|g| g.get("nisn").and_then(|v| v.as_str()) == Some(nisn) && g.get("kode_tp").and_then(|v| v.as_str()) == Some("STS"))
-            .and_then(|g| g.get("nilai").and_then(|v| v.as_f64()))
-            .unwrap_or(0.0);
+            .and_then(|g| g.get("nilai").and_then(|v| v.as_f64()));
 
-        let sas = manual_grades
+        let sas: Option<f64> = manual_grades
             .iter()
             .find(|g| g.get("nisn").and_then(|v| v.as_str()) == Some(nisn) && g.get("kode_tp").and_then(|v| v.as_str()) == Some("SAS"))
-            .and_then(|g| g.get("nilai").and_then(|v| v.as_f64()))
-            .unwrap_or(0.0);
+            .and_then(|g| g.get("nilai").and_then(|v| v.as_f64()));
 
-        let na = hitung_nilai_akhir(avg_q, avg_l, sts, sas);
-        let pred = predikat_kktp(na);
+        let na = calculate_final_score(avg_q, avg_l, sts, sas);
+        let pred = na.map(predikat_kktp).unwrap_or("-");
+        let fmt_opt = |v: Option<f64>| v.map(|n| format!("{:.0}", n)).unwrap_or_default();
+        let na_str = na.map(|n| n.to_string()).unwrap_or_default();
 
         lines.push(format!(
-            "{},\"{}\",\"{}\",\"{}\",{:.0},{:.0},{:.0},{:.0},{},{}",
-            no, nisn, nama, kelas, avg_q, avg_l, sts, sas, na, pred
+            "{},\"{}\",\"{}\",\"{}\",{},{},{},{},{},{}",
+            no,
+            nisn,
+            nama,
+            kelas,
+            fmt_opt(avg_q),
+            fmt_opt(avg_l),
+            fmt_opt(sts),
+            fmt_opt(sas),
+            na_str,
+            pred
         ));
     }
 

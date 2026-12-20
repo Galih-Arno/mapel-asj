@@ -66,6 +66,13 @@ export default function GuruAccessPage() {
   const [modalTab, setModalTab] = useState<'akses' | 'nilai'>('akses');
   const [nilaiKelasDb, setNilaiKelasDb] = useState<string>('');
   const [nilaiFilter, setNilaiFilter] = useState<'all' | 'done' | 'todo'>('all');
+  const [resetTarget, setResetTarget] = useState<{
+    nisn: string;
+    nama: string;
+    kodeAtp: string;
+    hasQuiz: boolean;
+    hasLab: boolean;
+  } | null>(null);
 
   const rombelList = KELAS_UI_MAP[tingkat];
   const nodes = useMemo(
@@ -154,14 +161,21 @@ export default function GuruAccessPage() {
     }
   };
 
-  const handleResetStudent = async (nisn: string, nama: string, kodeAtp: string) => {
-    if (!token) return;
-    if (!window.confirm(`Hapus/reset nilai uji coba ${kodeAtp} untuk ${nama}?`)) return;
+  const executeReset = async (target: 'quiz' | 'lab' | 'both') => {
+    if (!token || !resetTarget) return;
+    const { nisn, nama, kodeAtp } = resetTarget;
     setActionBusy(true);
     try {
-      await api.guruResetAttempt({ nisn, kode_modul: kodeAtp }, token);
+      if (target === 'quiz' || target === 'both') {
+        await api.guruResetAttempt({ nisn, kode_modul: kodeAtp }, token);
+      }
+      if (target === 'lab' || target === 'both') {
+        await api.guruResetLab({ nisn, kode_modul: kodeAtp }, token);
+      }
       await loadBothRombel();
-      setToast(`Nilai ${kodeAtp} milik ${nama} berhasil direset.`);
+      const label = target === 'quiz' ? 'Kuis' : target === 'lab' ? 'Lab' : 'Kuis & Lab';
+      setToast(`Nilai ${label} ${kodeAtp} milik ${nama} berhasil direset.`);
+      setResetTarget(null);
     } catch (e) {
       setToast((e as Error).message || 'Gagal mereset nilai siswa.');
     } finally {
@@ -615,7 +629,15 @@ export default function GuruAccessPage() {
                                     <button
                                       type="button"
                                       disabled={actionBusy}
-                                      onClick={() => void handleResetStudent(row.nisn, row.nama, activeNode.kodeAtp)}
+                                      onClick={() =>
+                                        setResetTarget({
+                                          nisn: row.nisn,
+                                          nama: row.nama,
+                                          kodeAtp: activeNode.kodeAtp,
+                                          hasQuiz: row.quiz !== null,
+                                          hasLab: row.lab !== null,
+                                        })
+                                      }
                                       className="px-2.5 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200 hover:bg-amber-900/70 text-[11px] font-bold inline-flex items-center gap-1 transition disabled:opacity-50"
                                     >
                                       <RotateCcw size={11} /> Reset
@@ -638,6 +660,75 @@ export default function GuruAccessPage() {
           </div>
         </div>
       )}
+      {/* Modal Konfirmasi Reset Remedial (Tanpa window.confirm) */}
+      {resetTarget && (
+        <div className="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-slate-900 p-6 space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h4 className="text-base font-extrabold text-white">Reset Nilai Remedial</h4>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  {resetTarget.nama} • <span className="font-mono text-amber-300">{resetTarget.kodeAtp}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetTarget(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                aria-label="Tutup"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-300">
+              Pilih komponen nilai yang ingin dihapus agar siswa bisa mengerjakan ulang:
+            </p>
+
+            <div className="grid gap-2">
+              {resetTarget.hasQuiz && (
+                <button
+                  type="button"
+                  disabled={actionBusy}
+                  onClick={() => void executeReset('quiz')}
+                  className="w-full py-2.5 px-4 rounded-xl bg-cyan-950/70 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-900/70 text-xs font-bold transition disabled:opacity-50"
+                >
+                  Reset Kuis Saja
+                </button>
+              )}
+              {resetTarget.hasLab && (
+                <button
+                  type="button"
+                  disabled={actionBusy}
+                  onClick={() => void executeReset('lab')}
+                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-900/70 text-xs font-bold transition disabled:opacity-50"
+                >
+                  Reset Lab Saja
+                </button>
+              )}
+              {resetTarget.hasQuiz && resetTarget.hasLab && (
+                <button
+                  type="button"
+                  disabled={actionBusy}
+                  onClick={() => void executeReset('both')}
+                  className="w-full py-2.5 px-4 rounded-xl bg-rose-950/80 border border-rose-500/50 text-rose-200 hover:bg-rose-900/80 text-xs font-bold transition disabled:opacity-50"
+                >
+                  Reset Kuis &amp; Lab Sekaligus
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={actionBusy}
+                onClick={() => setResetTarget(null)}
+                className="w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </GuruLayout>
   );
 }
