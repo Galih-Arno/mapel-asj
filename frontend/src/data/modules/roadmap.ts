@@ -96,7 +96,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     semester: 1,
     kodeAtp: 'ATP-03',
     slug: 'atp-03-ip',
-    ready: false,
+    ready: true,
   },
   {
     id: 'xi-modul-07',

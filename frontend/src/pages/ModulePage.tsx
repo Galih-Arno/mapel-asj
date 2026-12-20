@@ -29,6 +29,10 @@ import {
   KonsepIntiModul05,
   PemantikLvmAnim,
 } from '../components/modules/Module05Animations';
+import {
+  KonsepIntiModul06,
+  PemantikIpRepoAnim,
+} from '../components/modules/Module06Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -116,9 +120,10 @@ export default function ModulePage() {
   const isModul03 = roadmapMatch?.id === 'xi-modul-03' || slug === 'atp-02';
   const isModul04 = roadmapMatch?.id === 'xi-modul-04' || slug === 'atp-02-pipe';
   const isModul05 = roadmapMatch?.id === 'xi-modul-05' || slug === 'atp-03';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : kodeUpper;
+  const isModul06 = roadmapMatch?.id === 'xi-modul-06' || slug === 'atp-03-ip';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -167,6 +172,7 @@ export default function ModulePage() {
           {isModul03 && <PemantikFhsAnim />}
           {isModul04 && <PemantikPipeAnim />}
           {isModul05 && <PemantikLvmAnim />}
+          {isModul06 && <PemantikIpRepoAnim />}
         </section>
       )}
 
@@ -210,6 +216,8 @@ export default function ModulePage() {
             <KonsepIntiModul04 />
           ) : isModul05 ? (
             <KonsepIntiModul05 />
+          ) : isModul06 ? (
+            <KonsepIntiModul06 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -349,6 +357,17 @@ export default function ModulePage() {
               <li>Tampilkan susunan blok disk, partisi, dan volume LVM pada server.</li>
               <li>Amati sisa kapasitas penyimpanan dan memori cadangan (swap) yang aktif.</li>
               <li>Catat alasan pemisahan partisi /var dari partisi root (/) pada kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isModul06 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 06</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa antarmuka jaringan aktif beserta alamat IP yang sedang terpasang pada server.</li>
+              <li>Uji keterjangkauan koneksi lokal menuju alamat gateway jaringan lab.</li>
+              <li>Amati perbedaan berkas konfigurasi jaringan pada Debian 12 CLI dan Ubuntu Server CLI.</li>
+              <li>Tuliskan alasan mengapa server produksi tidak disarankan memakai IP dinamis (DHCP) pada kolom refleksi.</li>
             </ol>
           </div>
         )}

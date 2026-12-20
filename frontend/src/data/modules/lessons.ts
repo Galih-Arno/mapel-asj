@@ -214,4 +214,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Jika perusahaanmu ingin memilih antara Debian 12 CLI dan Ubuntu Server CLI, mana yang kamu pilih dan apa alasannya?',
     ],
   },
+  'XI-MODUL-06': {
+    kode: 'XI-MODUL-06',
+    pemantik:
+      'Bayangkan server sekolah menggunakan IP otomatis dari DHCP. Setiap kali listrik padam dan server menyala ulang, alamat IP-nya ikut berubah sehingga seluruh komputer klien gagal menemukan web dan layanan sekolah—mengapa IP statis dan repositori APT wajib disiapkan sejak awal?',
+    tujuan: [
+      'Menjelaskan alasan server produksi wajib memakai IP statis dibanding IP dinamis (DHCP).',
+      'Mengenali lokasi file konfigurasi IP statis pada Debian 12 (/etc/network/interfaces) dan Ubuntu Server CLI (Netplan).',
+      'Memahami fungsi repositori APT serta perbedaan perintah apt update dan apt upgrade.',
+      'Menggunakan utilitas diagnostik jaringan dasar (ip, ping, ss) untuk memverifikasi konektivitas server.',
+    ],
+    konsepInti: [
+      {
+        judul: 'IP Statis vs IP Dinamis',
+        isi: 'IP dinamis praktis untuk perangkat klien, tetapi server harus memiliki alamat tetap (IP statis) beserta Gateway dan DNS agar layanan selalu dapat diakses.',
+      },
+      {
+        judul: 'Konfigurasi Jaringan Debian 12 & Ubuntu CLI',
+        isi: 'Debian 12 memakai /etc/network/interfaces, sedangkan Ubuntu Server CLI memakai file YAML di /etc/netplan/. Keduanya mengatur alamat IP, netmask, gateway, dan DNS.',
+      },
+      {
+        judul: 'Repositori APT',
+        isi: 'APT mengambil aplikasi server dari alamat repositori di /etc/apt/sources.list. Jalankan apt update untuk menyegarkan daftar paket sebelum melakukan instalasi atau upgrade.',
+      },
+      {
+        judul: 'Diagnostik Konektivitas',
+        isi: 'Perintah ip a memeriksa antarmuka & IP aktif, ping menguji jalur ke gateway/internet, dan ss -tlnp menampilkan port layanan yang sedang aktif.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'ip a', fungsi: 'Memeriksa nama antarmuka jaringan (interface) dan alamat IP aktif server.' },
+      { perintah: 'ping -c 4 192.168.10.254', fungsi: 'Mengirim 4 paket uji ke gateway untuk memastikan koneksi jaringan lokal terhubung.' },
+      { perintah: 'ss -tlnp', fungsi: 'Melihat daftar port TCP layanan server yang sedang aktif mendengarkan koneksi.' },
+      { perintah: 'apt update', fungsi: 'Memperbarui indeks katalog paket terbaru dari repositori server Debian/Ubuntu.' },
+    ],
+    troubleshooting: [
+      { error: 'Temporary failure in name resolution', solusi: 'Koneksi ke IP mungkin normal, tetapi alamat DNS server belum terisi atau salah pada konfigurasi jaringan.' },
+      { error: 'Unable to locate package', solusi: 'Katalog paket lokal masih kosong atau alamat repositori belum benar; jalankan apt update dan cek /etc/apt/sources.list.' },
+    ],
+    refleksi: [
+      'Apa perbedaan risiko jika sebuah komputer siswa memakai IP DHCP dibanding sebuah server DNS memakai IP DHCP?',
+      'Mengapa seorang teknisi sebaiknya menjalankan apt update terlebih dahulu sebelum memasang paket baru?',
+    ],
+  },
 };
