@@ -6,6 +6,7 @@ import { formatKelasUi, ROADMAP_NODES } from '../data/modules/roadmap';
 import { LESSON_CONTENT } from '../data/modules/lessons';
 import { api } from '../lib/api';
 import { useStudentStore } from '../store/useStudentStore';
+import { useGuruStore } from '../store/useGuruStore';
 import IpMapper from '../components/widgets/IpMapper';
 import TerminalSim from '../components/terminal/TerminalSim';
 import QuizPanel from '../components/quiz/QuizPanel';
@@ -210,6 +211,74 @@ export default function ModulePage() {
   const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : isXiiModul01 ? 'XII-MODUL-01' : isXiiModul02 ? 'XII-MODUL-02' : isXiiModul03 ? 'XII-MODUL-03' : isXiiModul04 ? 'XII-MODUL-04' : isXiiModul05 ? 'XII-MODUL-05' : isXiiModul06 ? 'XII-MODUL-06' : isXiiModul07 ? 'XII-MODUL-07' : isXiiModul08 ? 'XII-MODUL-08' : isXiiModul09 ? 'XII-MODUL-09' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
   const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14 && !isXiiModul01 && !isXiiModul02 && !isXiiModul03 && !isXiiModul04 && !isXiiModul05 && !isXiiModul06 && !isXiiModul07 && !isXiiModul08 && !isXiiModul09;
+
+  const guruToken = useGuruStore((s) => s.token);
+  const [accessStatus, setAccessStatus] = useState<'loading' | 'unlocked' | 'locked'>('loading');
+
+  useEffect(() => {
+    if (guruToken) {
+      setAccessStatus('unlocked');
+      return;
+    }
+    const targetKelas = activeStudent?.kelas || 'XI TJKT 1';
+    const targetKode = (meta?.kode || '').toUpperCase();
+    if (!targetKode) return;
+
+    let cancelled = false;
+    setAccessStatus('loading');
+    api
+      .getModules(targetKelas)
+      .then((res) => {
+        if (cancelled) return;
+        const found = (res.modules || []).find(
+          (m) => (m.kode_modul || '').toUpperCase() === targetKode,
+        );
+        setAccessStatus(found?.is_unlocked ? 'unlocked' : 'locked');
+      })
+      .catch(() => {
+        if (!cancelled) setAccessStatus('locked');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStudent?.kelas, meta?.kode, guruToken]);
+
+  if (!guruToken && accessStatus === 'loading') {
+    return (
+      <div className="max-w-xl mx-auto mt-16 rounded-2xl border border-slate-800 bg-slate-900/70 p-8 text-center space-y-3">
+        <div className="text-sm font-bold text-slate-200">Memeriksa izin akses modul...</div>
+        <div className="text-xs text-slate-400">Mohon tunggu sebentar.</div>
+      </div>
+    );
+  }
+
+  if (!guruToken && accessStatus === 'locked') {
+    return (
+      <div className="max-w-xl mx-auto mt-16 rounded-2xl border border-amber-500/40 bg-slate-900/80 p-8 text-center space-y-4 shadow-xl">
+        <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
+          <Lock size={24} />
+        </div>
+        <div className="space-y-1">
+          <div className="text-[11px] font-mono font-bold uppercase text-amber-300">
+            Akses Dibatasi • {meta?.kode}
+          </div>
+          <h1 className="text-xl font-extrabold text-white">Modul Masih Terkunci</h1>
+          <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Modul ini belum dibuka oleh guru untuk kelas{' '}
+            <strong className="text-slate-200">{activeStudent?.kelas || 'XI TJKT 1'}</strong>.
+            Silakan kembali ke Peta Belajar dan pilih modul yang sudah terbuka.
+          </p>
+        </div>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs transition"
+        >
+          <ArrowLeft size={14} /> Kembali ke Peta Belajar
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">

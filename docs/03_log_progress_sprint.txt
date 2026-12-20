@@ -649,3 +649,7 @@ ALUR PERBAIKAN TERSTRUKTUR:
 [VERIFIKASI OK] (2026-12-20 23:41)
 - Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
 - Catatan      : Fix HTTP 500 /api/guru/dashboard & /api/export-csv: lab_logs.skor_lab AS skor + tambah modules di dashboard
+
+[VERIFIKASI OK] (2026-12-21 00:02)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Pasang proteksi is_unlocked di ModulePage.tsx (blokir akses URL langsung saat terkunci, bypass pratinjau guru)
