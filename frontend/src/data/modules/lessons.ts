@@ -42,4 +42,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Komponen perangkat keras mana yang paling cepat penuh jika server dipaksa menjalankan antarmuka grafis berat?',
     ],
   },
+  'XI-MODUL-02': {
+    kode: 'XI-MODUL-02',
+    pemantik:
+      'Sebuah server sekolah dengan RAM terbatas harus melayani ratusan siswa yang login bersamaan. Saat dipasang antarmuka grafis (GUI), server cepat melambat dan macet—mengapa berpindah ke mode teks (CLI) langsung membuatnya lega dan stabil?',
+    tujuan: [
+      'Menjelaskan peran Network Operating System (NOS) dan kernel dalam melayani banyak klien jaringan.',
+      'Membandingkan arsitektur OS Desktop (GUI) dan OS Server (CLI) beserta kelebihan masing-masing.',
+      'Menganalisis efisiensi pemakaian RAM/CPU dan peran daemon/service di latar belakang.',
+      'Mengenali cara kerja shell, arti prompt user biasa ($) vs root (#), dan sistem multi-user.',
+    ],
+    konsepInti: [
+      {
+        judul: 'NOS & Kernel',
+        isi: 'Network Operating System mengelola perangkat keras sekaligus menyediakan layanan jaringan (DHCP, DNS, Web) bagi banyak klien melalui jembatan utama bernama kernel.',
+      },
+      {
+        judul: 'Arsitektur GUI vs CLI',
+        isi: 'GUI menonjolkan visual jendela dan mouse, sedangkan CLI memakai baris perintah teks yang ringan, cepat, dan mudah diotomasi dari jarak jauh.',
+      },
+      {
+        judul: 'Efisiensi Sumber Daya & Daemon',
+        isi: 'Tanpa beban grafis, hampir seluruh RAM dan CPU dapat difokuskan untuk layanan latar belakang (daemon) agar server tetap stabil 24/7.',
+      },
+      {
+        judul: 'Shell & Multi-User',
+        isi: 'Shell menerjemahkan perintah teks pengguna ke kernel, sementara sistem multi-user memisahkan hak akses antar-akun ($ untuk user biasa, # untuk root).',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'uname -a', fungsi: 'Menampilkan informasi kernel dan arsitektur sistem operasi server.' },
+      { perintah: 'free -h', fungsi: 'Memeriksa total dan sisa penggunaan RAM dalam format yang mudah dibaca.' },
+      { perintah: 'whoami', fungsi: 'Mengetahui nama akun pengguna yang sedang aktif di sesi terminal.' },
+      { perintah: 'systemctl status ssh', fungsi: 'Mengecek apakah layanan (daemon) SSH sedang berjalan aktif atau berhenti.' },
+    ],
+    troubleshooting: [
+      { error: 'Permission denied', solusi: 'Perintah membutuhkan hak akses administrator (root). Periksa prompt ($) atau (#) dan gunakan akun berhak akses.' },
+      { error: 'Unit ... could not be found', solusi: 'Nama layanan salah ketik atau paket layanan tersebut belum terpasang di server.' },
+    ],
+    refleksi: [
+      'Menurutmu, dalam situasi apa sebuah server tetap membutuhkan tampilan GUI, dan kapan wajib memakai CLI?',
+      'Mengapa sistem operasi server memisahkan hak akses antara pengguna biasa ($) dan administrator root (#)?',
+    ],
+  },
 };

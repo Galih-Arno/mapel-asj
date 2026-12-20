@@ -51,7 +51,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     tingkat: '11',
     semester: 1,
     kodeAtp: 'ATP-01',
-    slug: 'atp-01',
+    slug: 'atp-01-nos',
     ready: true,
   },
   {
