@@ -563,4 +563,94 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Apa yang terjadi jika Mail Server sudah aktif tetapi DNS belum memiliki MX Record?',
     ],
   },
+  'XII-MODUL-01': {
+    kode: 'XII-MODUL-01',
+    pemantik:
+      'Memasuki Kelas 12, server yang dikelola semakin kompleks (hosting, Proxmox, Docker, VPN). Sebelum menyentuh alat-alat besar tersebut, seberapa tajam refleks CLI Anda untuk menavigasi FHS, menyaring log, dan mengecek port yang macet?',
+    tujuan: [
+      'Menavigasi struktur direktori FHS (/etc, /var/log, /var/www, /home) dengan cepat menggunakan CLI.',
+      'Menyaring informasi penting dari berkas log memakai kombinasi pipe (|), grep, dan tail.',
+      'Menerapkan ulang hak akses aman (644 untuk berkas, 755 untuk folder/skrip).',
+      'Memverifikasi status daemon dan port jaringan menggunakan systemctl, ip, dan ss.',
+    ],
+    konsepInti: [
+      { judul: 'FHS & Navigasi Cepat', isi: 'Pahami lokasi konfigurasi (/etc), catatan kejadian (/var/log), dan data situs (/var/www).' },
+      { judul: 'Filter Log (pipe & grep)', isi: 'Gabungkan perintah dengan tanda pipe (|) agar pencarian baris error pada log ribuan baris selesai dalam sekejap.' },
+      { judul: 'Hak Akses Produksi', isi: 'Terapkan 644 untuk file umum/web, 755 untuk folder/skrip, dan hindari chmod 777.' },
+      { judul: 'Cek Service & Port', isi: 'Pastikan layanan aktif lewat systemctl dan port benar-benar mendengarkan lewat ss -tuln.' },
+    ],
+    langkahCli: [
+      { perintah: 'ip -br a', fungsi: 'Menampilkan ringkasan alamat IP dan status seluruh antarmuka jaringan.' },
+      { perintah: 'ss -tuln', fungsi: 'Melihat daftar port TCP/UDP yang sedang aktif mendengarkan koneksi.' },
+      { perintah: 'tail -n 20 /var/log/syslog | grep -i error', fungsi: 'Menyaring pesan error pada 20 baris terakhir log sistem.' },
+    ],
+    troubleshooting: [
+      { error: 'Permission denied saat membaca log', solusi: 'Gunakan hak akses sudo untuk membaca berkas log sistem yang dilindungi.' },
+      { error: 'Layanan tidak bisa diakses dari klien', solusi: 'Cek berurutan: ip -br a, systemctl status, lalu ss -tuln.' },
+    ],
+    refleksi: [
+      'Mengapa seorang admin server wajib menguasai CLI dasar meski di Kelas 12 nanti akan memakai Control Panel?',
+      'Kombinasi perintah apa yang paling cepat untuk mencari penyebab error di file log yang sangat panjang?',
+    ],
+  },
+  'XII-MODUL-02': {
+    kode: 'XII-MODUL-02',
+    pemantik:
+      'Sebuah agensi web mengelola 30 website UMKM di satu server. Jika semua domain, SSL, email, dan database diketik manual setiap hari, prosesnya rawan salah—bagaimana Control Panel dan Shared Hosting mempermudah pengelolaan multi-tenant?',
+    tujuan: [
+      'Membandingkan arsitektur, biaya, isolasi, dan akses root pada Shared Hosting, VPS, dan Dedicated Server.',
+      'Mengenali contoh Control Panel komersial (cPanel/Plesk) dan open source (aaPanel/ISPConfig/Webmin).',
+      'Menjelaskan fungsi disk quota dan batas bandwidth pada lingkungan multi-tenant.',
+      'Menilai kapan sebaiknya menggunakan CLI murni dan kapan memakai Control Panel GUI.',
+    ],
+    konsepInti: [
+      { judul: 'Shared vs VPS vs Dedicated', isi: 'Shared berbagi resource tanpa akses root; VPS terisolasi dengan akses root; Dedicated eksklusif 1 server fisik.' },
+      { judul: 'Control Panel Hosting', isi: 'Menyediakan pengelolaan domain, file, SSL, DB, dan email lewat antarmuka web terpadu.' },
+      { judul: 'Disk Quota & Bandwidth', isi: 'Mencegah satu akun penyewa menghabiskan kapasitas disk atau trafik seluruh server.' },
+      { judul: 'CLI vs Panel GUI', isi: 'CLI efisien dan fleksibel untuk troubleshooting; Panel GUI mempercepat manajemen multi-klien.' },
+    ],
+    langkahCli: [
+      { perintah: 'df -h', fungsi: 'Memeriksa sisa ruang penyimpanan pada seluruh partisi server hosting.' },
+      { perintah: 'free -h', fungsi: 'Melihat penggunaan RAM dan swap oleh panel serta situs web klien.' },
+      { perintah: 'du -sh /var/www/*', fungsi: 'Mengecek ukuran penggunaan disk masing-masing direktori situs.' },
+    ],
+    troubleshooting: [
+      { error: 'Disk quota exceeded', solusi: 'Periksa berkas log atau backup lama di folder akun penyewa dan sesuaikan batas kuota.' },
+      { error: 'Panel web lambat / tidak terbuka', solusi: 'Cek sisa RAM (free -h) dan pastikan port panel tidak terblokir firewall.' },
+    ],
+    refleksi: [
+      'Kapan sebuah bisnis sebaiknya berpindah dari Shared Hosting ke VPS atau Dedicated Server?',
+      'Apa risiko utama jika admin server hosting tidak memasang disk quota pada lingkungan multi-tenant?',
+    ],
+  },
+  'XII-MODUL-03': {
+    kode: 'XII-MODUL-03',
+    pemantik:
+      'Satu server fisik modern punya 64 GB RAM dan puluhan core CPU—sayang sekali jika hanya dipakai untuk satu layanan. Bagaimana Proxmox VE mengubah satu mesin fisik menjadi banyak server virtual (VPS) yang mandiri dan efisien?',
+    tujuan: [
+      'Membedakan arsitektur Hypervisor Tipe 1 (Bare-Metal/Proxmox VE) dan Tipe 2 (Hosted/VirtualBox).',
+      'Menjelaskan perbedaan Managed VPS dan Unmanaged VPS.',
+      'Menganalisis risiko overselling CPU/RAM pada layanan VPS.',
+      'Menerapkan konsep Template, Cloning, dan Snapshot VM untuk efisiensi deployment dan rollback.',
+    ],
+    konsepInti: [
+      { judul: 'Hypervisor Tipe 1 vs Tipe 2', isi: 'Tipe 1 berjalan langsung di atas hardware fisik (standar data center); Tipe 2 berjalan di atas OS desktop.' },
+      { judul: 'Managed vs Unmanaged VPS', isi: 'Unmanaged memberi kendali root penuh kepada admin; Managed dibantu pemeliharaan OS oleh penyedia.' },
+      { judul: 'Overselling & Headroom', isi: 'Hindari alokasi berlebihan yang memicu noisy neighbor; sisakan minimal 20% kapasitas untuk host.' },
+      { judul: 'Template, Clone & Snapshot', isi: 'Mempercepat pembuatan VM baru dan menyediakan titik rollback aman sebelum perubahan besar.' },
+    ],
+    langkahCli: [
+      { perintah: 'lscpu', fungsi: 'Melihat jumlah core CPU fisik dan dukungan virtualisasi (VT-x/AMD-V).' },
+      { perintah: 'free -h', fungsi: 'Memeriksa total RAM host yang tersedia untuk dibagi ke VM.' },
+      { perintah: 'lsblk', fungsi: 'Menampilkan daftar disk fisik dan volume penyimpanan VM.' },
+    ],
+    troubleshooting: [
+      { error: 'KVM virtualization not supported', solusi: 'Aktifkan fitur VT-x (Intel) atau AMD-V (AMD) pada pengaturan BIOS/UEFI server.' },
+      { error: 'Performa seluruh VM melambat drastis', solusi: 'Audit alokasi CPU/RAM untuk mendeteksi gejala overselling atau satu VM yang memakan beban I/O.' },
+    ],
+    refleksi: [
+      'Mengapa Hypervisor Tipe 1 (seperti Proxmox VE) lebih dipilih untuk server produksi dibanding Tipe 2 (VirtualBox)?',
+      'Mengapa menyisakan ruang cadangan (headroom) RAM/CPU pada server host sangat penting saat mengelola banyak VPS?',
+    ],
+  },
 };

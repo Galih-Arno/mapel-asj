@@ -65,6 +65,18 @@ import {
   KonsepIntiModul14,
   PemantikMailAnim,
 } from '../components/modules/Module14Animations';
+import {
+  KonsepIntiXII01,
+  PemantikCliRefreshAnim,
+} from '../components/modules/ModuleXII01Animations';
+import {
+  KonsepIntiXII02,
+  PemantikHostingAnim,
+} from '../components/modules/ModuleXII02Animations';
+import {
+  KonsepIntiXII03,
+  PemantikHypervisorAnim,
+} from '../components/modules/ModuleXII03Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -161,9 +173,12 @@ export default function ModulePage() {
   const isModul12 = roadmapMatch?.id === 'xi-modul-12' || slug === 'atp-08';
   const isModul13 = roadmapMatch?.id === 'xi-modul-13' || slug === 'atp-09';
   const isModul14 = roadmapMatch?.id === 'xi-modul-14' || slug === 'atp-10';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : kodeUpper;
+  const isXiiModul01 = roadmapMatch?.id === 'xii-modul-01' || slug === 'atp-11';
+  const isXiiModul02 = roadmapMatch?.id === 'xii-modul-02' || slug === 'atp-11-hosting';
+  const isXiiModul03 = roadmapMatch?.id === 'xii-modul-03' || slug === 'atp-12';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : isXiiModul01 ? 'XII-MODUL-01' : isXiiModul02 ? 'XII-MODUL-02' : isXiiModul03 ? 'XII-MODUL-03' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14 && !isXiiModul01 && !isXiiModul02 && !isXiiModul03;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -221,6 +236,9 @@ export default function ModulePage() {
           {isModul12 && <PemantikWebAnim />}
           {isModul13 && <PemantikDbAnim />}
           {isModul14 && <PemantikMailAnim />}
+          {isXiiModul01 && <PemantikCliRefreshAnim />}
+          {isXiiModul02 && <PemantikHostingAnim />}
+          {isXiiModul03 && <PemantikHypervisorAnim />}
         </section>
       )}
 
@@ -282,6 +300,12 @@ export default function ModulePage() {
             <KonsepIntiModul13 />
           ) : isModul14 ? (
             <KonsepIntiModul14 />
+          ) : isXiiModul01 ? (
+            <KonsepIntiXII01 />
+          ) : isXiiModul02 ? (
+            <KonsepIntiXII02 />
+          ) : isXiiModul03 ? (
+            <KonsepIntiXII03 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -520,6 +544,39 @@ export default function ModulePage() {
               <li>Buka beberapa baris terakhir catatan log pengiriman email untuk memeriksa statusnya.</li>
               <li>Pastikan keterkaitan antara layanan Mail Server dan record MX di DNS.</li>
               <li>Jelaskan perbedaan fungsi IMAP dibanding POP3 pada kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul01 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 01</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Tampilkan ringkasan alamat IP dan status antarmuka jaringan di server.</li>
+              <li>Periksa daftar port TCP/UDP yang sedang aktif mendengarkan koneksi.</li>
+              <li>Saring baris error pada catatan log sistem menggunakan operator pipe.</li>
+              <li>Tuliskan alasan mengapa penguasaan CLI tetap wajib sebelum memakai Control Panel di kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul02 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 02</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa sisa ruang penyimpanan pada seluruh partisi server hosting.</li>
+              <li>Cek penggunaan RAM dan swap saat layanan berjalan.</li>
+              <li>Bandingkan kapasitas direktori web antar-akun untuk audit kuota.</li>
+              <li>Jelaskan kapan bisnis perlu migrasi dari Shared Hosting ke VPS pada kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul03 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 03</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa spesifikasi core CPU dan dukungan virtualisasi perangkat keras host.</li>
+              <li>Amati total RAM yang tersedia untuk dialokasikan ke beberapa VM dengan headroom aman.</li>
+              <li>Identifikasi daftar disk fisik dan volume penyimpanan VM yang terpasang.</li>
+              <li>Tuliskan risiko overselling pada layanan VPS di kolom refleksi di bawah.</li>
             </ol>
           </div>
         )}

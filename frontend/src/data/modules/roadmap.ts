@@ -201,7 +201,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     semester: 1,
     kodeAtp: 'ATP-11',
     slug: 'atp-11',
-    ready: false,
+    ready: true,
   },
   {
     id: 'xii-modul-02',
@@ -211,8 +211,8 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     tingkat: '12',
     semester: 1,
     kodeAtp: 'ATP-11',
-    slug: 'atp-11',
-    ready: false,
+    slug: 'atp-11-hosting',
+    ready: true,
   },
   {
     id: 'xii-modul-03',
@@ -223,7 +223,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     semester: 1,
     kodeAtp: 'ATP-12',
     slug: 'atp-12',
-    ready: false,
+    ready: true,
   },
   {
     id: 'xii-modul-04',
@@ -233,7 +233,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     tingkat: '12',
     semester: 1,
     kodeAtp: 'ATP-12',
-    slug: 'atp-12',
+    slug: 'atp-12-docker',
     ready: false,
   },
   {

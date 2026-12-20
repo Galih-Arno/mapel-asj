@@ -459,3 +459,34 @@ Status Sistem Saat Ini:
 - Mulai pengerjaan Modul 02 Kelas XI (Arsitektur NOS: GUI vs CLI) mengikuti standar v4.3 di
   docs/05_rancangan_modul_deep_learning.txt.
 - Urutan pengerjaan tetap: tuntaskan seluruh Kelas XI (Modul 01–14) dulu, baru Kelas XII (Modul 01–09).
+
+------------------------------------------------------------
+[SELESAI] KELAS 11 TKJ TUNTAS (14/14 MODUL) (2026-12-20 14:40)
+------------------------------------------------------------
+- Modul 01-02 (ATP-01): Pra-ASJ & Arsitektur NOS (GUI vs CLI)
+- Modul 03-04 (ATP-02): Fundamental Linux I (FHS & Navigasi) & II (Pipe, grep & Log)
+- Modul 05-06 (ATP-03): Debian 12 & LVM, IP Statis & Repositori APT
+- Modul 07-08 (ATP-04): User/Grup/Hak Akses (chmod/chown), SSH Hardening & Backup
+- Modul 09    (ATP-05): DHCP Server (Siklus DORA)
+- Modul 10    (ATP-06): DNS Server (BIND9)
+- Modul 11    (ATP-07): File Server (FTP/SFTP & Samba)
+- Modul 12    (ATP-08): Web Server, Virtual Host & SSL/TLS
+- Modul 13    (ATP-09): Database Server (MariaDB)
+- Modul 14    (ATP-10): Mail Server & Webmail (Postfix/Dovecot/Roundcube)
+
+Seluruh modul Kelas 11 mengikuti standar 8 kartu vertikal v4.3:
+Card 1 pemantik animasi SVG, Card 3 konsep inti 4 aspek TP, instruksi tugas
+bernomor tanpa bocoran perintah di atas TerminalSim, dan Card 7 Exit Ticket wajib.
+
+------------------------------------------------------------
+[DIMULAI] KELAS 12 TKJ — 9 MODUL (ATP-11 s.d. ATP-14)
+------------------------------------------------------------
+- [PROSES] Modul 01 (ATP-11, atp-11)         : Refresh Perintah Linux & CLI
+- [PROSES] Modul 02 (ATP-11, atp-11-hosting) : Control Panel & Shared Hosting
+- [PROSES] Modul 03 (ATP-12, atp-12)         : VPS & Hypervisor (Proxmox VE)
+- [NEXT]   Modul 04 (ATP-12, atp-12-docker)  : Pengantar Docker Container
+- [NEXT]   Modul 05 (ATP-13)                 : VPN Server (WireGuard / OpenVPN)
+- [NEXT]   Modul 06 (ATP-13)                 : Firewall (ufw) & Fail2Ban
+- [NEXT]   Modul 07 (ATP-14)                 : Monitoring, Auto-Backup 3-2-1 & DRP
+- [NEXT]   Modul 08 (ATP-14)                 : Audit Log & Troubleshooting Terpadu
+- [NEXT]   Modul 09 (ATP-14)                 : Proyek Mandiri (Mini Cloud UMKM/Sekolah)
