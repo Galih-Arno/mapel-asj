@@ -694,7 +694,7 @@ export default function ModulePage() {
             </ol>
           </div>
         )}
-        <TerminalSim kodeModul={meta.kode} />
+        <TerminalSim kodeModul={meta.kode} labKey={lessonKey} />
       </section>
 
       {/* ================================================================= */}

@@ -515,3 +515,12 @@ ALUR PERBAIKAN TERSTRUKTUR:
 - Tahap 2: Buat frontend/src/data/modules/labs.ts berisi 23 misi lab unik & sambungkan di ModulePage.tsx.
 - Tahap 3: Lengkapi bank soal di worker-rust/src/domain/quiz_bank.rs (minimal ATP-03..ATP-14 atau per modul mikro).
 - Tahap 4: Uji build (tsc, vite build, cargo test) & verifikasi E2E perwakilan modul Kelas XI & XII.
+
+[SELESAI] Perbaikan Tahap 1 & 2 — Refactor TerminalSim & 23 Misi Lab Unik (2026-12-20 15:16)
+- File dibuat : frontend/src/data/modules/labs.ts (23 misi unik sesuai key lessons.ts).
+- File diubah : frontend/src/components/terminal/TerminalSim.tsx (hapus bocoran literal &
+                quick-tap chips, integrasi no_absen dinamis dari useStudentStore, prop labKey,
+                tetap kirim kodeModul ke /api/lab-submit),
+                frontend/src/pages/ModulePage.tsx (pass labKey={lessonKey}).
+- Berikutnya  : Tahap 3 — Lengkapi bank soal di worker-rust/src/domain/quiz_bank.rs
+                (ATP-03..ATP-14) dan verifikasi E2E perwakilan modul Kelas XI & XII.
