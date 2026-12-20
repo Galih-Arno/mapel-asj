@@ -645,3 +645,7 @@ ALUR PERBAIKAN TERSTRUKTUR:
 [VERIFIKASI OK] (2026-12-20 23:07)
 - Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
 - Catatan      : Tambah modal baca Refleksi + lencana skor indikatif di GuruAccessPage
+
+[VERIFIKASI OK] (2026-12-20 23:41)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Fix HTTP 500 /api/guru/dashboard & /api/export-csv: lab_logs.skor_lab AS skor + tambah modules di dashboard

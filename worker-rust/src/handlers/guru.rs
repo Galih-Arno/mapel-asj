@@ -62,6 +62,7 @@ pub async fn dashboard(req: Request, env: Env) -> Result<Response> {
         .unwrap_or_else(|| "XI TJKT 1".to_string());
 
     let db_url = get_database_url(&env)?;
+    let modules = db::modules::list_with_access(&db_url, &kelas).await?;
     let (students, quiz_logs, lab_logs, manual_grades) =
         db::grades::get_dashboard_data(&db_url, &kelas).await?;
     let raw_reflections = db::grades::get_reflections_by_kelas(&db_url, &kelas).await?;
@@ -89,6 +90,7 @@ pub async fn dashboard(req: Request, env: Env) -> Result<Response> {
 
     Response::from_json(&json!({
         "kelas": kelas,
+        "modules": modules,
         "students": students,
         "quizLogs": quiz_logs,
         "labLogs": lab_logs,

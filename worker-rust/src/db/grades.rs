@@ -58,7 +58,7 @@ pub async fn insert_quiz_log(
 pub async fn has_lab_attempt(db_url: &str, nisn: &str, kode_modul: &str) -> Result<Option<Value>> {
     let rows = neon_query(
         db_url,
-        "SELECT skor, created_at FROM lab_logs WHERE nisn = $1 AND kode_modul = $2",
+        "SELECT skor_lab AS skor, created_at FROM lab_logs WHERE nisn = $1 AND kode_modul = $2",
         vec![json!(nisn), json!(kode_modul)],
     )
     .await?;
@@ -151,7 +151,7 @@ pub async fn get_dashboard_data(
 
     let lab_logs = neon_query(
         db_url,
-        "SELECT l.nisn, l.kode_modul, l.skor, l.created_at \
+        "SELECT l.nisn, l.kode_modul, l.skor_lab AS skor, l.created_at \
          FROM lab_logs l JOIN students s ON s.nisn = l.nisn WHERE s.kelas = $1",
         vec![json!(kelas)],
     )
