@@ -74,7 +74,7 @@ jobs:
         with:
           workspaces: worker-rust
       - name: Install worker-build
-        run: cargo install worker-build
+        run: cargo install worker-build@^0.1
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
