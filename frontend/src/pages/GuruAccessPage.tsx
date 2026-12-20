@@ -58,7 +58,15 @@ export default function GuruAccessPage() {
   const [dashByKelas, setDashByKelas] = useState<RombelMap>({});
   const [fetching, setFetching] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
-  const [previewRefleksi, setPreviewRefleksi] = useState<{ nama: string; kode: string; isi: string } | null>(null);
+  const [previewRefleksi, setPreviewRefleksi] = useState<{
+    nama: string;
+    kode: string;
+    isi: string;
+    skor?: number;
+    label?: string;
+    matched?: number;
+    total?: number;
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Modal Aksi Modul
@@ -605,6 +613,10 @@ export default function GuruAccessPage() {
                                             nama: row.nama,
                                             kode: activeNode.kodeAtp,
                                             isi: refObj.jawaban_esai,
+                                            skor: refObj.skor_indikatif,
+                                            label: refObj.label_indikatif,
+                                            matched: refObj.kata_kunci_cocok,
+                                            total: refObj.kata_kunci_total,
                                           })
                                         }
                                         className="font-bold text-white hover:text-cyan-300 text-left inline-flex items-center gap-1.5 transition"
@@ -650,6 +662,10 @@ export default function GuruAccessPage() {
                                               nama: row.nama,
                                               kode: activeNode.kodeAtp,
                                               isi: refObj.jawaban_esai,
+                                              skor: refObj.skor_indikatif,
+                                              label: refObj.label_indikatif,
+                                              matched: refObj.kata_kunci_cocok,
+                                              total: refObj.kata_kunci_total,
                                             })
                                           }
                                           className="px-2.5 py-1 rounded-lg bg-purple-950/70 border border-purple-500/40 text-purple-200 hover:bg-purple-900/70 text-[11px] font-bold inline-flex items-center gap-1 transition"
@@ -762,6 +778,71 @@ export default function GuruAccessPage() {
                 className="w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition"
               >
                 Batal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+      {/* Modal Baca Refleksi (Exit Ticket) + Skor Indikatif */}
+      {previewRefleksi && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPreviewRefleksi(null)}
+        >
+          <div
+            className="rounded-2xl border border-purple-500/40 bg-slate-900 p-6 max-w-lg w-full space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-mono text-purple-300 font-bold uppercase">
+                  Refleksi / Exit Ticket • {previewRefleksi.kode}
+                </div>
+                <h2 className="text-lg font-extrabold text-white">{previewRefleksi.nama}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewRefleksi(null)}
+                className="text-slate-400 hover:text-white"
+                aria-label="Tutup"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {typeof previewRefleksi.skor === 'number' && (
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span
+                  className={`px-2.5 py-0.5 rounded-full font-bold border ${
+                    previewRefleksi.label === 'Sesuai'
+                      ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
+                      : 'bg-amber-950/70 border-amber-500/40 text-amber-300'
+                  }`}
+                >
+                  {previewRefleksi.label || 'Perlu Ditinjau'} • {previewRefleksi.skor}/100
+                </span>
+                {typeof previewRefleksi.matched === 'number' &&
+                  typeof previewRefleksi.total === 'number' && (
+                    <span className="text-slate-400 font-mono">
+                      Kata kunci cocok: {previewRefleksi.matched}/{previewRefleksi.total}
+                    </span>
+                  )}
+              </div>
+            )}
+
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto">
+              {previewRefleksi.isi}
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setPreviewRefleksi(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
+              >
+                Tutup
               </button>
             </div>
           </div>
