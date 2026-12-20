@@ -118,7 +118,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     semester: 1,
     kodeAtp: 'ATP-04',
     slug: 'atp-04-ssh',
-    ready: false,
+    ready: true,
   },
   {
     id: 'xi-modul-09',

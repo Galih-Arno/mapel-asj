@@ -300,4 +300,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Bagaimana prinsip Least Privilege melindungi data penting ketika ada satu akun staf yang diretas?',
     ],
   },
+  'XI-MODUL-08': {
+    kode: 'XI-MODUL-08',
+    pemantik:
+      'Server sekolah berada di ruang terkunci, jadi admin mengelolanya dari laptop lewat jaringan. Jika masih memakai Telnet, password langsung terbaca oleh penyadap—bagaimana OpenSSH melindungi akses jarak jauh sekaligus menjaga cadangan konfigurasi?',
+    tujuan: [
+      'Membedakan keamanan komunikasi Telnet (teks polos) dengan OpenSSH (terenkripsi).',
+      'Menerapkan hardening dasar OpenSSH pada /etc/ssh/sshd_config (ganti port dan nonaktifkan login root).',
+      'Menjelaskan cara kerja autentikasi kunci publik/privat (SSH Key-Based Authentication).',
+      'Membuat cadangan direktori konfigurasi penting menggunakan tar/rsync serta snapshot VM.',
+    ],
+    konsepInti: [
+      {
+        judul: 'Telnet vs OpenSSH',
+        isi: 'Telnet mengirim data dan kata sandi tanpa enkripsi di port 23. OpenSSH mengenkripsi seluruh sesi remote di port 22 sehingga aman dari penyadapan jaringan.',
+      },
+      {
+        judul: 'SSH Hardening Dasar',
+        isi: 'Mengganti port default dan menyetel PermitRootLogin no di /etc/ssh/sshd_config menekan risiko serangan bot otomatis (brute-force) pada akun root.',
+      },
+      {
+        judul: 'SSH Key-Based Authentication',
+        isi: 'Public key dipasang di server (~/.ssh/authorized_keys), sedangkan private key disimpan rapat di perangkat admin dengan izin chmod 600.',
+      },
+      {
+        judul: 'Snapshot VM & Backup',
+        isi: 'Snapshot VM memudahkan rollback cepat sebelum mengubah konfigurasi. Arsip tar atau rsync menyimpan salinan folder /etc sebagai cadangan aman.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'systemctl status ssh', fungsi: 'Memeriksa apakah layanan OpenSSH Server sedang aktif berjalan.' },
+      { perintah: 'sudo nano /etc/ssh/sshd_config', fungsi: 'Membuka berkas konfigurasi SSH untuk mengubah port dan PermitRootLogin.' },
+      { perintah: 'ssh-keygen -t ed25519', fungsi: 'Membuat pasangan kunci publik dan privat SSH yang modern dan aman.' },
+      { perintah: 'tar -czf backup-etc.tar.gz /etc/ssh', fungsi: 'Mengarsipkan dan mengompresi konfigurasi SSH sebagai cadangan.' },
+    ],
+    troubleshooting: [
+      { error: 'Connection refused', solusi: 'Pastikan layanan ssh aktif dan port yang dituju klien sama dengan Port di /etc/ssh/sshd_config.' },
+      { error: 'Permission denied (publickey)', solusi: 'Periksa izin folder ~/.ssh (700) dan file authorized_keys (600) di sisi server.' },
+    ],
+    refleksi: [
+      'Mengapa menonaktifkan PermitRootLogin wajib didahului dengan memastikan akun biasa sudah memiliki akses sudo?',
+      'Apa perbedaan fungsi antara snapshot VM dan backup konfigurasi menggunakan tar/rsync?',
+    ],
+  },
 };

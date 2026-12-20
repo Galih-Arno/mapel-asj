@@ -37,6 +37,10 @@ import {
   KonsepIntiModul07,
   PemantikChmodAnim,
 } from '../components/modules/Module07Animations';
+import {
+  KonsepIntiModul08,
+  PemantikSshAnim,
+} from '../components/modules/Module08Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -126,9 +130,10 @@ export default function ModulePage() {
   const isModul05 = roadmapMatch?.id === 'xi-modul-05' || slug === 'atp-03';
   const isModul06 = roadmapMatch?.id === 'xi-modul-06' || slug === 'atp-03-ip';
   const isModul07 = roadmapMatch?.id === 'xi-modul-07' || slug === 'atp-04';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : kodeUpper;
+  const isModul08 = roadmapMatch?.id === 'xi-modul-08' || slug === 'atp-04-ssh';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -179,6 +184,7 @@ export default function ModulePage() {
           {isModul05 && <PemantikLvmAnim />}
           {isModul06 && <PemantikIpRepoAnim />}
           {isModul07 && <PemantikChmodAnim />}
+          {isModul08 && <PemantikSshAnim />}
         </section>
       )}
 
@@ -226,6 +232,8 @@ export default function ModulePage() {
             <KonsepIntiModul06 />
           ) : isModul07 ? (
             <KonsepIntiModul07 />
+          ) : isModul08 ? (
+            <KonsepIntiModul08 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -387,6 +395,17 @@ export default function ModulePage() {
               <li>Ubah hak akses berkas sensitif agar hanya dapat dibaca dan ditulis oleh pemiliknya.</li>
               <li>Amati perbedaan tampilan izin simbolik (rwx) dan nilai oktal pada hasil daftar file.</li>
               <li>Tuliskan bahaya penggunaan izin terbuka penuh (777) pada kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isModul08 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 08</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa status layanan OpenSSH Server di terminal untuk memastikan layanan aktif.</li>
+              <li>Lakukan pengarsipan dan kompresi direktori konfigurasi penting sebagai berkas cadangan.</li>
+              <li>Identifikasi dua langkah hardening dasar pada konfigurasi SSH untuk mencegah serangan brute-force.</li>
+              <li>Tuliskan perbedaan fungsi snapshot VM dan backup arsip pada kolom refleksi di bawah.</li>
             </ol>
           </div>
         )}
