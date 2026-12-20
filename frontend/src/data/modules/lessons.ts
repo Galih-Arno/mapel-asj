@@ -171,4 +171,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Kapan kamu lebih memilih memakai tail dibanding cat saat memeriksa masalah pada server produksi?',
     ],
   },
+  'XI-MODUL-05': {
+    kode: 'XI-MODUL-05',
+    pemantik:
+      'Saat server produksi baru dipasang, semua data sistem, log, dan website sering digabung dalam satu partisi besar. Ketika file log membengkak dan memenuhi disk, seluruh server ikut berhenti—bagaimana partisi LVM pada Debian 12 dan Ubuntu Server CLI mencegah hal itu?',
+    tujuan: [
+      'Membandingkan karakteristik dasar instalasi Debian 12 CLI dan Ubuntu Server CLI.',
+      'Merencanakan alokasi resource mesin virtual (vCPU, RAM, Disk, dan adapter jaringan).',
+      'Memahami fungsi partisi penting server: /boot, /, /var, /home, dan swap.',
+      'Menjelaskan keunggulan LVM (PV, VG, LV) untuk ekspansi penyimpanan tanpa instal ulang OS.',
+    ],
+    konsepInti: [
+      {
+        judul: 'Debian 12 CLI vs Ubuntu Server CLI',
+        isi: 'Keduanya berasal dari keluarga Debian dan memakai manajer paket APT yang sama. Debian 12 menonjolkan stabilitas murni, sedangkan Ubuntu Server banyak dipakai di cloud dengan dukungan paket dan Netplan yang modern.',
+      },
+      {
+        judul: 'Alokasi Mesin Virtual (VM)',
+        isi: 'Sebelum instalasi OS server di VirtualBox atau Proxmox VE, sesuaikan vCPU, RAM, disk, dan mode jaringan agar layanan berjalan lancar tanpa memboroskan resource host.',
+      },
+      {
+        judul: 'Skema Partisi Terpisah',
+        isi: 'Memisahkan /var (log, web, database) dari / (sistem inti) memastikan sistem operasi tetap aman meski data layanan suatu saat penuh.',
+      },
+      {
+        judul: 'Fleksibilitas LVM',
+        isi: 'LVM mengelompokkan disk fisik (PV) menjadi Volume Group (VG) lalu membaginya ke Logical Volume (LV) yang ukurannya bisa diperluas kapan saja.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'lsblk', fungsi: 'Menampilkan struktur disk, partisi, dan volume LVM yang terpasang pada server.' },
+      { perintah: 'df -h', fungsi: 'Memeriksa pemakaian serta sisa kapasitas ruang penyimpanan tiap partisi.' },
+      { perintah: 'free -h', fungsi: 'Melihat jumlah RAM dan partisi swap yang aktif digunakan sistem.' },
+      { perintah: 'cat /etc/os-release', fungsi: 'Memastikan nama dan versi OS server yang sedang berjalan (Debian 12 atau Ubuntu).' },
+    ],
+    troubleshooting: [
+      { error: 'No space left on device', solusi: 'Periksa partisi mana yang penuh dengan df -h, bersihkan log lama atau perluas LV dari sisa ruang Volume Group.' },
+      { error: 'Kernel panic / gagal boot setelah partisi', solusi: 'Pastikan partisi /boot tidak terhapus dan bootloader (GRUB) terpasang pada disk utama server.' },
+    ],
+    refleksi: [
+      'Mengapa partisi /var sebaiknya dipisahkan dari partisi root (/) pada server produksi?',
+      'Jika perusahaanmu ingin memilih antara Debian 12 CLI dan Ubuntu Server CLI, mana yang kamu pilih dan apa alasannya?',
+    ],
+  },
 };

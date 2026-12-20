@@ -25,6 +25,10 @@ import {
   KonsepIntiModul04,
   PemantikPipeAnim,
 } from '../components/modules/Module04Animations';
+import {
+  KonsepIntiModul05,
+  PemantikLvmAnim,
+} from '../components/modules/Module05Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -111,9 +115,10 @@ export default function ModulePage() {
   const isModul02 = roadmapMatch?.id === 'xi-modul-02' || slug === 'atp-01-nos';
   const isModul03 = roadmapMatch?.id === 'xi-modul-03' || slug === 'atp-02';
   const isModul04 = roadmapMatch?.id === 'xi-modul-04' || slug === 'atp-02-pipe';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : kodeUpper;
+  const isModul05 = roadmapMatch?.id === 'xi-modul-05' || slug === 'atp-03';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -161,6 +166,7 @@ export default function ModulePage() {
           {isModul02 && <PemantikNosAnim />}
           {isModul03 && <PemantikFhsAnim />}
           {isModul04 && <PemantikPipeAnim />}
+          {isModul05 && <PemantikLvmAnim />}
         </section>
       )}
 
@@ -202,6 +208,8 @@ export default function ModulePage() {
             <KonsepIntiModul03 />
           ) : isModul04 ? (
             <KonsepIntiModul04 />
+          ) : isModul05 ? (
+            <KonsepIntiModul05 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -330,6 +338,17 @@ export default function ModulePage() {
               <li>Gunakan penyaring kata kunci melalui aliran pipe untuk menampilkan baris yang bermasalah saja.</li>
               <li>Cek status layanan jarak jauh (SSH) untuk memastikan apakah daemon berjalan normal.</li>
               <li>Catat kesimpulanmu mengenai kegunaan pipe saat menganalisis log panjang.</li>
+            </ol>
+          </div>
+        )}
+        {isModul05 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 05</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa identitas dan versi sistem operasi server yang sedang berjalan.</li>
+              <li>Tampilkan susunan blok disk, partisi, dan volume LVM pada server.</li>
+              <li>Amati sisa kapasitas penyimpanan dan memori cadangan (swap) yang aktif.</li>
+              <li>Catat alasan pemisahan partisi /var dari partisi root (/) pada kolom refleksi.</li>
             </ol>
           </div>
         )}
