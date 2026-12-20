@@ -26,6 +26,7 @@ pub async fn dispatch(req: Request, env: Env) -> Result<Response> {
         (Method::Post, "/api/guru/manual-grade") => handlers::guru::manual_grade(req, env).await,
         (Method::Delete, "/api/guru/reset-attempt") => handlers::guru::reset_attempt(req, env).await,
         (Method::Delete, "/api/guru/reset-lab") => handlers::guru::reset_lab(req, env).await,
+        (Method::Delete, "/api/guru/reset-reflection") => handlers::guru::reset_reflection(req, env).await,
         (Method::Get, "/api/export-csv") => handlers::guru::export_csv(req, env).await,
 
         _ => Response::error("Endpoint tidak ditemukan", 404),

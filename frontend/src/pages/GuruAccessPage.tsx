@@ -161,20 +161,28 @@ export default function GuruAccessPage() {
     }
   };
 
-  const executeReset = async (target: 'quiz' | 'lab' | 'both') => {
+  const executeReset = async (target: 'quiz' | 'lab' | 'reflection' | 'all') => {
     if (!token || !resetTarget) return;
     const { nisn, nama, kodeAtp } = resetTarget;
     setActionBusy(true);
     try {
-      if (target === 'quiz' || target === 'both') {
+      if (target === 'quiz' || target === 'all') {
         await api.guruResetAttempt({ nisn, kode_modul: kodeAtp }, token);
       }
-      if (target === 'lab' || target === 'both') {
+      if (target === 'lab' || target === 'all') {
         await api.guruResetLab({ nisn, kode_modul: kodeAtp }, token);
       }
+      if (target === 'reflection' || target === 'all') {
+        await api.guruResetReflection({ nisn, kode_modul: kodeAtp }, token);
+      }
       await loadBothRombel();
-      const label = target === 'quiz' ? 'Kuis' : target === 'lab' ? 'Lab' : 'Kuis & Lab';
-      setToast(`Nilai ${label} ${kodeAtp} milik ${nama} berhasil direset.`);
+      const labelMap = {
+        quiz: 'Kuis',
+        lab: 'Lab',
+        reflection: 'Refleksi',
+        all: 'Kuis, Lab & Refleksi',
+      };
+      setToast(`Data ${labelMap[target]} ${kodeAtp} milik ${nama} berhasil direset.`);
       setResetTarget(null);
     } catch (e) {
       setToast((e as Error).message || 'Gagal mereset nilai siswa.');
@@ -706,16 +714,22 @@ export default function GuruAccessPage() {
                   Reset Lab Saja
                 </button>
               )}
-              {resetTarget.hasQuiz && resetTarget.hasLab && (
-                <button
-                  type="button"
-                  disabled={actionBusy}
-                  onClick={() => void executeReset('both')}
-                  className="w-full py-2.5 px-4 rounded-xl bg-rose-950/80 border border-rose-500/50 text-rose-200 hover:bg-rose-900/80 text-xs font-bold transition disabled:opacity-50"
-                >
-                  Reset Kuis &amp; Lab Sekaligus
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={actionBusy}
+                onClick={() => void executeReset('reflection')}
+                className="w-full py-2.5 px-4 rounded-xl bg-purple-950/70 border border-purple-500/40 text-purple-200 hover:bg-purple-900/70 text-xs font-bold transition disabled:opacity-50"
+              >
+                Reset Refleksi Saja
+              </button>
+              <button
+                type="button"
+                disabled={actionBusy}
+                onClick={() => void executeReset('all')}
+                className="w-full py-2.5 px-4 rounded-xl bg-rose-950/80 border border-rose-500/50 text-rose-200 hover:bg-rose-900/80 text-xs font-bold transition disabled:opacity-50"
+              >
+                Reset Semua (Kuis + Lab + Refleksi)
+              </button>
               <button
                 type="button"
                 disabled={actionBusy}

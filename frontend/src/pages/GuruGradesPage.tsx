@@ -449,7 +449,39 @@ export default function GuruGradesPage() {
                         Kuis: <strong>{qVal ?? '—'}</strong> • Lab: <strong>{lVal ?? '—'}</strong>
                       </div>
                     </div>
-                    {q && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {q && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await api.guruResetAttempt(
+                              { nisn: selectedStudent.nisn, kode_modul: m.kode },
+                              token
+                            );
+                            await refresh();
+                            notify(`Reset kuis ${m.kode} berhasil`);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-cyan-950/70 border border-cyan-500/40 text-cyan-200 font-bold inline-flex items-center gap-1"
+                        >
+                          <RotateCcw size={12} /> Kuis
+                        </button>
+                      )}
+                      {l && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await api.guruResetLab(
+                              { nisn: selectedStudent.nisn, kode_modul: m.kode },
+                              token
+                            );
+                            await refresh();
+                            notify(`Reset lab ${m.kode} berhasil`);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 font-bold inline-flex items-center gap-1"
+                        >
+                          <RotateCcw size={12} /> Lab
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={async () => {
@@ -457,14 +489,22 @@ export default function GuruGradesPage() {
                             { nisn: selectedStudent.nisn, kode_modul: m.kode },
                             token
                           );
+                          await api.guruResetLab(
+                            { nisn: selectedStudent.nisn, kode_modul: m.kode },
+                            token
+                          );
+                          await api.guruResetReflection(
+                            { nisn: selectedStudent.nisn, kode_modul: m.kode },
+                            token
+                          );
                           await refresh();
-                          notify(`Reset kuis ${m.kode} berhasil`);
+                          notify(`Reset semua (${m.kode}) berhasil`);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200 font-bold inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-200 font-bold inline-flex items-center gap-1"
                       >
-                        <RotateCcw size={12} /> Reset Kuis
+                        <RotateCcw size={12} /> Semua
                       </button>
-                    )}
+                    </div>
                   </div>
                 );
               })}

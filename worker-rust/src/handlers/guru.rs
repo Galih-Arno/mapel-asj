@@ -131,6 +131,25 @@ pub async fn reset_lab(mut req: Request, env: Env) -> Result<Response> {
     Response::from_json(&json!({ "ok": true }))
 }
 
+pub async fn reset_reflection(mut req: Request, env: Env) -> Result<Response> {
+    if !is_authorized(&req, &env) {
+        return Response::error("Unauthorized", 401);
+    }
+
+    let body: Value = req.json().await?;
+    let nisn = body.get("nisn").and_then(|v| v.as_str()).unwrap_or("");
+    let kode_modul = body.get("kode_modul").and_then(|v| v.as_str()).unwrap_or("");
+
+    if nisn.is_empty() || kode_modul.is_empty() {
+        return Response::error("nisn dan kode_modul wajib diisi", 400);
+    }
+
+    let db_url = get_database_url(&env)?;
+    db::grades::delete_reflection(&db_url, nisn, kode_modul).await?;
+    Response::from_json(&json!({ "ok": true }))
+}
+
+
 
 pub async fn export_csv(req: Request, env: Env) -> Result<Response> {
     if !is_authorized(&req, &env) {
