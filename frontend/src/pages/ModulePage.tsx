@@ -103,6 +103,7 @@ import {
 } from '../components/modules/ModuleXII09Animations';
 
 export default function ModulePage() {
+  const [presentationMode, setPresentationMode] = useState(false);
   const { slug } = useParams();
   const activeStudent = useStudentStore((s) => s.activeStudent);
   const roadmapMatch = ROADMAP_NODES.find((n) => n.slug === slug);
@@ -221,12 +222,26 @@ export default function ModulePage() {
           <span className="mx-2 text-slate-600">/</span>
           <span className="text-white font-semibold">{displayNomor}</span>
         </div>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:border-cyan-400/60 hover:text-cyan-200 transition"
-        >
-          <ArrowLeft size={14} /> Peta Modul
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPresentationMode((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${
+              presentationMode
+                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-200'
+            }`}
+            title="Sembunyikan panel identitas, lab, & kuis untuk mengajar di proyektor kelas"
+          >
+            {presentationMode ? 'Keluar Presentasi' : 'Mode Presentasi'}
+          </button>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 hover:border-cyan-400/60 hover:text-cyan-200 transition"
+          >
+            <ArrowLeft size={14} /> Peta Modul
+          </Link>
+        </div>
       </div>
 
       {/* Hero Modul (Judul Sinkron dengan Peta Siswa) */}

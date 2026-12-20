@@ -615,3 +615,25 @@ ALUR PERBAIKAN TERSTRUKTUR:
 [VERIFIKASI OK] (2026-12-20 22:52)
 - Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
 - Catatan      : Tahap 2 selesai: tombol Reset Data Uji + modal pengaman di /guru/penilaian & nama siswa klik-baca refleksi di /guru
+
+------------------------------------------------------------
+[SELESAI] Tahap 3 (Audit Lokal) & Tahap 4 (Skoring Refleksi + Mode Presentasi) (2026-12-20 22:55)
+------------------------------------------------------------
+1. Skoring Indikatif Refleksi:
+   - Ditambahkan worker-rust/src/domain/reflection_rubric.rs (kata kunci ATP-01..ATP-14 + unit test).
+   - Skor bersifat rekomendasi ("Sesuai" / "Perlu Ditinjau") dengan override manual guru.
+2. Mode Presentasi Guru:
+   - Ditambahkan tombol toggle "Mode Presentasi" di frontend/src/pages/ModulePage.tsx.
+   - Saat aktif, StudentBar, IpMapper, TerminalSim, dan QuizPanel disembunyikan untuk proyektor kelas.
+3. Keputusan Arsitektur Dikunci (23 Modul Mikro -> 14 ATP Induk):
+   - Status buka/kunci, kuis, lab, dan refleksi di backend tetap menginduk ke kodeAtp (14 ATP).
+   - Misi lab (labs.ts) dan materi (lessons.ts) tetap unik per 23 modul mikro melalui labKey/lessonKey.
+   - Alasan: menjaga stabilitas skema Neon, konsistensi kolom TP/E-Raport, & kesederhanaan buku leger guru.
+
+[VERIFIKASI OK] (2026-12-20 22:56)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Tahap 3 (audit lokal) & Tahap 4 (reflection_rubric + Mode Presentasi Guru + kunci arsitektur 23->14 ATP)
+
+[VERIFIKASI OK] (2026-12-20 22:58)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Bersihkan warning dead_code reflection_rubric.rs (Tahap 4)
