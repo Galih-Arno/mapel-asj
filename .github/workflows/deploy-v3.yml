@@ -73,8 +73,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: worker-rust
-      - name: Install worker-build
-        run: cargo install worker-build@^0.1
+      - name: Install worker-build & wasm-bindgen-cli 0.2.130
+        run: |
+          cargo install worker-build@^0.1
+          cargo install -f wasm-bindgen-cli --version 0.2.130
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

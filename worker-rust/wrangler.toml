@@ -3,4 +3,4 @@ main = "build/worker/shim.mjs"
 compatibility_date = "2024-09-23"
 
 [build]
-command = "cargo install -q worker-build@^0.1 && worker-build --release"
+command = "cargo install -q worker-build@^0.1 && WASM_BINDGEN_BIN=$(which wasm-bindgen) worker-build --release"
