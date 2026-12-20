@@ -538,3 +538,37 @@ ALUR PERBAIKAN TERSTRUKTUR:
                  TerminalSim dinamis no_absen & labKey terhubung di ModulePage.
 - Catatan Live : Pastikan DEPLOY_RUST_WORKER=true aktif di GitHub Actions bila
                  endpoint produksi /api/quiz/ATP-03..14 masih mengembalikan 404.
+
+------------------------------------------------------------
+[AUDIT] Evaluasi Menyeluruh Dashboard Guru & API Live (2026-12-20 15:49)
+------------------------------------------------------------
+1. Status API Live (asj-lab-api.mapel-asj.workers.dev):
+   - /api/health mengembalikan "ASJ Lab Studio API v2" (masih Worker JS lama).
+   - /api/quiz/ATP-03 -> HTTP 200 (konten versi Worker JS v2).
+   - POST /api/reflection-submit {} -> HTTP 200 (tidak menolak 400 seperti worker-rust).
+   - Implikasi: Perubahan worker-rust (termasuk quiz_bank.rs Tahap 3) belum live
+     sebelum DEPLOY_RUST_WORKER=true diaktifkan.
+
+2. Jawaban Esai / Refleksi (Exit Ticket):
+   - ModulePage, api.ts, GuruAccessPage (/guru), router.rs, grades.rs, guru.rs -> OK.
+   - GuruGradesPage (/guru/penilaian) -> BELUM menampilkan refleksi siswa.
+
+3. Reset Remedial (Celah P1):
+   - grades.rs reset-attempt hanya menghapus quiz_logs (lab_logs & reflections TIDAK ikut).
+   - Belum ada endpoint khusus DELETE /api/guru/reset-lab.
+   - GuruAccessPage.tsx masih memakai window.confirm() (GuruGradesPage sudah bersih).
+
+4. Penilaian, STS/SAS & CSV (Celah P2):
+   - GuruGradesPage masih memakai defaultValue (belum controlled cell) untuk STS/SAS.
+   - csv_safe() sudah dipanggil di guru.rs; calculate_final_score() belum dipakai (dead code).
+   - Navigasi ganda di GuruLayout/Access/Grades sudah bersih.
+
+5. Sinkronisasi 23 Modul Mikro vs 14 ATP Induk:
+   - 8 ATP dibagi >1 modul mikro: ATP-01..04 (2), ATP-11..13 (2), ATP-14 (3).
+   - Buka/kunci, kuis, lab & refleksi masih menginduk ke kodeAtp di backend.
+
+[RENCANA BESOK]
+1. Tambah endpoint & tombol Reset Lab (remedial) + hapus window.confirm() di GuruAccessPage.
+2. Tambah penampil Refleksi & controlled input STS/SAS di GuruGradesPage.
+3. Hubungkan calculate_final_score() di guru.rs agar rumus CSV 100% identik dengan UI.
+4. Uji transisi produksi ke worker-rust sebelum menyalakan DEPLOY_RUST_WORKER=true.
