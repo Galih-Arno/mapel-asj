@@ -64,7 +64,28 @@ pub async fn dashboard(req: Request, env: Env) -> Result<Response> {
     let db_url = get_database_url(&env)?;
     let (students, quiz_logs, lab_logs, manual_grades) =
         db::grades::get_dashboard_data(&db_url, &kelas).await?;
-    let reflections = db::grades::get_reflections_by_kelas(&db_url, &kelas).await?;
+    let raw_reflections = db::grades::get_reflections_by_kelas(&db_url, &kelas).await?;
+    let reflections: Vec<Value> = raw_reflections
+        .into_iter()
+        .map(|mut item| {
+            let kode = item
+                .get("kode_modul")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let esai = item
+                .get("jawaban_esai")
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let res = crate::domain::reflection_rubric::evaluate_reflection(kode, esai);
+            if let Some(obj) = item.as_object_mut() {
+                obj.insert("skor_indikatif".to_string(), json!(res.score));
+                obj.insert("label_indikatif".to_string(), json!(res.label));
+                obj.insert("kata_kunci_cocok".to_string(), json!(res.matched));
+                obj.insert("kata_kunci_total".to_string(), json!(res.total));
+            }
+            item
+        })
+        .collect();
 
     Response::from_json(&json!({
         "kelas": kelas,
@@ -153,7 +174,7 @@ pub async fn reset_reflection(mut req: Request, env: Env) -> Result<Response> {
 
 pub async fn export_csv(req: Request, env: Env) -> Result<Response> {
     if !is_authorized(&req, &env) {
-        return Response::error("Akses ditolak", 403);
+        return Response::error("Unauthorized", 401);
     }
 
     let url = req.url()?;

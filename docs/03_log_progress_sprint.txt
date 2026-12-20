@@ -637,3 +637,7 @@ ALUR PERBAIKAN TERSTRUKTUR:
 [VERIFIKASI OK] (2026-12-20 22:58)
 - Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
 - Catatan      : Bersihkan warning dead_code reflection_rubric.rs (Tahap 4)
+
+[VERIFIKASI OK] (2026-12-20 23:03)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Integrasi reflection_rubric ke GET /api/guru/dashboard & seragamkan export_csv HTTP 401

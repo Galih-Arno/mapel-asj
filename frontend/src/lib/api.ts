@@ -31,6 +31,10 @@ export interface ReflectionLog {
   kode_modul: string;
   jawaban_esai: string;
   created_at?: string;
+  skor_indikatif?: number;
+  label_indikatif?: string;
+  kata_kunci_cocok?: number;
+  kata_kunci_total?: number;
 }
 
 export interface ProgressLog {
