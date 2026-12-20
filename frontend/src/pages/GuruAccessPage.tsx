@@ -631,6 +631,7 @@ export default function GuruAccessPage() {
                                   })()}
                                 </td>
                                 <td className="py-2.5 px-4">
+                                  <div className="flex flex-wrap items-center gap-1.5">
                                   {row.done ? (
                                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300">
                                       <CheckCircle2 size={12} /> Sudah
@@ -640,6 +641,39 @@ export default function GuruAccessPage() {
                                       <Clock size={12} /> Belum
                                     </span>
                                   )}
+                                  {(() => {
+                                    const kodeAtp = activeNode.kodeAtp.toUpperCase();
+                                    const qDev = (selectedDash?.quizLogs || []).find(
+                                      (q) => q.nisn === row.nisn && q.kode_modul.toUpperCase() === kodeAtp && q.device_id,
+                                    )?.device_id;
+                                    const lDev = (selectedDash?.labLogs || []).find(
+                                      (l) => l.nisn === row.nisn && l.kode_modul.toUpperCase() === kodeAtp && l.device_id,
+                                    )?.device_id;
+                                    const rDev = (selectedDash?.reflections || []).find(
+                                      (rf) => rf.nisn === row.nisn && rf.kode_modul.toUpperCase() === kodeAtp && rf.device_id,
+                                    )?.device_id;
+                                    const myDev = qDev || lDev || rDev;
+                                    if (!myDev) return null;
+                                    const users = new Set<string>();
+                                    (selectedDash?.quizLogs || []).forEach((q) => {
+                                      if (q.kode_modul.toUpperCase() === kodeAtp && q.device_id === myDev) users.add(q.nisn);
+                                    });
+                                    (selectedDash?.labLogs || []).forEach((l) => {
+                                      if (l.kode_modul.toUpperCase() === kodeAtp && l.device_id === myDev) users.add(l.nisn);
+                                    });
+                                    (selectedDash?.reflections || []).forEach((rf) => {
+                                      if (rf.kode_modul.toUpperCase() === kodeAtp && rf.device_id === myDev && rf.nisn) users.add(rf.nisn);
+                                    });
+                                    return users.size >= 2 ? (
+                                      <span
+                                        className="px-1.5 py-0.5 rounded-md bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-bold"
+                                        title={`Perangkat ini dipakai oleh ${users.size} siswa pada ${kodeAtp}`}
+                                      >
+                                        Perangkat Bersama ({users.size})
+                                      </span>
+                                    ) : null;
+                                  })()}
+                                  </div>
                                 </td>
                                 <td className="py-2.5 px-4 text-center font-mono text-cyan-200">
                                   {row.quiz !== null ? row.quiz : '—'}

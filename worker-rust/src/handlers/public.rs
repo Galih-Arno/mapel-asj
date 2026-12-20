@@ -101,8 +101,22 @@ pub async fn submit_quiz(mut req: Request, env: Env) -> Result<Response> {
         }));
     }
 
+    let device_id: String = body
+        .get("device_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .chars()
+        .take(64)
+        .collect();
+    if !db::grades::check_device_quota(&db_url, nisn, &kode_modul, &device_id).await? {
+        return Response::from_json(&json!({
+            "error": "Perangkat ini sudah digunakan oleh maksimal 2 siswa untuk modul ini. Gunakan perangkatmu sendiri atau hubungi guru."
+        }))
+        .map(|r| r.with_status(403));
+    }
     let skor = quiz_bank::grade_answers(&questions, &answers);
-    db::grades::insert_quiz_log(&db_url, nisn, &kode_modul, skor, durasi_detik, pindah_tab).await?;
+    db::grades::insert_quiz_log(&db_url, nisn, &kode_modul, skor, durasi_detik, pindah_tab, &device_id).await?;
 
     Response::from_json(&json!({
         "status": "saved",
@@ -138,7 +152,21 @@ pub async fn submit_lab(mut req: Request, env: Env) -> Result<Response> {
         }));
     }
 
-    db::grades::insert_lab_log(&db_url, nisn, &kode_modul, skor, &misi_selesai).await?;
+    let device_id: String = body
+        .get("device_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .chars()
+        .take(64)
+        .collect();
+    if !db::grades::check_device_quota(&db_url, nisn, &kode_modul, &device_id).await? {
+        return Response::from_json(&json!({
+            "error": "Perangkat ini sudah digunakan oleh maksimal 2 siswa untuk modul ini. Gunakan perangkatmu sendiri atau hubungi guru."
+        }))
+        .map(|r| r.with_status(403));
+    }
+    db::grades::insert_lab_log(&db_url, nisn, &kode_modul, skor, &misi_selesai, &device_id).await?;
 
     Response::from_json(&json!({
         "status": "saved",
@@ -166,7 +194,21 @@ pub async fn submit_reflection(mut req: Request, env: Env) -> Result<Response> {
     }
 
     let db_url = get_database_url(&env)?;
-    db::grades::upsert_reflection(&db_url, nisn, &kode_modul, jawaban_esai).await?;
+    let device_id: String = body
+        .get("device_id")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .chars()
+        .take(64)
+        .collect();
+    if !db::grades::check_device_quota(&db_url, nisn, &kode_modul, &device_id).await? {
+        return Response::from_json(&json!({
+            "error": "Perangkat ini sudah digunakan oleh maksimal 2 siswa untuk modul ini. Gunakan perangkatmu sendiri atau hubungi guru."
+        }))
+        .map(|r| r.with_status(403));
+    }
+    db::grades::upsert_reflection(&db_url, nisn, &kode_modul, jawaban_esai, &device_id).await?;
 
     Response::from_json(&json!({
         "status": "saved",

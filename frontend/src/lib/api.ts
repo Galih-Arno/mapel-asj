@@ -1,3 +1,4 @@
+import { getDeviceId } from './deviceId';
 export const API_BASE = 'https://asj-lab-api.mapel-asj.workers.dev';
 export const KELAS_LIST = ['XI TJKT 1', 'XI TJKT 2', 'XII TJKT 1', 'XII TJKT 2'] as const;
 
@@ -35,6 +36,7 @@ export interface ReflectionLog {
   label_indikatif?: string;
   kata_kunci_cocok?: number;
   kata_kunci_total?: number;
+  device_id?: string | null;
 }
 
 export interface ProgressLog {
@@ -47,8 +49,8 @@ export interface GuruDashboardData {
   kelas: string;
   students: Student[];
   modules?: ModuleItem[];
-  quizLogs: { nisn: string; kode_modul: string; skor: number; durasi_detik?: number; pindah_tab?: number }[];
-  labLogs: { nisn: string; kode_modul: string; skor: number }[];
+  quizLogs: { nisn: string; kode_modul: string; skor: number; durasi_detik?: number; pindah_tab?: number; device_id?: string | null }[];
+  labLogs: { nisn: string; kode_modul: string; skor: number; device_id?: string | null }[];
   manualGrades: { nisn: string; kode_tp: string; nilai: number }[];
   reflections?: ReflectionLog[];
 }
@@ -104,7 +106,7 @@ export const api = {
   }) =>
     reqJson<{ status: string; message: string }>('/api/reflection-submit', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, device_id: getDeviceId() }),
     }),
 
   submitLab: (payload: {
@@ -115,7 +117,7 @@ export const api = {
   }) =>
     reqJson<{ status: 'saved' | 'duplicate'; skor: number; message: string }>('/api/lab-submit', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, device_id: getDeviceId() }),
     }),
 
   guruLogin: (password: string) =>

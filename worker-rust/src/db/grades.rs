@@ -38,17 +38,20 @@ pub async fn insert_quiz_log(
     skor: i32,
     durasi_detik: i32,
     pindah_tab: i32,
+    device_id: &str,
 ) -> Result<()> {
+    let dev_val = if device_id.is_empty() { Value::Null } else { json!(device_id) };
     neon_query(
         db_url,
-        "INSERT INTO quiz_logs (nisn, kode_modul, skor, percobaan_ke, durasi_detik, pindah_tab) \
-         VALUES ($1, $2, $3, 1, $4, $5)",
+        "INSERT INTO quiz_logs (nisn, kode_modul, skor, percobaan_ke, durasi_detik, pindah_tab, device_id) \
+         VALUES ($1, $2, $3, 1, $4, $5, $6)",
         vec![
             json!(nisn),
             json!(kode_modul),
             json!(skor),
             json!(durasi_detik),
             json!(pindah_tab),
+            dev_val,
         ],
     )
     .await?;
@@ -71,12 +74,19 @@ pub async fn insert_lab_log(
     kode_modul: &str,
     skor: i32,
     misi_selesai: &str,
+    device_id: &str,
 ) -> Result<()> {
+    let dev_val = if device_id.is_empty() { Value::Null } else { json!(device_id) };
     neon_query(
         db_url,
-        "INSERT INTO lab_logs (nisn, kode_modul, skor, misi_selesai) \
-         VALUES ($1, $2, $3, $4)",
-        vec![json!(nisn), json!(kode_modul), json!(skor), json!(misi_selesai)],
+        "INSERT INTO lab_logs (nisn, kode_modul, skor_lab, misi_selesai, device_id) \
+         VALUES ($1, $2, $3, $4, $5) \
+         ON CONFLICT (nisn, kode_modul) DO UPDATE SET \
+           skor_lab = GREATEST(lab_logs.skor_lab, EXCLUDED.skor_lab), \
+           misi_selesai = EXCLUDED.misi_selesai, \
+           device_id = COALESCE(EXCLUDED.device_id, lab_logs.device_id), \
+           updated_at = NOW()",
+        vec![json!(nisn), json!(kode_modul), json!(skor), json!(misi_selesai), dev_val],
     )
     .await?;
     Ok(())
@@ -143,7 +153,7 @@ pub async fn get_dashboard_data(
 
     let quiz_logs = neon_query(
         db_url,
-        "SELECT q.nisn, q.kode_modul, q.skor, q.durasi_detik, q.pindah_tab, q.created_at \
+        "SELECT q.nisn, q.kode_modul, q.skor, q.durasi_detik, q.pindah_tab, q.device_id, q.created_at \
          FROM quiz_logs q JOIN students s ON s.nisn = q.nisn WHERE s.kelas = $1",
         vec![json!(kelas)],
     )
@@ -151,7 +161,7 @@ pub async fn get_dashboard_data(
 
     let lab_logs = neon_query(
         db_url,
-        "SELECT l.nisn, l.kode_modul, l.skor_lab AS skor, l.created_at \
+        "SELECT l.nisn, l.kode_modul, l.skor_lab AS skor, l.device_id, l.created_at \
          FROM lab_logs l JOIN students s ON s.nisn = l.nisn WHERE s.kelas = $1",
         vec![json!(kelas)],
     )
@@ -180,7 +190,7 @@ pub async fn get_reflections_by_nisn(db_url: &str, nisn: &str) -> Result<Vec<Val
 pub async fn get_reflections_by_kelas(db_url: &str, kelas: &str) -> Result<Vec<Value>> {
     neon_query(
         db_url,
-        "SELECT r.nisn, r.kode_modul, r.jawaban_esai, r.created_at          FROM reflections r JOIN students s ON s.nisn = r.nisn WHERE s.kelas = $1",
+        "SELECT r.nisn, r.kode_modul, r.jawaban_esai, r.device_id, r.created_at          FROM reflections r JOIN students s ON s.nisn = r.nisn WHERE s.kelas = $1",
         vec![json!(kelas)],
     )
     .await
@@ -191,11 +201,18 @@ pub async fn upsert_reflection(
     nisn: &str,
     kode_modul: &str,
     jawaban_esai: &str,
+    device_id: &str,
 ) -> Result<()> {
+    let dev_val = if device_id.is_empty() { Value::Null } else { json!(device_id) };
     neon_query(
         db_url,
-        "INSERT INTO reflections (nisn, kode_modul, jawaban_esai, updated_at)          VALUES ($1, $2, $3, NOW())          ON CONFLICT (nisn, kode_modul) DO UPDATE SET            jawaban_esai = EXCLUDED.jawaban_esai,            updated_at = NOW()",
-        vec![json!(nisn), json!(kode_modul), json!(jawaban_esai)],
+        "INSERT INTO reflections (nisn, kode_modul, jawaban_esai, device_id, updated_at) \
+         VALUES ($1, $2, $3, $4, NOW()) \
+         ON CONFLICT (nisn, kode_modul) DO UPDATE SET \
+           jawaban_esai = EXCLUDED.jawaban_esai, \
+           device_id = COALESCE(EXCLUDED.device_id, reflections.device_id), \
+           updated_at = NOW()",
+        vec![json!(nisn), json!(kode_modul), json!(jawaban_esai), dev_val],
     )
     .await?;
     Ok(())
@@ -211,4 +228,56 @@ pub async fn delete_reflection(db_url: &str, nisn: &str, kode_modul: &str) -> Re
     let sql = "DELETE FROM reflections WHERE nisn = $1 AND kode_modul = $2";
     neon_query(db_url, sql, vec![json!(nisn), json!(kode_modul)]).await?;
     Ok(())
+}
+
+/// Opsi A: Batasi maksimal 2 siswa unik per (device_id, kode_modul, kelas).
+/// Jika device_id kosong, tetap diizinkan (fallback aman).
+pub async fn check_device_quota(
+    db_url: &str,
+    nisn: &str,
+    kode_modul: &str,
+    device_id: &str,
+) -> Result<bool> {
+    if device_id.is_empty() {
+        return Ok(true);
+    }
+
+    let sql = r#"
+        WITH target_kelas AS (
+            SELECT kelas FROM students WHERE nisn = $1 LIMIT 1
+        ),
+        used_nisn AS (
+            SELECT DISTINCT q.nisn
+            FROM quiz_logs q
+            JOIN students s ON s.nisn = q.nisn
+            JOIN target_kelas tk ON tk.kelas = s.kelas
+            WHERE q.device_id = $2 AND q.kode_modul = $3
+            UNION
+            SELECT DISTINCT l.nisn
+            FROM lab_logs l
+            JOIN students s ON s.nisn = l.nisn
+            JOIN target_kelas tk ON tk.kelas = s.kelas
+            WHERE l.device_id = $2 AND l.kode_modul = $3
+            UNION
+            SELECT DISTINCT r.nisn
+            FROM reflections r
+            JOIN students s ON s.nisn = r.nisn
+            JOIN target_kelas tk ON tk.kelas = s.kelas
+            WHERE r.device_id = $2 AND r.kode_modul = $3
+        )
+        SELECT nisn FROM used_nisn
+    "#;
+
+    let rows = neon_query(db_url, sql, vec![json!(nisn), json!(device_id), json!(kode_modul)]).await?;
+    let nisn_list: Vec<&str> = rows
+        .iter()
+        .filter_map(|r| r.get("nisn").and_then(|v| v.as_str()))
+        .collect();
+
+    // Jika siswa ini sudah tercatat di perangkat tersebut, atau masih < 2 siswa -> izinkan
+    if nisn_list.contains(&nisn) || nisn_list.len() < 2 {
+        Ok(true)
+    } else {
+        Ok(false)
+    }
 }

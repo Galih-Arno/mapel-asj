@@ -653,3 +653,7 @@ ALUR PERBAIKAN TERSTRUKTUR:
 [VERIFIKASI OK] (2026-12-21 00:02)
 - Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
 - Catatan      : Pasang proteksi is_unlocked di ModulePage.tsx (blokir akses URL langsung saat terkunci, bypass pratinjau guru)
+
+[VERIFIKASI OK] (2026-12-21 00:43)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Implementasi Opsi A: pembatasan maks 2 siswa/perangkat/modul/kelas + badge Perangkat Bersama di Dashboard Guru
