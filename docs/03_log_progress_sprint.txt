@@ -490,3 +490,28 @@ bernomor tanpa bocoran perintah di atas TerminalSim, dan Card 7 Exit Ticket waji
 - [NEXT]   Modul 07 (ATP-14)                 : Monitoring, Auto-Backup 3-2-1 & DRP
 - [NEXT]   Modul 08 (ATP-14)                 : Audit Log & Troubleshooting Terpadu
 - [NEXT]   Modul 09 (ATP-14)                 : Proyek Mandiri (Mini Cloud UMKM/Sekolah)
+========================================================================
+[2026-12-20 15:14] AUDIT MENYELURUH 23 MODUL (ROADMAP, LESSONS, LAB, KUIS)
+========================================================================
+STATUS PENCAPAIAN:
+- [OK] roadmap.ts  : 23/23 modul ready=true (14 Kelas XI + 9 Kelas XII), 0 slug bentrok.
+- [OK] lessons.ts  : 23/23 key materi lengkap, 0 duplikasi pertanyaan refleksi.
+- [OK] Copy/Salin  : 0 hit di ModulePage.tsx dan TerminalSim.tsx.
+
+TEMUAN KRITIS & CELAH YANG HARUS DIPERBAIKI (NEXT CONVERSATION):
+1. [P0] TerminalSim.tsx:
+   - Baru memiliki 2 key misi: ['ATP-01', 'ATP-02'] -> 21 modul lain jatuh ke misi ATP-01.
+   - Masih ada bocoran perintah literal pada label tombol/misi: (ip a), (mkdir asj), (ping 192.168.10.254).
+   - Belum memakai activeStudent.no_absen secara dinamis.
+2. [P0] ModulePage.tsx:
+   - Mengirim kodeModul={meta.kode} (kode ATP induk) ke TerminalSim & QuizPanel, bukan lessonKey.
+   - Perlu prop terpisah labKey={lessonKey} agar misi lab unik per modul mikro sementara kodeModul tetap menjaga kontrak DB/Dashboard Guru.
+3. [P0/P1] worker-rust/src/domain/quiz_bank.rs:
+   - Baru memiliki 2 key bank soal: ['ATP-01', 'ATP-02'].
+   - Belum memiliki bank soal untuk ATP-03..ATP-14 maupun key mikro XI/XII-MODUL-XX.
+
+ALUR PERBAIKAN TERSTRUKTUR:
+- Tahap 1: Refactor TerminalSim.tsx (hapus chips/bocoran literal, tambah no_absen dinamis, dukung prop labKey).
+- Tahap 2: Buat frontend/src/data/modules/labs.ts berisi 23 misi lab unik & sambungkan di ModulePage.tsx.
+- Tahap 3: Lengkapi bank soal di worker-rust/src/domain/quiz_bank.rs (minimal ATP-03..ATP-14 atau per modul mikro).
+- Tahap 4: Uji build (tsc, vite build, cargo test) & verifikasi E2E perwakilan modul Kelas XI & XII.
