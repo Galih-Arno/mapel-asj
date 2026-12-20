@@ -111,7 +111,7 @@ pub async fn submit_quiz(mut req: Request, env: Env) -> Result<Response> {
         .collect();
     if !db::grades::check_device_quota(&db_url, nisn, &kode_modul, &device_id).await? {
         return Response::from_json(&json!({
-            "error": "Perangkat ini sudah digunakan oleh maksimal 2 siswa untuk modul ini. Gunakan perangkatmu sendiri atau hubungi guru."
+            "error": "Perangkat ini telah mencapai batas penggunaan untuk modul ini. Silakan kerjakan secara mandiri menggunakan perangkat masing-masing atau hubungi guru."
         }))
         .map(|r| r.with_status(403));
     }
@@ -162,7 +162,7 @@ pub async fn submit_lab(mut req: Request, env: Env) -> Result<Response> {
         .collect();
     if !db::grades::check_device_quota(&db_url, nisn, &kode_modul, &device_id).await? {
         return Response::from_json(&json!({
-            "error": "Perangkat ini sudah digunakan oleh maksimal 2 siswa untuk modul ini. Gunakan perangkatmu sendiri atau hubungi guru."
+            "error": "Perangkat ini telah mencapai batas penggunaan untuk modul ini. Silakan kerjakan secara mandiri menggunakan perangkat masing-masing atau hubungi guru."
         }))
         .map(|r| r.with_status(403));
     }
@@ -204,7 +204,7 @@ pub async fn submit_reflection(mut req: Request, env: Env) -> Result<Response> {
         .collect();
     if !db::grades::check_device_quota(&db_url, nisn, &kode_modul, &device_id).await? {
         return Response::from_json(&json!({
-            "error": "Perangkat ini sudah digunakan oleh maksimal 2 siswa untuk modul ini. Gunakan perangkatmu sendiri atau hubungi guru."
+            "error": "Perangkat ini telah mencapai batas penggunaan untuk modul ini. Silakan kerjakan secara mandiri menggunakan perangkat masing-masing atau hubungi guru."
         }))
         .map(|r| r.with_status(403));
     }
