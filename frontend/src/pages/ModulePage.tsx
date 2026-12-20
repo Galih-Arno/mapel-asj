@@ -21,10 +21,11 @@ import {
 export default function ModulePage() {
   const { slug } = useParams();
   const activeStudent = useStudentStore((s) => s.activeStudent);
-  const meta = MODULE_CATALOG.find((m) => m.slug === slug);
+  const roadmapMatch = ROADMAP_NODES.find((n) => n.slug === slug);
+  const meta = MODULE_CATALOG.find((m) => m.slug === slug)
+    ?? (roadmapMatch ? MODULE_CATALOG.find((m) => m.kode === roadmapMatch.kodeAtp) : undefined);
 
   // Sinkronkan judul & nomor modul dari roadmap siswa (bila tersedia)
-  const roadmapMatch = ROADMAP_NODES.find((n) => n.slug === slug);
   const displayNomor = roadmapMatch ? `Modul ${roadmapMatch.nomor}` : meta?.kode || '';
   const displayJudul = roadmapMatch ? roadmapMatch.judul : meta?.judul || '';
   const displayRingkasan = roadmapMatch ? roadmapMatch.ringkasan : meta?.ringkasan || '';
