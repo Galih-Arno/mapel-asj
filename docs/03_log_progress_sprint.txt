@@ -524,3 +524,9 @@ ALUR PERBAIKAN TERSTRUKTUR:
                 frontend/src/pages/ModulePage.tsx (pass labKey={lessonKey}).
 - Berikutnya  : Tahap 3 — Lengkapi bank soal di worker-rust/src/domain/quiz_bank.rs
                 (ATP-03..ATP-14) dan verifikasi E2E perwakilan modul Kelas XI & XII.
+
+[SELESAI] Perbaikan Tahap 3 — Bank Soal Lengkap ATP-01 s.d. ATP-14 (2026-12-20 15:19)
+- File diubah : worker-rust/src/domain/quiz_bank.rs (ATP-03..ATP-14 ditambahkan,
+                masing-masing 5 soal server-side grading + unit test validasi 14 ATP).
+- Berikutnya  : Tahap 4 — Uji build menyeluruh (tsc, vite build, cargo test,
+                cargo check wasm32) & verifikasi E2E perwakilan modul Kelas XI & XII.
