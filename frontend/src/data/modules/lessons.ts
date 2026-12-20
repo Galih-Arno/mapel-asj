@@ -743,4 +743,94 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Bagaimana Fail2Ban bekerja sama dengan firewall untuk menghentikan serangan brute-force?',
     ],
   },
+  'XII-MODUL-07': {
+    kode: 'XII-MODUL-07',
+    pemantik:
+      'Suatu pagi server sekolah mendadak tidak dapat diakses karena partisi disk penuh dan database ikut rusak. Bagaimana sistem monitoring proaktif, backup otomatis aturan 3-2-1, serta SOP Disaster Recovery mencegah bencana permanen?',
+    tujuan: [
+      'Membedakan pemantauan reaktif dan proaktif beserta peran protokol SNMP.',
+      'Membandingkan strategi Full, Incremental, dan Differential Backup.',
+      'Menerapkan aturan backup 3-2-1 serta penjadwalan otomatis menggunakan cron.',
+      'Menyusun langkah uji restore dan dokumen SOP Disaster Recovery Plan (DRP).',
+    ],
+    konsepInti: [
+      { judul: 'Monitoring & SNMP', isi: 'Memantau beban CPU, RAM, Disk, dan uptime secara real-time lengkap dengan peringatan ambang batas.' },
+      { judul: 'Jenis Backup', isi: 'Full menyalin seluruh data; Incremental hanya perubahan sejak backup terakhir.' },
+      { judul: 'Aturan 3-2-1 & Cron', isi: '3 salinan data, 2 media berbeda, 1 di lokasi off-site; dijalankan otomatis via cron.' },
+      { judul: 'Uji Restore & DRP', isi: 'Backup wajib diuji restore agar target waktu pemulihan (RTO) terjamin saat darurat.' },
+    ],
+    langkahCli: [
+      { perintah: 'df -h', fungsi: 'Memeriksa sisa kapasitas penyimpanan disk pada setiap partisi server.' },
+      { perintah: 'crontab -l', fungsi: 'Melihat jadwal otomasi backup yang sedang aktif pada akun pengguna.' },
+      { perintah: 'mysqldump -u root -p db_app > backup.sql', fungsi: 'Mengekspor salinan basis data MariaDB ke dalam berkas SQL untuk dicadangkan.' },
+    ],
+    troubleshooting: [
+      { error: 'Skrip cron tidak berjalan', solusi: 'Gunakan path absolut pada skrip, pastikan izin eksekusi aktif, dan cek log cron.' },
+      { error: 'File backup corrupt saat restore', solusi: 'Jadwalkan uji restore berkala di server uji dan cek ukuran serta checksum arsip.' },
+    ],
+    refleksi: [
+      'Mengapa aturan backup 3-2-1 mewajibkan 1 salinan disimpan di lokasi off-site?',
+      'Mengapa backup yang belum pernah diuji restore dianggap berisiko?',
+    ],
+  },
+  'XII-MODUL-08': {
+    kode: 'XII-MODUL-08',
+    pemantik:
+      'Situs web produksi mendadak menampilkan Error 502 Bad Gateway padahal server masih menyala. Bagaimana seorang SysAdmin melacak akar masalah lintas layanan secara sistematis melalui bukti log?',
+    tujuan: [
+      'Mengenali lokasi penyimpanan log sistem di /var/log/ dan penggunaan journalctl.',
+      'Menyaring baris log besar secara cepat menggunakan kombinasi grep, awk, dan tail -f.',
+      'Menerapkan alur troubleshooting sistematis lintas layanan (DNS, Firewall, Web, Database).',
+      'Menyusun catatan Root Cause dan Changelog 1 halaman setelah perbaikan selesai.',
+    ],
+    konsepInti: [
+      { judul: 'Lokasi Log & journalctl', isi: 'Log layanan tersimpan di /var/log/ atau dikelola terstruktur oleh systemd journalctl.' },
+      { judul: 'Filter Log Cepat', isi: 'Kombinasi tail -f, grep, dan awk menyaring ribuan baris menjadi bukti akurat dalam hitungan detik.' },
+      { judul: 'Diagnosis Lintas Lapis', isi: 'Telusuri berurutan dari jaringan/DNS → firewall → layanan web → database.' },
+      { judul: 'Root Cause & Changelog', isi: 'Dokumentasikan penyebab utama dan perbaikan agar masalah tidak terulang.' },
+    ],
+    langkahCli: [
+      { perintah: 'tail -f /var/log/nginx/error.log', fungsi: 'Memantau pesan kesalahan server web secara real-time.' },
+      { perintah: 'journalctl -u ssh -n 30', fungsi: 'Menampilkan 30 baris log terbaru khusus layanan SSH.' },
+      { perintah: 'grep -i "failed" /var/log/auth.log', fungsi: 'Menyaring percobaan autentikasi gagal di log keamanan.' },
+    ],
+    troubleshooting: [
+      { error: 'File log terlalu besar dan lambat dibuka', solusi: 'Gunakan tail, grep, atau journalctl dengan batas waktu daripada membuka seluruh file di editor.' },
+      { error: 'Masalah kembali muncul setelah reboot', solusi: 'Pastikan layanan di-enable di systemd dan perubahan konfigurasi sudah disimpan permanen.' },
+    ],
+    refleksi: [
+      'Mengapa menebak masalah dengan me-restart server berulang kali tidak disarankan?',
+      'Informasi apa saja yang wajib dicatat dalam dokumen Changelog setelah insiden selesai?',
+    ],
+  },
+  'XII-MODUL-09': {
+    kode: 'XII-MODUL-09',
+    pemantik:
+      'Sebuah UMKM lokal membutuhkan infrastruktur Mini Cloud yang hemat biaya, aman dari serangan bot, mudah dipantau, dan memiliki cadangan data otomatis. Bagaimana Anda merangkai seluruh kompetensi ASJ menjadi satu solusi siap produksi?',
+    tujuan: [
+      'Menganalisis kebutuhan klien (RFP) dan merancang diagram topologi beserta IP Plan.',
+      'Mengintegrasikan web dan database di dalam Docker Container di balik Nginx Reverse Proxy HTTPS.',
+      'Mengamankan akses administrasi server memakai WireGuard VPN, UFW Default Deny, dan Fail2Ban.',
+      'Membuktikan monitoring aktif, uji restore backup 3-2-1, serta menyerahkan dokumentasi 1 halaman.',
+    ],
+    konsepInti: [
+      { judul: 'RFP & Desain Topologi', isi: 'Merencanakan alokasi sumber daya, IP Addressing Plan, dan daftar port sebelum implementasi.' },
+      { judul: 'Docker & Reverse Proxy', isi: 'Mengisolasi aplikasi web + DB di container dengan Volume persisten di belakang Nginx HTTPS.' },
+      { judul: 'Hardening Berlapis', isi: 'Membatasi akses admin hanya lewat VPN WireGuard serta menutup port tak terpakai via UFW + Fail2Ban.' },
+      { judul: 'Handover Industri', isi: 'Menyerahkan bukti grafik monitoring, hasil uji restore, dan dokumentasi topologi 1 halaman.' },
+    ],
+    langkahCli: [
+      { perintah: 'docker ps', fungsi: 'Memverifikasi seluruh container aplikasi dan database berstatus running.' },
+      { perintah: 'sudo ufw status', fungsi: 'Memastikan hanya port publik yang diperlukan saja yang dibuka.' },
+      { perintah: 'wg show', fungsi: 'Membuktikan jalur administrasi VPN WireGuard aktif dan terhubung.' },
+    ],
+    troubleshooting: [
+      { error: 'Reverse proxy menampilkan 502 Bad Gateway', solusi: 'Pastikan container target berjalan dan port internal pada konfigurasi proxy sudah sesuai.' },
+      { error: 'Admin tidak bisa SSH lewat VPN', solusi: 'Periksa aturan UFW untuk interface VPN dan pastikan peer WireGuard sudah handshake.' },
+    ],
+    refleksi: [
+      'Bagian mana dari arsitektur Mini Cloud yang menurutmu paling krusial untuk keamanan data klien?',
+      'Jika klien meminta kapasitas server ditingkatkan dua kali lipat, langkah apa yang kamu lakukan?',
+    ],
+  },
 };

@@ -89,6 +89,18 @@ import {
   KonsepIntiXII06,
   PemantikFirewallAnim,
 } from '../components/modules/ModuleXII06Animations';
+import {
+  KonsepIntiXII07,
+  PemantikBackupMonitoringAnim,
+} from '../components/modules/ModuleXII07Animations';
+import {
+  KonsepIntiXII08,
+  PemantikAuditLogAnim,
+} from '../components/modules/ModuleXII08Animations';
+import {
+  KonsepIntiXII09,
+  PemantikCapstoneAnim,
+} from '../components/modules/ModuleXII09Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -191,9 +203,12 @@ export default function ModulePage() {
   const isXiiModul04 = roadmapMatch?.id === 'xii-modul-04' || slug === 'atp-12-docker';
   const isXiiModul05 = roadmapMatch?.id === 'xii-modul-05' || slug === 'atp-13';
   const isXiiModul06 = roadmapMatch?.id === 'xii-modul-06' || slug === 'atp-13-fw';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : isXiiModul01 ? 'XII-MODUL-01' : isXiiModul02 ? 'XII-MODUL-02' : isXiiModul03 ? 'XII-MODUL-03' : isXiiModul04 ? 'XII-MODUL-04' : isXiiModul05 ? 'XII-MODUL-05' : isXiiModul06 ? 'XII-MODUL-06' : kodeUpper;
+  const isXiiModul07 = roadmapMatch?.id === 'xii-modul-07' || slug === 'atp-14';
+  const isXiiModul08 = roadmapMatch?.id === 'xii-modul-08' || slug === 'atp-14-log';
+  const isXiiModul09 = roadmapMatch?.id === 'xii-modul-09' || slug === 'atp-14-proyek';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : isXiiModul01 ? 'XII-MODUL-01' : isXiiModul02 ? 'XII-MODUL-02' : isXiiModul03 ? 'XII-MODUL-03' : isXiiModul04 ? 'XII-MODUL-04' : isXiiModul05 ? 'XII-MODUL-05' : isXiiModul06 ? 'XII-MODUL-06' : isXiiModul07 ? 'XII-MODUL-07' : isXiiModul08 ? 'XII-MODUL-08' : isXiiModul09 ? 'XII-MODUL-09' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14 && !isXiiModul01 && !isXiiModul02 && !isXiiModul03 && !isXiiModul04 && !isXiiModul05 && !isXiiModul06;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14 && !isXiiModul01 && !isXiiModul02 && !isXiiModul03 && !isXiiModul04 && !isXiiModul05 && !isXiiModul06 && !isXiiModul07 && !isXiiModul08 && !isXiiModul09;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -257,6 +272,9 @@ export default function ModulePage() {
           {isXiiModul04 && <PemantikDockerAnim />}
           {isXiiModul05 && <PemantikVpnAnim />}
           {isXiiModul06 && <PemantikFirewallAnim />}
+          {isXiiModul07 && <PemantikBackupMonitoringAnim />}
+          {isXiiModul08 && <PemantikAuditLogAnim />}
+          {isXiiModul09 && <PemantikCapstoneAnim />}
         </section>
       )}
 
@@ -330,6 +348,12 @@ export default function ModulePage() {
             <KonsepIntiXII05 />
           ) : isXiiModul06 ? (
             <KonsepIntiXII06 />
+          ) : isXiiModul07 ? (
+            <KonsepIntiXII07 />
+          ) : isXiiModul08 ? (
+            <KonsepIntiXII08 />
+          ) : isXiiModul09 ? (
+            <KonsepIntiXII09 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -634,6 +658,39 @@ export default function ModulePage() {
               <li>Cek status jail Fail2Ban untuk melihat daftar IP penyerang yang diblokir otomatis.</li>
               <li>Audit seluruh port aktif agar layanan yang tidak terpakai dapat ditutup.</li>
               <li>Jelaskan mengapa Default Deny lebih aman daripada Default Allow pada kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul07 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 07</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa sisa kapasitas disk pada seluruh partisi aktif di server.</li>
+              <li>Tampilkan daftar penjadwalan otomatis cron yang sedang terdaftar.</li>
+              <li>Lakukan pencadangan basis data ke dalam berkas arsip SQL sebagai bagian strategi 3-2-1.</li>
+              <li>Jelaskan mengapa backup wajib diuji restore secara berkala pada kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul08 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 08</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Pantau catatan error terbaru pada layanan web secara real-time.</li>
+              <li>Tampilkan riwayat log layanan SSH melalui utilitas systemd journal.</li>
+              <li>Saring baris percobaan login gagal pada berkas log autentikasi.</li>
+              <li>Tuliskan urutan lapisan diagnosis lintas layanan (DNS hingga Database) pada kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul09 && (
+          <div className="rounded-xl border border-emerald-500/40 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-emerald-300">Instruksi Tugas Proyek Mandiri: Mini Cloud UMKM/Sekolah</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Verifikasi seluruh container layanan aplikasi dan database berstatus aktif.</li>
+              <li>Pastikan aturan firewall hanya membuka port publik yang benar-benar diperlukan.</li>
+              <li>Periksa koneksi tunnel VPN WireGuard sebagai jalur tunggal administrasi server.</li>
+              <li>Susun ringkasan arsitektur serta bukti uji restore backup 1 halaman pada kolom refleksi.</li>
             </ol>
           </div>
         )}
