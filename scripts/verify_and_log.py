@@ -21,7 +21,11 @@ def run_step(label: str, cmd: list[str], cwd: Path) -> bool:
 def probe_live() -> list[str]:
     notes = []
     try:
-        with urllib.request.urlopen(f"{API_BASE}/api/health", timeout=10) as res:
+        req_h = urllib.request.Request(
+            f"{API_BASE}/api/health",
+            headers={"User-Agent": "curl/8.0"},
+        )
+        with urllib.request.urlopen(req_h, timeout=10) as res:
             body = res.read().decode("utf-8", "ignore").strip()
             notes.append(f"/api/health -> HTTP {res.status} {body}")
     except Exception as e:

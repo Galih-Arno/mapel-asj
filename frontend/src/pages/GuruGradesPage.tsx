@@ -82,6 +82,9 @@ export default function GuruGradesPage() {
 
   const [selectedTp, setSelectedTp] = useState<string>('');
   const [filterMode, setFilterMode] = useState<'all' | 'progress' | 'complete'>('all');
+  const [showResetClassModal, setShowResetClassModal] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState('');
+  const [resetClassBusy, setResetClassBusy] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [draftGrades, setDraftGrades] = useState<Record<string, string>>({});
@@ -205,6 +208,17 @@ export default function GuruGradesPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setResetConfirmText('');
+              setShowResetClassModal(true);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 hover:bg-rose-900/70 text-xs font-bold inline-flex items-center gap-1.5 transition"
+            title="Bersihkan seluruh data nilai uji coba kelas aktif"
+          >
+            <RotateCcw size={13} /> Reset Data Uji
+          </button>
           <button
             type="button"
             onClick={() => void refresh()}
@@ -550,6 +564,80 @@ export default function GuruGradesPage() {
           </div>
         </div>
       )}
+
+      {/* Modal Konfirmasi Reset Data Uji Kelas */}
+      {showResetClassModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="rounded-2xl border border-rose-500/40 bg-slate-900 p-6 max-w-md w-full space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-mono text-rose-300 font-bold uppercase">
+                  Pembersihan Data Uji Coba
+                </div>
+                <h2 className="text-lg font-extrabold text-white">Reset Kelas {kelas}</h2>
+              </div>
+              <button
+                type="button"
+                disabled={resetClassBusy}
+                onClick={() => setShowResetClassModal(false)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Tindakan ini akan menghapus seluruh data <strong>Kuis, Lab, dan Refleksi</strong> yang
+              sudah masuk pada modul aktif untuk kelas <strong className="text-white">{kelas}</strong>.
+              Ketik <code className="px-1.5 py-0.5 rounded bg-slate-950 text-rose-300 font-mono">{kelas}</code> untuk konfirmasi.
+            </p>
+            <input
+              type="text"
+              value={resetConfirmText}
+              onChange={(e) => setResetConfirmText(e.target.value)}
+              placeholder={`Ketik "${kelas}"`}
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-rose-400"
+            />
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={resetClassBusy}
+                onClick={() => setShowResetClassModal(false)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold hover:bg-slate-700 transition"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={resetClassBusy || resetConfirmText.trim() !== kelas}
+                onClick={async () => {
+                  setResetClassBusy(true);
+                  try {
+                    const targets = allRows.filter((r) => r.completedCount > 0);
+                    for (const r of targets) {
+                      for (const kode of tpModuleCodes) {
+                        await api.guruResetAttempt({ nisn: r.student.nisn, kode_modul: kode }, token);
+                        await api.guruResetLab({ nisn: r.student.nisn, kode_modul: kode }, token);
+                        await api.guruResetReflection({ nisn: r.student.nisn, kode_modul: kode }, token);
+                      }
+                    }
+                    await refresh();
+                    setShowResetClassModal(false);
+                    notify(`Data uji ${activeTpMeta?.tpKode ?? ''} kelas ${kelas} berhasil dibersihkan.`);
+                  } catch (e) {
+                    notify(e instanceof Error ? e.message : 'Gagal mereset data uji');
+                  } finally {
+                    setResetClassBusy(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-500 transition disabled:opacity-40"
+              >
+                {resetClassBusy ? 'Membersihkan...' : 'Ya, Reset Semua'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </GuruLayout>
   );
 }

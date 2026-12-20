@@ -592,7 +592,32 @@ export default function GuruAccessPage() {
                                 <td className="py-2.5 px-4 font-mono text-slate-400">
                                   {String(row.no_absen).padStart(2, '0')}
                                 </td>
-                                <td className="py-2.5 px-4 font-bold text-white">{row.nama}</td>
+                                <td className="py-2.5 px-4">
+                                  {(() => {
+                                    const refObj = (selectedDash?.reflections || []).find(
+                                      (rf) => rf.nisn === row.nisn && rf.kode_modul.toUpperCase() === activeNode.kodeAtp.toUpperCase(),
+                                    );
+                                    return refObj ? (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setPreviewRefleksi({
+                                            nama: row.nama,
+                                            kode: activeNode.kodeAtp,
+                                            isi: refObj.jawaban_esai,
+                                          })
+                                        }
+                                        className="font-bold text-white hover:text-cyan-300 text-left inline-flex items-center gap-1.5 transition"
+                                        title="Klik untuk membaca jawaban refleksi siswa"
+                                      >
+                                        <span>{row.nama}</span>
+                                        <MessageSquareText size={12} className="text-purple-300 shrink-0" />
+                                      </button>
+                                    ) : (
+                                      <span className="font-bold text-white">{row.nama}</span>
+                                    );
+                                  })()}
+                                </td>
                                 <td className="py-2.5 px-4">
                                   {row.done ? (
                                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300">

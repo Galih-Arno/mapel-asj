@@ -1,5 +1,6 @@
 /// Rumus nilai akhir baku:
 /// NA = (25% Kuis) + (35% Lab) + (20% STS) + (20% SAS)
+#[allow(dead_code)]
 pub fn hitung_nilai_akhir(kuis: f64, lab: f64, sts: f64, sas: f64) -> i32 {
     ((0.25 * kuis) + (0.35 * lab) + (0.20 * sts) + (0.20 * sas)).round() as i32
 }

@@ -596,3 +596,22 @@ ALUR PERBAIKAN TERSTRUKTUR:
 [VERIFIKASI OK] (2026-12-20 21:46)
 - Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
 - Catatan      : Tambah delete_reflection, Reset Refleksi & Reset Semua (Kuis+Lab+Refleksi) di /guru dan /guru/penilaian
+
+[VERIFIKASI OK] (2026-12-20 22:02)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Verifikasi live setelah switch ke worker-rust
+- Live Probe   : /api/health -> ERR (HTTP Error 403: Forbidden) | POST /api/reflection-submit {} -> HTTP 403
+
+[VERIFIKASI OK] (2026-12-20 22:46)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Go-live Worker Rust v3.0 terverifikasi (/api/health & reflection-submit HTTP 400)
+- Live Probe   : /api/health -> ERR (HTTP Error 403: Forbidden) | POST /api/reflection-submit {} -> HTTP 403
+
+[VERIFIKASI OK] (2026-12-20 22:50)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Tahap 1 (User-Agent live probe & clean warning Rust) + Tahap 2 awal (tombol Reset Data Uji)
+- Live Probe   : /api/health -> HTTP 200 ASJ Lab Studio API v3.0 (Rust WASM) | POST /api/reflection-submit {} -> HTTP 403
+
+[VERIFIKASI OK] (2026-12-20 22:52)
+- Hasil Lokal  : Rust cargo test: OK | Rust wasm32 check: OK | Frontend tsc: OK | Frontend vite build: OK
+- Catatan      : Tahap 2 selesai: tombol Reset Data Uji + modal pengaman di /guru/penilaian & nama siswa klik-baca refleksi di /guru
