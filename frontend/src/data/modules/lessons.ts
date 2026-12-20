@@ -85,4 +85,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Mengapa sistem operasi server memisahkan hak akses antara pengguna biasa ($) dan administrator root (#)?',
     ],
   },
+  'XI-MODUL-03': {
+    kode: 'XI-MODUL-03',
+    pemantik:
+      'Saat server mengalami gangguan, kamu harus mencari file pengaturan jaringan dan catatan error di antara ribuan file. Tanpa mengenal struktur direktori standar Linux (FHS), teknisi akan membuang banyak waktu membuka folder satu per satu.',
+    tujuan: [
+      'Memahami konsep satu direktori puncak (/) dan standar hierarki berkas Linux (FHS).',
+      'Membedakan fungsi direktori konfigurasi (/etc) dan direktori data dinamis/log (/var).',
+      'Mengenali ruang kerja pengguna (/home) dan lokasi perintah dasar sistem (/bin).',
+      'Menggunakan path absolut dan path relatif untuk berpindah serta melihat isi direktori dengan tepat.',
+    ],
+    konsepInti: [
+      {
+        judul: 'Struktur Root (/) & FHS',
+        isi: 'Linux tidak memakai huruf drive seperti C:\\. Semua file dan perangkat berada di bawah satu direktori puncak / mengikuti aturan Filesystem Hierarchy Standard (FHS).',
+      },
+      {
+        judul: 'Direktori Konfigurasi (/etc) & Log (/var)',
+        isi: 'Folder /etc menyimpan aturan konfigurasi layanan server, sementara /var menyimpan berkas yang terus berubah seperti catatan log (/var/log) dan web (/var/www).',
+      },
+      {
+        judul: 'Ruang Kerja (/home) & Perkakas (/bin)',
+        isi: 'Folder /home memisahkan berkas kerja tiap pengguna biasa, sedangkan /bin memuat program dasar CLI yang dipakai sehari-hari.',
+      },
+      {
+        judul: 'Path Absolut vs Relatif',
+        isi: 'Path absolut selalu dimulai dari tanda /, sedangkan path relatif dihitung dari lokasi direktori aktif saat ini.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'pwd', fungsi: 'Menampilkan lokasi direktori aktif saat ini secara lengkap.' },
+      { perintah: 'ls -la', fungsi: 'Menampilkan seluruh isi direktori termasuk file tersembunyi beserta hak aksesnya.' },
+      { perintah: 'cd /etc', fungsi: 'Berpindah ke direktori konfigurasi sistem menggunakan path absolut.' },
+      { perintah: 'mkdir proyek', fungsi: 'Membuat folder kerja baru di dalam direktori aktif.' },
+    ],
+    troubleshooting: [
+      { error: 'No such file or directory', solusi: 'Periksa ejaan nama folder (Linux membedakan huruf besar/kecil) dan pastikan posisi direktori dengan pwd.' },
+      { error: 'Permission denied', solusi: 'Pengguna biasa tidak diizinkan masuk atau mengubah direktori khusus milik administrator (root).' },
+    ],
+    refleksi: [
+      'Mengapa standar FHS sangat membantu teknisi saat harus memperbaiki server Linux yang baru pertama kali ia pegang?',
+      'Kapan sebaiknya kamu menuliskan path absolut dan kapan lebih praktis memakai path relatif?',
+    ],
+  },
 };

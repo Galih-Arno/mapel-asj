@@ -17,6 +17,10 @@ import {
   KonsepIntiModul02,
   PemantikNosAnim,
 } from '../components/modules/Module02Animations';
+import {
+  KonsepIntiModul03,
+  PemantikFhsAnim,
+} from '../components/modules/Module03Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -101,9 +105,10 @@ export default function ModulePage() {
 
   const kodeUpper = meta.kode.toUpperCase();
   const isModul02 = roadmapMatch?.id === 'xi-modul-02' || slug === 'atp-01-nos';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : kodeUpper;
+  const isModul03 = roadmapMatch?.id === 'xi-modul-03' || slug === 'atp-02';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -149,6 +154,7 @@ export default function ModulePage() {
           <p className="text-sm text-slate-200 leading-relaxed">{lesson.pemantik}</p>
           {isModul01 && <PemantikServerAnim />}
           {isModul02 && <PemantikNosAnim />}
+          {isModul03 && <PemantikFhsAnim />}
         </section>
       )}
 
@@ -186,6 +192,8 @@ export default function ModulePage() {
             <KonsepIntiModul01 noAbsen={activeStudent?.no_absen || 1} />
           ) : isModul02 ? (
             <KonsepIntiModul02 />
+          ) : isModul03 ? (
+            <KonsepIntiModul03 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -292,6 +300,17 @@ export default function ModulePage() {
               <li>Tampilkan informasi kernel dan sistem operasi yang berjalan pada server.</li>
               <li>Amati ketersediaan ruang memori (RAM) untuk memastikan layanan tetap lega.</li>
               <li>Pastikan status layanan akses jarak jauh (SSH) berada dalam kondisi aktif.</li>
+            </ol>
+          </div>
+        )}
+        {isModul03 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 03</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa dan tampilkan posisi direktori aktif saat ini di terminal.</li>
+              <li>Tampilkan seluruh isi direktori termasuk berkas tersembunyi beserta detailnya.</li>
+              <li>Amati perbedaan berkas konfigurasi sistem dengan catatan log di direktori server.</li>
+              <li>Pastikan status layanan dasar server dapat dicek dari terminal tanpa bantuan tampilan grafis.</li>
             </ol>
           </div>
         )}
