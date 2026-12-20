@@ -257,4 +257,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Mengapa seorang teknisi sebaiknya menjalankan apt update terlebih dahulu sebelum memasang paket baru?',
     ],
   },
+  'XI-MODUL-07': {
+    kode: 'XI-MODUL-07',
+    pemantik:
+      'Satu server sekolah dipakai bersama oleh admin, guru, dan siswa. Jika semua file diberi izin penuh agar "tidak ribet", siapa pun bisa menghapus konfigurasi penting atau membaca data rahasia—bagaimana Linux mengatur akun, grup, dan hak akses agar aman?',
+    tujuan: [
+      'Memahami fungsi file /etc/passwd dan /etc/shadow dalam pengelolaan akun Linux.',
+      'Menjelaskan peran grup kerja dan wewenang sementara menggunakan sudo.',
+      'Menerapkan prinsip Least Privilege dengan menghitung nilai izin chmod (rwx ↔ oktal).',
+      'Mengubah kepemilikan file/direktori menggunakan perintah chown sesuai kebutuhan divisi.',
+    ],
+    konsepInti: [
+      {
+        judul: 'Manajemen Akun & /etc/passwd',
+        isi: 'Setiap pengguna memiliki akun terpisah agar aktivitas tercatat jelas. Informasi akun disimpan di /etc/passwd, sedangkan hash kata sandi disimpan aman di /etc/shadow.',
+      },
+      {
+        judul: 'Grup & Hak Akses sudo',
+        isi: 'Grup memudahkan pembagian akses untuk satu tim kerja. Hak sudo mengizinkan akun terpercaya menjalankan perintah admin tanpa login langsung sebagai root.',
+      },
+      {
+        judul: 'Least Privilege & chmod',
+        isi: 'Berikan izin seminimal mungkin: Read (4), Write (2), Execute (1). Gunakan 755 untuk folder/script, 644 untuk file konfigurasi umum, dan 600 untuk file rahasia.',
+      },
+      {
+        judul: 'Kepemilikan File (chown)',
+        isi: 'Perintah chown mengatur siapa pemilik (owner) dan grup yang memegang kendali atas sebuah file atau direktori server.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'sudo useradd -m staf', fungsi: 'Membuat akun pengguna baru bernama "staf" beserta direktori home-nya.' },
+      { perintah: 'sudo passwd staf', fungsi: 'Menetapkan atau mengganti kata sandi untuk akun pengguna "staf".' },
+      { perintah: 'chmod 600 id_rsa', fungsi: 'Mengunci file kunci privat agar hanya pemiliknya yang dapat membaca dan menulis.' },
+      { perintah: 'sudo chown staf:staf laporan.txt', fungsi: 'Mengubah pemilik dan grup file menjadi milik akun "staf".' },
+    ],
+    troubleshooting: [
+      { error: 'Permission denied', solusi: 'Periksa pemilik dan bit izin file dengan ls -l. Pastikan akun memiliki hak r/w/x atau gunakan sudo jika berwenang.' },
+      { error: 'Permissions 0644 are too open', solusi: 'Kunci privat SSH terlalu terbuka bagi pengguna lain; perketat izinnya menjadi 600.' },
+    ],
+    refleksi: [
+      'Mengapa memberi izin chmod 777 dianggap sebagai kebiasaan buruk di server produksi?',
+      'Bagaimana prinsip Least Privilege melindungi data penting ketika ada satu akun staf yang diretas?',
+    ],
+  },
 };

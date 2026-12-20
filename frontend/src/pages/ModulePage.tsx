@@ -33,6 +33,10 @@ import {
   KonsepIntiModul06,
   PemantikIpRepoAnim,
 } from '../components/modules/Module06Animations';
+import {
+  KonsepIntiModul07,
+  PemantikChmodAnim,
+} from '../components/modules/Module07Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -121,9 +125,10 @@ export default function ModulePage() {
   const isModul04 = roadmapMatch?.id === 'xi-modul-04' || slug === 'atp-02-pipe';
   const isModul05 = roadmapMatch?.id === 'xi-modul-05' || slug === 'atp-03';
   const isModul06 = roadmapMatch?.id === 'xi-modul-06' || slug === 'atp-03-ip';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : kodeUpper;
+  const isModul07 = roadmapMatch?.id === 'xi-modul-07' || slug === 'atp-04';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -173,6 +178,7 @@ export default function ModulePage() {
           {isModul04 && <PemantikPipeAnim />}
           {isModul05 && <PemantikLvmAnim />}
           {isModul06 && <PemantikIpRepoAnim />}
+          {isModul07 && <PemantikChmodAnim />}
         </section>
       )}
 
@@ -218,6 +224,8 @@ export default function ModulePage() {
             <KonsepIntiModul05 />
           ) : isModul06 ? (
             <KonsepIntiModul06 />
+          ) : isModul07 ? (
+            <KonsepIntiModul07 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -368,6 +376,17 @@ export default function ModulePage() {
               <li>Uji keterjangkauan koneksi lokal menuju alamat gateway jaringan lab.</li>
               <li>Amati perbedaan berkas konfigurasi jaringan pada Debian 12 CLI dan Ubuntu Server CLI.</li>
               <li>Tuliskan alasan mengapa server produksi tidak disarankan memakai IP dinamis (DHCP) pada kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isModul07 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 07</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Buat satu akun pengguna baru beserta direktori home miliknya melalui terminal.</li>
+              <li>Ubah hak akses berkas sensitif agar hanya dapat dibaca dan ditulis oleh pemiliknya.</li>
+              <li>Amati perbedaan tampilan izin simbolik (rwx) dan nilai oktal pada hasil daftar file.</li>
+              <li>Tuliskan bahaya penggunaan izin terbuka penuh (777) pada kolom refleksi di bawah.</li>
             </ol>
           </div>
         )}
