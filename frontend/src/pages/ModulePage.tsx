@@ -77,6 +77,18 @@ import {
   KonsepIntiXII03,
   PemantikHypervisorAnim,
 } from '../components/modules/ModuleXII03Animations';
+import {
+  KonsepIntiXII04,
+  PemantikDockerAnim,
+} from '../components/modules/ModuleXII04Animations';
+import {
+  KonsepIntiXII05,
+  PemantikVpnAnim,
+} from '../components/modules/ModuleXII05Animations';
+import {
+  KonsepIntiXII06,
+  PemantikFirewallAnim,
+} from '../components/modules/ModuleXII06Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -176,9 +188,12 @@ export default function ModulePage() {
   const isXiiModul01 = roadmapMatch?.id === 'xii-modul-01' || slug === 'atp-11';
   const isXiiModul02 = roadmapMatch?.id === 'xii-modul-02' || slug === 'atp-11-hosting';
   const isXiiModul03 = roadmapMatch?.id === 'xii-modul-03' || slug === 'atp-12';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : isXiiModul01 ? 'XII-MODUL-01' : isXiiModul02 ? 'XII-MODUL-02' : isXiiModul03 ? 'XII-MODUL-03' : kodeUpper;
+  const isXiiModul04 = roadmapMatch?.id === 'xii-modul-04' || slug === 'atp-12-docker';
+  const isXiiModul05 = roadmapMatch?.id === 'xii-modul-05' || slug === 'atp-13';
+  const isXiiModul06 = roadmapMatch?.id === 'xii-modul-06' || slug === 'atp-13-fw';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : isXiiModul01 ? 'XII-MODUL-01' : isXiiModul02 ? 'XII-MODUL-02' : isXiiModul03 ? 'XII-MODUL-03' : isXiiModul04 ? 'XII-MODUL-04' : isXiiModul05 ? 'XII-MODUL-05' : isXiiModul06 ? 'XII-MODUL-06' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14 && !isXiiModul01 && !isXiiModul02 && !isXiiModul03;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14 && !isXiiModul01 && !isXiiModul02 && !isXiiModul03 && !isXiiModul04 && !isXiiModul05 && !isXiiModul06;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -239,6 +254,9 @@ export default function ModulePage() {
           {isXiiModul01 && <PemantikCliRefreshAnim />}
           {isXiiModul02 && <PemantikHostingAnim />}
           {isXiiModul03 && <PemantikHypervisorAnim />}
+          {isXiiModul04 && <PemantikDockerAnim />}
+          {isXiiModul05 && <PemantikVpnAnim />}
+          {isXiiModul06 && <PemantikFirewallAnim />}
         </section>
       )}
 
@@ -306,6 +324,12 @@ export default function ModulePage() {
             <KonsepIntiXII02 />
           ) : isXiiModul03 ? (
             <KonsepIntiXII03 />
+          ) : isXiiModul04 ? (
+            <KonsepIntiXII04 />
+          ) : isXiiModul05 ? (
+            <KonsepIntiXII05 />
+          ) : isXiiModul06 ? (
+            <KonsepIntiXII06 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -577,6 +601,39 @@ export default function ModulePage() {
               <li>Amati total RAM yang tersedia untuk dialokasikan ke beberapa VM dengan headroom aman.</li>
               <li>Identifikasi daftar disk fisik dan volume penyimpanan VM yang terpasang.</li>
               <li>Tuliskan risiko overselling pada layanan VPS di kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul04 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 04</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Tampilkan daftar image Docker lokal yang tersedia di server.</li>
+              <li>Periksa daftar container yang sedang aktif beserta pemetaan port-nya.</li>
+              <li>Jalankan satu container web server di latar belakang dengan port mapping host ke container.</li>
+              <li>Jelaskan mengapa layanan database di dalam container wajib memakai Volume pada kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul05 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 05</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa status antarmuka tunnel VPN WireGuard beserta peer yang terhubung.</li>
+              <li>Pastikan pengaturan kernel penerusan paket (IP Forwarding) telah aktif.</li>
+              <li>Amati jalur rute paket menuju jaringan internal melalui utilitas pelacakan rute.</li>
+              <li>Tuliskan alasan industri meninggalkan PPTP dan beralih ke WireGuard/OpenVPN pada kolom refleksi.</li>
+            </ol>
+          </div>
+        )}
+        {isXiiModul06 && (
+          <div className="rounded-xl border border-fuchsia-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-fuchsia-300">Instruksi Tugas Praktikum Kelas XII Modul 06</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa status firewall UFW beserta daftar port yang diizinkan dan ditolak.</li>
+              <li>Cek status jail Fail2Ban untuk melihat daftar IP penyerang yang diblokir otomatis.</li>
+              <li>Audit seluruh port aktif agar layanan yang tidak terpakai dapat ditutup.</li>
+              <li>Jelaskan mengapa Default Deny lebih aman daripada Default Allow pada kolom refleksi.</li>
             </ol>
           </div>
         )}

@@ -653,4 +653,94 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Mengapa menyisakan ruang cadangan (headroom) RAM/CPU pada server host sangat penting saat mengelola banyak VPS?',
     ],
   },
+  'XII-MODUL-04': {
+    kode: 'XII-MODUL-04',
+    pemantik:
+      'Setiap kali membuat layanan web baru memakai VM penuh, satu server langsung kehabisan RAM hanya untuk OS tamu yang berulang-ulang. Bagaimana Docker Container menjalankan banyak aplikasi terisolasi jauh lebih ringan dan cepat?',
+    tujuan: [
+      'Membandingkan arsitektur Virtual Machine (Guest OS) dan Docker Container (berbagi kernel host).',
+      'Membedakan konsep Docker Image, Container, Port Mapping (-p), dan Volume.',
+      'Menjalankan dan memantau container aktif melalui perintah CLI Docker.',
+      'Menjelaskan pentingnya Volume agar data database tidak hilang saat container dihapus.',
+    ],
+    konsepInti: [
+      { judul: 'VM vs Container', isi: 'VM memvirtualisasi hardware dengan Guest OS penuh; Container berbagi kernel host sehingga jauh lebih hemat RAM dan cepat menyala.' },
+      { judul: 'Image & Container', isi: 'Image adalah cetakan read-only aplikasi; Container adalah proses aktif yang berjalan dari Image.' },
+      { judul: 'Port Mapping (-p)', isi: 'Menghubungkan port pada server host ke port layanan di dalam container yang terisolasi.' },
+      { judul: 'Docker Volume', isi: 'Menyimpan data penting secara persisten di disk host agar tidak hilang saat container dihapus.' },
+    ],
+    langkahCli: [
+      { perintah: 'docker images', fungsi: 'Menampilkan daftar image lokal yang tersimpan di server.' },
+      { perintah: 'docker ps', fungsi: 'Melihat container yang sedang berjalan beserta status dan port mapping-nya.' },
+      { perintah: 'docker run -d -p 8080:80 nginx', fungsi: 'Menjalankan container Nginx di latar belakang pada port 8080 host.' },
+    ],
+    troubleshooting: [
+      { error: 'port is already allocated', solusi: 'Ubah nomor port sisi host ke port kosong lain atau hentikan layanan yang sedang memakai port tersebut.' },
+      { error: 'Data hilang setelah docker rm', solusi: 'Gunakan Docker Volume atau bind-mount untuk direktori data penting seperti database.' },
+    ],
+    refleksi: [
+      'Mengapa Docker Container dapat menyala jauh lebih cepat dibanding sebuah Virtual Machine?',
+      'Mengapa aplikasi database di dalam Docker wajib dipasang Volume?',
+    ],
+  },
+  'XII-MODUL-05': {
+    kode: 'XII-MODUL-05',
+    pemantik:
+      'Tim admin sedang bekerja dari rumah (WFH) dan perlu mengakses server database serta dashboard Proxmox sekolah secara aman tanpa membuka port sensitif ke internet publik. Bagaimana WireGuard/OpenVPN menciptakan jalur privat terenkripsi?',
+    tujuan: [
+      'Menjelaskan mengapa protokol legacy PPTP ditinggalkan dan industri beralih ke WireGuard/OpenVPN.',
+      'Memahami mekanisme tunneling, enkapsulasi, serta pasangan kunci Public/Private Key.',
+      'Menjelaskan fungsi IP Forwarding dan NAT Masquerading agar klien VPN dapat menjangkau LAN internal.',
+      'Membedakan skenario Remote Access VPN dan Site-to-Site VPN.',
+    ],
+    konsepInti: [
+      { judul: 'PPTP vs Modern VPN', isi: 'PPTP memiliki enkripsi lemah; WireGuard dan OpenVPN memakai kriptografi modern yang jauh lebih aman.' },
+      { judul: 'Tunneling & Kunci Klien', isi: 'Membungkus paket internal ke dalam terowongan UDP terenkripsi berbasis pasangan Public dan Private Key.' },
+      { judul: 'IP Forwarding & NAT', isi: 'Mengizinkan server VPN meneruskan paket klien menuju segmen jaringan lokal di belakangnya.' },
+      { judul: 'Remote vs Site-to-Site', isi: 'Remote Access untuk satu perangkat ke LAN; Site-to-Site untuk menghubungkan antar-kantor.' },
+    ],
+    langkahCli: [
+      { perintah: 'wg show', fungsi: 'Memeriksa antarmuka tunnel WireGuard, port, dan status peer yang terhubung.' },
+      { perintah: 'sysctl net.ipv4.ip_forward', fungsi: 'Memverifikasi apakah kernel mengizinkan penerusan paket antar-antarmuka.' },
+      { perintah: 'traceroute 192.168.10.1', fungsi: 'Melacak jalur hop paket sebelum dan sesudah koneksi VPN aktif.' },
+    ],
+    troubleshooting: [
+      { error: 'Klien terhubung VPN tapi tidak bisa ping LAN', solusi: 'Aktifkan net.ipv4.ip_forward=1 dan periksa aturan NAT Masquerading di server VPN.' },
+      { error: 'Handshake tidak terjadi', solusi: 'Pastikan port UDP VPN terbuka di firewall serta pasangan Public/Private Key sudah sesuai.' },
+    ],
+    refleksi: [
+      'Mengapa protokol PPTP tidak lagi layak digunakan untuk kebutuhan jaringan kantor modern?',
+      'Apa fungsi mengaktifkan IP Forwarding pada server VPN?',
+    ],
+  },
+  'XII-MODUL-06': {
+    kode: 'XII-MODUL-06',
+    pemantik:
+      'Begitu sebuah server terhubung ke internet publik, dalam hitungan menit ribuan bot otomatis langsung memindai port dan mencoba menebak password SSH. Bagaimana UFW dan Fail2Ban membangun benteng pertahanan berlapis?',
+    tujuan: [
+      'Menjelaskan tiga pilar keamanan informasi CIA Triad (Confidentiality, Integrity, Availability).',
+      'Menerapkan prinsip Default Deny Policy dan Attack Surface Reduction menggunakan UFW.',
+      'Memahami alur penyaringan paket Netfilter (INPUT, OUTPUT, FORWARD).',
+      'Menggunakan Fail2Ban untuk memblokir otomatis IP penyerang brute-force.',
+    ],
+    konsepInti: [
+      { judul: 'CIA Triad', isi: 'Menjaga kerahasiaan (C), keutuhan (I), dan ketersediaan (A) data serta layanan server.' },
+      { judul: 'Default Deny Policy', isi: 'Tutup seluruh port masuk secara default, lalu izinkan hanya port yang benar-benar dibutuhkan.' },
+      { judul: 'Netfilter / UFW', isi: 'UFW mempermudah pengelolaan aturan firewall Linux di atas iptables/nftables.' },
+      { judul: 'Fail2Ban', isi: 'Memantau log autentikasi dan mem-ban sementara IP yang berulang kali gagal login.' },
+    ],
+    langkahCli: [
+      { perintah: 'sudo ufw status', fungsi: 'Menampilkan status firewall dan daftar port yang diizinkan atau ditolak.' },
+      { perintah: 'sudo fail2ban-client status sshd', fungsi: 'Melihat jumlah dan daftar IP yang sedang diblokir pada jail SSH.' },
+      { perintah: 'ss -tuln', fungsi: 'Memeriksa port aktif untuk memastikan tidak ada layanan tak terpakai yang terbuka.' },
+    ],
+    troubleshooting: [
+      { error: 'Admin ikut terkunci setelah ufw enable', solusi: 'Selalu tambahkan aturan allow untuk port SSH (beserta port custom-nya) sebelum mengaktifkan UFW.' },
+      { error: 'Fail2Ban tidak memblokir IP', solusi: 'Pastikan layanan fail2ban aktif, jail sshd enabled, dan jalur log autentikasi sudah benar.' },
+    ],
+    refleksi: [
+      'Mengapa prinsip Default Deny lebih aman daripada Default Allow pada server publik?',
+      'Bagaimana Fail2Ban bekerja sama dengan firewall untuk menghentikan serangan brute-force?',
+    ],
+  },
 };
