@@ -386,4 +386,90 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Apa risiko keamanan yang terjadi jika sebuah Rogue DHCP Server menyala di jaringan sekolah?',
     ],
   },
+  'XI-MODUL-10': {
+    kode: 'XI-MODUL-10',
+    pemantik:
+      'Manusia mudah mengingat nama seperti portal.sekolah.local dibanding deretan angka 192.168.10.1. Bagaimana DNS Server menerjemahkan nama domain ke alamat IP (dan sebaliknya) dengan cepat di jaringan lokal?',
+    tujuan: [
+      'Menjelaskan hierarki DNS mulai dari Root, TLD, hingga Authoritative Name Server.',
+      'Membedakan fungsi Forward Lookup Zone (domain ke IP) dan Reverse Lookup Zone (IP ke domain).',
+      'Mengidentifikasi fungsi Resource Record SOA, NS, A, PTR, CNAME, dan MX.',
+      'Memvalidasi sintaks konfigurasi BIND9 menggunakan named-checkconf dan menguji resolusi dengan dig/nslookup.',
+    ],
+    konsepInti: [
+      {
+        judul: 'Hierarki DNS',
+        isi: 'DNS tersusun berjenjang dari Root (.), TLD (.com/.id/.local), hingga server otoritatif yang menyimpan data IP asli sebuah domain.',
+      },
+      {
+        judul: 'Forward & Reverse Zone',
+        isi: 'Forward Zone memetakan nama domain menjadi alamat IPv4 (record A), sedangkan Reverse Zone memetakan IPv4 kembali menjadi nama domain (record PTR).',
+      },
+      {
+        judul: 'Resource Record Inti',
+        isi: 'SOA mencatat informasi utama zona, NS menunjuk server DNS, A dan PTR untuk resolusi dua arah, CNAME untuk alias, serta MX untuk mail server.',
+      },
+      {
+        judul: 'Validasi & Pengujian',
+        isi: 'Selalu jalankan named-checkconf dan named-checkzone sebelum restart bind9, lalu uji hasil query dengan nslookup atau dig.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'named-checkconf', fungsi: 'Memeriksa sintaks berkas konfigurasi utama BIND9 dari kesalahan ketik.' },
+      { perintah: 'systemctl status bind9', fungsi: 'Memastikan layanan DNS Server BIND9 berjalan normal pada port 53.' },
+      { perintah: 'nslookup www.lab.local', fungsi: 'Menguji apakah server DNS berhasil menerjemahkan domain ke IPv4.' },
+      { perintah: 'dig -x 192.168.10.1', fungsi: 'Menguji resolusi balik (Reverse Lookup / record PTR) dari IP ke domain.' },
+    ],
+    troubleshooting: [
+      { error: 'NXDOMAIN (Non-Existent Domain)', solusi: 'Periksa kembali ejaan nama record pada file Forward Zone dan pastikan serial SOA sudah dinaikkan.' },
+      { error: 'Job for named.service failed', solusi: 'Jalankan named-checkconf untuk melihat baris yang kekurangan tanda titik-koma atau kurung kurawal.' },
+    ],
+    refleksi: [
+      'Mengapa setiap perubahan file zona DNS sebaiknya selalu diperiksa dengan named-checkconf sebelum layanan di-restart?',
+      'Apa perbedaan fungsi antara record A, CNAME, dan MX pada sebuah domain perusahaan?',
+    ],
+  },
+  'XI-MODUL-11': {
+    kode: 'XI-MODUL-11',
+    pemantik:
+      'Tim desain memakai Windows dan tim server memakai Linux, keduanya perlu saling bertukar berkas proyek setiap hari tanpa memakai flashdisk. Bagaimana File Server mengatur berbagi berkas lintas OS secara aman?',
+    tujuan: [
+      'Membandingkan keamanan dan cara kerja FTP (port 21/20), SFTP (SSH port 22), dan Samba/SMB (port 445).',
+      'Menjelaskan fungsi chroot jail untuk mengunci direktori pengguna FTP.',
+      'Menganalisis pembagian hak akses Read-Only (RO) dan Read-Write (RW) lintas divisi.',
+      'Memvalidasi konfigurasi berbagi berkas Samba menggunakan testparm dan smbclient.',
+    ],
+    konsepInti: [
+      {
+        judul: 'FTP & chroot jail',
+        isi: 'FTP memakai port 21 (perintah) dan 20 (data) dalam teks polos. chroot jail mengurung user agar tidak dapat keluar dari folder home miliknya.',
+      },
+      {
+        judul: 'SFTP Terenkripsi',
+        isi: 'SFTP berjalan di atas SSH (port 22) sehingga login dan seluruh data yang ditransfer terenkripsi penuh tanpa perlu membuka port tambahan.',
+      },
+      {
+        judul: 'Samba (SMB Lintas OS)',
+        isi: 'Samba memungkinkan folder server Linux dibuka langsung melalui Windows File Explorer lewat protokol SMB (port 445).',
+      },
+      {
+        judul: 'Izin Read-Only & Read-Write',
+        isi: 'Pisahkan akun atau grup yang hanya boleh membaca (RO) dengan yang berwenang mengubah dan menghapus berkas (RW).',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'testparm -s', fungsi: 'Memeriksa kebenaran sintaks berkas /etc/samba/smb.conf.' },
+      { perintah: 'systemctl status smbd', fungsi: 'Memastikan layanan Samba SMB aktif berjalan pada port 445.' },
+      { perintah: 'smbclient -L localhost', fungsi: 'Menampilkan daftar folder berbagi yang aktif pada server Samba.' },
+      { perintah: 'sftp staf@192.168.10.1', fungsi: 'Membuka sesi transfer berkas terenkripsi menggunakan protokol SFTP.' },
+    ],
+    troubleshooting: [
+      { error: 'Access Denied pada folder Samba', solusi: 'Periksa kecocokan izin Linux (chmod/chown) dengan pengaturan valid users dan read only di smb.conf.' },
+      { error: 'Connection refused saat akses SFTP', solusi: 'Pastikan layanan OpenSSH Server aktif dan port 22 tidak diblokir firewall.' },
+    ],
+    refleksi: [
+      'Mengapa SFTP lebih direkomendasikan daripada FTP biasa untuk mentransfer berkas sensitif di jaringan?',
+      'Bagaimana penerapan izin Read-Only melindungi dokumen resmi perusahaan dari penghapusan tidak sengaja?',
+    ],
+  },
 };

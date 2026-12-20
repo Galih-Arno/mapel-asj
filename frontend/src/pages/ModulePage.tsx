@@ -45,6 +45,14 @@ import {
   KonsepIntiModul09,
   PemantikDoraAnim,
 } from '../components/modules/Module09Animations';
+import {
+  KonsepIntiModul10,
+  PemantikDnsAnim,
+} from '../components/modules/Module10Animations';
+import {
+  KonsepIntiModul11,
+  PemantikFileServerAnim,
+} from '../components/modules/Module11Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -136,9 +144,11 @@ export default function ModulePage() {
   const isModul07 = roadmapMatch?.id === 'xi-modul-07' || slug === 'atp-04';
   const isModul08 = roadmapMatch?.id === 'xi-modul-08' || slug === 'atp-04-ssh';
   const isModul09 = roadmapMatch?.id === 'xi-modul-09' || slug === 'atp-05';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : kodeUpper;
+  const isModul10 = roadmapMatch?.id === 'xi-modul-10' || slug === 'atp-06';
+  const isModul11 = roadmapMatch?.id === 'xi-modul-11' || slug === 'atp-07';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -191,6 +201,8 @@ export default function ModulePage() {
           {isModul07 && <PemantikChmodAnim />}
           {isModul08 && <PemantikSshAnim />}
           {isModul09 && <PemantikDoraAnim />}
+          {isModul10 && <PemantikDnsAnim />}
+          {isModul11 && <PemantikFileServerAnim />}
         </section>
       )}
 
@@ -242,6 +254,10 @@ export default function ModulePage() {
             <KonsepIntiModul08 />
           ) : isModul09 ? (
             <KonsepIntiModul09 />
+          ) : isModul10 ? (
+            <KonsepIntiModul10 />
+          ) : isModul11 ? (
+            <KonsepIntiModul11 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -425,6 +441,28 @@ export default function ModulePage() {
               <li>Pastikan status layanan DHCP Server sedang aktif berjalan.</li>
               <li>Buka daftar sewa IP aktif untuk melihat perangkat klien yang terhubung.</li>
               <li>Uji permintaan alamat IP dinamis dari klien dan amati 4 tahap DORA yang muncul.</li>
+            </ol>
+          </div>
+        )}
+        {isModul10 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 10</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Validasi sintaks berkas konfigurasi utama BIND9 melalui terminal.</li>
+              <li>Periksa status layanan DNS Server untuk memastikan port 53 aktif.</li>
+              <li>Lakukan pengujian Forward Lookup pada domain lokal yang sudah disediakan.</li>
+              <li>Catat fungsi perbedaan record A dan record PTR pada kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isModul11 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 11</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa validitas sintaks konfigurasi berbagi berkas Samba pada server.</li>
+              <li>Pastikan layanan Samba daemon sedang berjalan aktif di port 445.</li>
+              <li>Tampilkan daftar folder berbagi (share) yang tersedia pada server lokal.</li>
+              <li>Tuliskan alasan mengapa SFTP lebih aman dibanding FTP biasa pada kolom refleksi di bawah.</li>
             </ol>
           </div>
         )}

@@ -140,7 +140,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     semester: 1,
     kodeAtp: 'ATP-06',
     slug: 'atp-06',
-    ready: false,
+    ready: true,
   },
   // Semester 2
   {
@@ -152,7 +152,7 @@ export const ROADMAP_NODES: RoadmapNode[] = [
     semester: 2,
     kodeAtp: 'ATP-07',
     slug: 'atp-07',
-    ready: false,
+    ready: true,
   },
   {
     id: 'xi-modul-12',
