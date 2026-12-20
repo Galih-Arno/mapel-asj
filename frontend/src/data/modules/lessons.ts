@@ -128,4 +128,47 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Kapan sebaiknya kamu menuliskan path absolut dan kapan lebih praktis memakai path relatif?',
     ],
   },
+  'XI-MODUL-04': {
+    kode: 'XI-MODUL-04',
+    pemantik:
+      'File log server dapat berisi ribuan baris aktivitas per jam. Jika web server tiba-tiba gagal berjalan, bagaimana teknisi menemukan satu baris penyebab error dalam hitungan detik tanpa membaca seluruh file dari atas sampai bawah?',
+    tujuan: [
+      'Membedakan fungsi perintah pembaca teks: cat, less, head, dan tail.',
+      'Menjelaskan cara kerja pipe (|) untuk mengalirkan hasil perintah ke perintah berikutnya.',
+      'Menggunakan grep untuk menyaring baris log atau teks sesuai kata kunci tertentu.',
+      'Memeriksa status layanan server dan membaca catatan kesalahan pada direktori log.',
+    ],
+    konsepInti: [
+      {
+        judul: 'Manipulasi & Pembacaan Berkas Teks',
+        isi: 'Gunakan cat untuk file pendek, less untuk membaca bertahap, head untuk bagian awal, dan tail untuk melihat baris terbaru pada log.',
+      },
+      {
+        judul: 'Aliran Pipe (|)',
+        isi: 'Pipe meneruskan output perintah pertama langsung menjadi input perintah kedua sehingga proses penyaringan data menjadi sangat cepat.',
+      },
+      {
+        judul: 'Filter Kata Kunci (grep)',
+        isi: 'Perintah grep membantu teknisi menyorot baris yang relevan seperti pesan error atau failed dari tumpukan teks yang panjang.',
+      },
+      {
+        judul: 'Status Layanan & Log Server',
+        isi: 'Pemeriksaan layanan lewat systemctl dan pelacakan /var/log/ selalu berjalan berpasangan saat mendiagnosis gangguan server.',
+      },
+    ],
+    langkahCli: [
+      { perintah: 'tail -n 20 /var/log/syslog', fungsi: 'Menampilkan 20 baris catatan log terbaru dari sistem.' },
+      { perintah: 'cat /var/log/syslog | grep -i error', fungsi: 'Mengalirkan isi log lalu menyaring baris yang mengandung kata error.' },
+      { perintah: 'systemctl status ssh', fungsi: 'Mengecek apakah layanan SSH berjalan aktif beserta cuplikan log terakhirnya.' },
+      { perintah: 'less /etc/passwd', fungsi: 'Membaca daftar akun pengguna per halaman dengan rapi.' },
+    ],
+    troubleshooting: [
+      { error: 'Output kosong saat memakai grep', solusi: 'Periksa ejaan kata kunci dan tambahkan opsi -i agar pencarian tidak peka huruf besar/kecil.' },
+      { error: 'Permission denied saat membaca log', solusi: 'Sebagian log keamanan di /var/log/ hanya bisa dibuka oleh administrator (root/sudo).' },
+    ],
+    refleksi: [
+      'Mengapa kombinasi pipe (|) dan grep jauh lebih efisien dibanding membaca file log satu per satu?',
+      'Kapan kamu lebih memilih memakai tail dibanding cat saat memeriksa masalah pada server produksi?',
+    ],
+  },
 };

@@ -21,6 +21,10 @@ import {
   KonsepIntiModul03,
   PemantikFhsAnim,
 } from '../components/modules/Module03Animations';
+import {
+  KonsepIntiModul04,
+  PemantikPipeAnim,
+} from '../components/modules/Module04Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -106,9 +110,10 @@ export default function ModulePage() {
   const kodeUpper = meta.kode.toUpperCase();
   const isModul02 = roadmapMatch?.id === 'xi-modul-02' || slug === 'atp-01-nos';
   const isModul03 = roadmapMatch?.id === 'xi-modul-03' || slug === 'atp-02';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : kodeUpper;
+  const isModul04 = roadmapMatch?.id === 'xi-modul-04' || slug === 'atp-02-pipe';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -155,6 +160,7 @@ export default function ModulePage() {
           {isModul01 && <PemantikServerAnim />}
           {isModul02 && <PemantikNosAnim />}
           {isModul03 && <PemantikFhsAnim />}
+          {isModul04 && <PemantikPipeAnim />}
         </section>
       )}
 
@@ -194,6 +200,8 @@ export default function ModulePage() {
             <KonsepIntiModul02 />
           ) : isModul03 ? (
             <KonsepIntiModul03 />
+          ) : isModul04 ? (
+            <KonsepIntiModul04 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -311,6 +319,17 @@ export default function ModulePage() {
               <li>Tampilkan seluruh isi direktori termasuk berkas tersembunyi beserta detailnya.</li>
               <li>Amati perbedaan berkas konfigurasi sistem dengan catatan log di direktori server.</li>
               <li>Pastikan status layanan dasar server dapat dicek dari terminal tanpa bantuan tampilan grafis.</li>
+            </ol>
+          </div>
+        )}
+        {isModul04 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 04</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa isi berkas atau log sistem yang tersedia pada direktori simulasi.</li>
+              <li>Gunakan penyaring kata kunci melalui aliran pipe untuk menampilkan baris yang bermasalah saja.</li>
+              <li>Cek status layanan jarak jauh (SSH) untuk memastikan apakah daemon berjalan normal.</li>
+              <li>Catat kesimpulanmu mengenai kegunaan pipe saat menganalisis log panjang.</li>
             </ol>
           </div>
         )}
