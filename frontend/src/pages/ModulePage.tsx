@@ -53,6 +53,18 @@ import {
   KonsepIntiModul11,
   PemantikFileServerAnim,
 } from '../components/modules/Module11Animations';
+import {
+  KonsepIntiModul12,
+  PemantikWebAnim,
+} from '../components/modules/Module12Animations';
+import {
+  KonsepIntiModul13,
+  PemantikDbAnim,
+} from '../components/modules/Module13Animations';
+import {
+  KonsepIntiModul14,
+  PemantikMailAnim,
+} from '../components/modules/Module14Animations';
 
 export default function ModulePage() {
   const { slug } = useParams();
@@ -146,9 +158,12 @@ export default function ModulePage() {
   const isModul09 = roadmapMatch?.id === 'xi-modul-09' || slug === 'atp-05';
   const isModul10 = roadmapMatch?.id === 'xi-modul-10' || slug === 'atp-06';
   const isModul11 = roadmapMatch?.id === 'xi-modul-11' || slug === 'atp-07';
-  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : kodeUpper;
+  const isModul12 = roadmapMatch?.id === 'xi-modul-12' || slug === 'atp-08';
+  const isModul13 = roadmapMatch?.id === 'xi-modul-13' || slug === 'atp-09';
+  const isModul14 = roadmapMatch?.id === 'xi-modul-14' || slug === 'atp-10';
+  const lessonKey = isModul02 ? 'XI-MODUL-02' : isModul03 ? 'XI-MODUL-03' : isModul04 ? 'XI-MODUL-04' : isModul05 ? 'XI-MODUL-05' : isModul06 ? 'XI-MODUL-06' : isModul07 ? 'XI-MODUL-07' : isModul08 ? 'XI-MODUL-08' : isModul09 ? 'XI-MODUL-09' : isModul10 ? 'XI-MODUL-10' : isModul11 ? 'XI-MODUL-11' : isModul12 ? 'XI-MODUL-12' : isModul13 ? 'XI-MODUL-13' : isModul14 ? 'XI-MODUL-14' : kodeUpper;
   const lesson = LESSON_CONTENT[lessonKey];
-  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11;
+  const isModul01 = kodeUpper === 'ATP-01' && !isModul02 && !isModul03 && !isModul04 && !isModul05 && !isModul06 && !isModul07 && !isModul08 && !isModul09 && !isModul10 && !isModul11 && !isModul12 && !isModul13 && !isModul14;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -203,6 +218,9 @@ export default function ModulePage() {
           {isModul09 && <PemantikDoraAnim />}
           {isModul10 && <PemantikDnsAnim />}
           {isModul11 && <PemantikFileServerAnim />}
+          {isModul12 && <PemantikWebAnim />}
+          {isModul13 && <PemantikDbAnim />}
+          {isModul14 && <PemantikMailAnim />}
         </section>
       )}
 
@@ -258,6 +276,12 @@ export default function ModulePage() {
             <KonsepIntiModul10 />
           ) : isModul11 ? (
             <KonsepIntiModul11 />
+          ) : isModul12 ? (
+            <KonsepIntiModul12 />
+          ) : isModul13 ? (
+            <KonsepIntiModul13 />
+          ) : isModul14 ? (
+            <KonsepIntiModul14 />
           ) : (
             <div className="space-y-3">
               {lesson.konsepInti.map((k) => (
@@ -463,6 +487,39 @@ export default function ModulePage() {
               <li>Pastikan layanan Samba daemon sedang berjalan aktif di port 445.</li>
               <li>Tampilkan daftar folder berbagi (share) yang tersedia pada server lokal.</li>
               <li>Tuliskan alasan mengapa SFTP lebih aman dibanding FTP biasa pada kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isModul12 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 12</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa status layanan Web Server agar memastikan layanan berjalan normal.</li>
+              <li>Validasi sintaks konfigurasi Virtual Host sebelum layanan dimuat ulang.</li>
+              <li>Cek port HTTP dan HTTPS yang sedang mendengarkan pada server.</li>
+              <li>Jelaskan perbedaan kode status 403, 404, dan 500 pada kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isModul13 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 13</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa status layanan basis data MariaDB melalui terminal.</li>
+              <li>Tampilkan daftar basis data yang tersedia pada server.</li>
+              <li>Verifikasi bahwa port default basis data (3306) hanya aktif untuk koneksi lokal.</li>
+              <li>Tuliskan bahaya memakai akun root pada koneksi aplikasi web di kolom refleksi di bawah.</li>
+            </ol>
+          </div>
+        )}
+        {isModul14 && (
+          <div className="rounded-xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="text-xs font-bold text-cyan-300">Instruksi Tugas Praktikum Modul 14</div>
+            <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Periksa status layanan pengirim email (MTA) dan kotak masuk (MDA) pada server.</li>
+              <li>Buka beberapa baris terakhir catatan log pengiriman email untuk memeriksa statusnya.</li>
+              <li>Pastikan keterkaitan antara layanan Mail Server dan record MX di DNS.</li>
+              <li>Jelaskan perbedaan fungsi IMAP dibanding POP3 pada kolom refleksi di bawah.</li>
             </ol>
           </div>
         )}

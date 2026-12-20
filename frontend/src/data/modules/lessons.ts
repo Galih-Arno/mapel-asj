@@ -472,4 +472,95 @@ export const LESSON_CONTENT: Record<string, LessonContent> = {
       'Bagaimana penerapan izin Read-Only melindungi dokumen resmi perusahaan dari penghapusan tidak sengaja?',
     ],
   },
+  'XI-MODUL-12': {
+    kode: 'XI-MODUL-12',
+    pemantik:
+      'Satu server Debian di sekolah ingin dipakai untuk membuka banyak situs web sekaligus—seperti portal utama dan profil jurusan—dengan koneksi aman bergembok (HTTPS). Bagaimana Virtual Host dan SSL/TLS mewujudkannya?',
+    tujuan: [
+      'Menjelaskan siklus Request-Response HTTP/HTTPS serta arti kode status 200, 403, 404, dan 500.',
+      'Membedakan karakteristik dasar Web Server Apache2 dan Nginx.',
+      'Menerapkan konsep Virtual Host agar satu alamat IP dapat melayani beberapa domain lokal.',
+      'Menjelaskan fungsi Self-Signed SSL/TLS untuk mengenkripsi komunikasi web di jaringan lab.',
+    ],
+    konsepInti: [
+      { judul: 'HTTP/HTTPS & Kode Status', isi: 'Status 200 berarti sukses, 403 izin ditolak, 404 berkas tidak ditemukan, dan 500 kesalahan internal server.' },
+      { judul: 'Apache2 vs Nginx', isi: 'Apache2 fleksibel dengan modul dan .htaccess; Nginx ringan dan hemat RAM untuk trafik tinggi serta reverse proxy.' },
+      { judul: 'Virtual Host', isi: 'Mengarahkan beberapa nama domain berbeda di satu IP ke folder DocumentRoot masing-masing.' },
+      { judul: 'Self-Signed SSL/TLS', isi: 'Mengenkripsi HTTP (port 80) menjadi HTTPS (port 443) untuk lingkungan pengujian lokal.' },
+    ],
+    langkahCli: [
+      { perintah: 'systemctl status apache2', fungsi: 'Memeriksa status layanan Web Server Apache2 pada port 80/443.' },
+      { perintah: 'apache2ctl configtest', fungsi: 'Memvalidasi sintaks konfigurasi Virtual Host sebelum layanan di-reload.' },
+      { perintah: 'ss -tuln', fungsi: 'Memastikan port HTTP (80) dan HTTPS (443) sedang terbuka dan mendengarkan.' },
+      { perintah: 'curl -I http://localhost', fungsi: 'Melihat header balasan HTTP beserta kode status dari Web Server.' },
+    ],
+    troubleshooting: [
+      { error: '403 Forbidden', solusi: 'Periksa kepemilikan dan izin chmod/chown pada folder /var/www serta direktif Require all granted.' },
+      { error: '404 Not Found', solusi: 'Pastikan berkas index.html/index.php benar-benar ada di jalur DocumentRoot yang dikonfigurasi.' },
+    ],
+    refleksi: [
+      'Apa perbedaan penyebab utama antara kode status HTTP 403, 404, dan 500?',
+      'Mengapa satu server fisik dapat menjalankan banyak website berbeda domain secara bersamaan?',
+    ],
+  },
+  'XI-MODUL-13': {
+    kode: 'XI-MODUL-13',
+    pemantik:
+      'Situs web statis hanya menampilkan teks tetap, sedangkan portal sekolah butuh menyimpan data siswa, jadwal, dan nilai secara dinamis. Bagaimana MariaDB menyimpan dan mengamankan data tersebut dari akses yang tidak sah?',
+    tujuan: [
+      'Menjelaskan fungsi pengamanan awal MariaDB menggunakan mysql_secure_installation.',
+      'Menerapkan prinsip Least Privilege dengan membuat user khusus database bagi aplikasi web.',
+      'Memahami peran port TCP 3306 dan alasan MariaDB default mengikat ke localhost (127.0.0.1).',
+      'Mendiagnosis pesan error koneksi basis data seperti Access denied for user.',
+    ],
+    konsepInti: [
+      { judul: 'Pengamanan Awal MariaDB', isi: 'mysql_secure_installation menghapus user anonim, database test, dan mengamankan akun root.' },
+      { judul: 'User & Privileges', isi: 'Jangan gunakan root untuk aplikasi web; buat user khusus yang hanya punya izin ke satu database target.' },
+      { judul: 'Port 3306 & Localhost', isi: 'MariaDB berjalan di TCP port 3306 dan default hanya menerima koneksi lokal agar tidak terekspos bebas.' },
+      { judul: 'Flush Privileges', isi: 'Setiap perubahan izin user perlu dimuat ulang agar langsung berlaku pada sesi koneksi baru.' },
+    ],
+    langkahCli: [
+      { perintah: 'systemctl status mariadb', fungsi: 'Memastikan layanan basis data MariaDB aktif berjalan.' },
+      { perintah: 'mysql -u root -e "SHOW DATABASES;"', fungsi: 'Menampilkan daftar seluruh basis data yang tersedia di server.' },
+      { perintah: 'ss -tuln', fungsi: 'Memverifikasi port TCP 3306 aktif dan mendengarkan koneksi lokal.' },
+    ],
+    troubleshooting: [
+      { error: 'Access denied for user', solusi: 'Periksa kembali username, password, kecocokan host (localhost), dan hak akses GRANT.' },
+      { error: 'Can’t connect to local MySQL server', solusi: 'Pastikan layanan mariadb sudah berjalan menggunakan systemctl.' },
+    ],
+    refleksi: [
+      'Mengapa menghubungkan aplikasi web memakai user root dianggap sangat berbahaya?',
+      'Mengapa MariaDB sebaiknya hanya mendengarkan di 127.0.0.1 jika aplikasi web berada di server yang sama?',
+    ],
+  },
+  'XI-MODUL-14': {
+    kode: 'XI-MODUL-14',
+    pemantik:
+      'Setiap guru dan staf sekolah membutuhkan alamat email resmi berdomain lokal agar tidak bercampur dengan akun pribadi. Bagaimana Postfix, Dovecot, DNS MX Record, dan Roundcube bekerja sama mengantar surat digital tersebut?',
+    tujuan: [
+      'Membedakan peran MUA (Roundcube), MTA (Postfix), dan MDA (Dovecot) dalam ekosistem Mail Server.',
+      'Membandingkan fungsi protokol SMTP (25/587), POP3 (110), dan IMAP (143).',
+      'Menghubungkan Mail Server dengan konfigurasi MX Record pada DNS Server.',
+      'Membaca dan menganalisis log pengiriman email di /var/log/mail.log.',
+    ],
+    konsepInti: [
+      { judul: 'Arsitektur MUA / MTA / MDA', isi: 'MUA untuk menulis/membaca email, MTA (Postfix) untuk mengirim/meneruskan, dan MDA (Dovecot) untuk menyimpan kotak masuk.' },
+      { judul: 'SMTP vs POP3 vs IMAP', isi: 'SMTP mengirim pesan; POP3 mengunduh ke perangkat lokal; IMAP menyinkronkan email langsung di server.' },
+      { judul: 'MX Record DNS', isi: 'Record MX memberi tahu server lain alamat Mail Server tujuan untuk domain tersebut.' },
+      { judul: 'Log Pengiriman', isi: '/var/log/mail.log mencatat status sent (berhasil) maupun bounced (gagal terkirim).' },
+    ],
+    langkahCli: [
+      { perintah: 'systemctl status postfix', fungsi: 'Memeriksa apakah layanan pengirim email Postfix (SMTP) aktif.' },
+      { perintah: 'systemctl status dovecot', fungsi: 'Memeriksa apakah layanan penerima/kotak masuk Dovecot (IMAP/POP3) aktif.' },
+      { perintah: 'tail -n 5 /var/log/mail.log', fungsi: 'Menampilkan 5 baris terakhir riwayat pengiriman atau error email.' },
+    ],
+    troubleshooting: [
+      { error: 'status=bounced / Relay access denied', solusi: 'Periksa daftar domain mydestination di Postfix serta validitas record MX di DNS BIND9.' },
+      { error: 'Login failed di Roundcube', solusi: 'Pastikan layanan dovecot aktif dan akun Linux penerima sudah memiliki direktori Maildir.' },
+    ],
+    refleksi: [
+      'Mengapa protokol IMAP lebih cocok untuk pengguna yang membuka email dari HP sekaligus laptop dibanding POP3?',
+      'Apa yang terjadi jika Mail Server sudah aktif tetapi DNS belum memiliki MX Record?',
+    ],
+  },
 };
